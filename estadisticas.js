@@ -1,0 +1,52 @@
+// Mapa de actividades v1.82 (2026-12-03, E-114: guarda el ÚLTIMO número de visitas leído —solo ese número y la fecha, en este navegador; no sirve para contar ni identifica a nadie— para enseñarlo si goatcounter.com está bloqueado o sin cobertura). Antes v1.56 (2026-11-29, E-113: el número público usa también el contador de la página, porque TOTAL.json de GoatCounter daba 0). Antes v1.55 (2026-11-29, E-112: eventos «guardar/…» —qué dispositivo abre la hoja, instalar, copiar, mandar, ya lo tengo—). Antes v1.54 (2026-11-29, E-110: también cuenta en la versión traducida por Google —canterigeno-github-io.translate.goog— y el evento «idioma/xx» al elegir idioma). Antes v1.53 (2026-11-29, E-109: código de GoatCounter puesto → cuenta de verdad). Antes v1.52 (2026-11-29, E-102): ESTADÍSTICAS DE VISITAS con GoatCounter (goatcounter.com).
+// Sin cookies, sin localStorage para contar, sin datos personales: GoatCounter no guarda la IP (solo un resumen temporal
+// para no contar dos veces) y saca país/región y móvil/PC del navegador. Así no hace falta aviso de cookies (RGPD).
+// Cuenta: visitas de la página, fichas abiertas (evento «ficha/ID»), búsquedas elegidas (evento «busca/…»: el NOMBRE del
+// resultado elegido, nunca el texto escrito) y «Compartir» (evento «compartir/mapa» o «compartir/ficha»).
+// Contador público discreto en «ⓘ»: total de visitas (necesita «Allow adding visitor counts on your website» en GoatCounter).
+// Sin cobertura: no cuenta y no da error (no se intenta si navigator.onLine es falso; todo va en try/catch).
+// Solo cuenta en https://canterigeno.github.io (no en pruebas locales) salvo con ?gc=prueba.
+// ACTIVAR: poner aquí el código del sitio de GoatCounter (el «xxx» de https://xxx.goatcounter.com). Vacío = no hace nada.
+const GC_CODIGO = 'mapa-actividades';
+const GC = (() => {
+  const q = new URLSearchParams(location.search);
+  const activo = !!GC_CODIGO && (location.hostname === 'canterigeno.github.io' || location.hostname === 'canterigeno-github-io.translate.goog' || q.get('gc') === 'prueba');
+  const base = 'https://' + GC_CODIGO + '.goatcounter.com';
+  const corta = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  function envia(p, t, ev) {
+    try {
+      if (!activo || navigator.onLine === false) return false;
+      const u = new URLSearchParams({p, t: corta(t, 120), e: ev ? 'true' : 'false', s: String(screen.width || ''), rnd: Math.random().toString(36).slice(2)});
+      if (!ev && document.referrer && !document.referrer.startsWith(location.origin)) u.set('r', corta(document.referrer, 300));
+      const url = base + '/count?' + u.toString();
+      if (navigator.sendBeacon && navigator.sendBeacon(url)) return true;
+      const i = new Image(); i.onerror = i.onload = () => {}; i.src = url; return true;
+    } catch (e) { return false; }
+  }
+  const limpia = s => corta(s, 80).replace(/[/?#]+/g, '-');
+  const api = {
+    activo,
+    visita() { return envia(location.pathname || '/', document.title, false); },
+    ficha(id, nombre) { return envia('ficha/' + limpia(id), nombre, true); },
+    busca(tipo, nombre) { return envia('busca/' + limpia(tipo) + '/' + limpia(nombre), nombre, true); },
+    guardar(q) { return envia('guardar/' + limpia(q), 'Guardar el mapa: ' + q, true); },
+    idioma(tl) { return envia('idioma/' + limpia(tl), tl, true); },
+    compartir(que, nombre) { return envia('compartir/' + limpia(que), nombre || que, true); },
+    ultimo() { try { const u = JSON.parse(localStorage.getItem('gc_visitas') || 'null'); return u && u.n ? u : null; } catch (e) { return null; } },
+    async total() {   // número total de visitas (contador público); null si no hay o sin cobertura
+      try {
+        if (!activo || navigator.onLine === false) return null;
+        const lee = async u => { try { const r = await fetch(base + '/counter/' + u + '.json', {cache: 'no-store'}); if (!r.ok) return 0;
+          const j = await r.json(); return parseInt(String((j && j.count) || '0').replace(/\D/g, ''), 10) || 0; } catch (e) { return 0; } };
+        const n = Math.max(...await Promise.all(['TOTAL', encodeURIComponent(location.pathname || '/')].map(lee)));
+        if (n > 0) { const s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // es-ES no agrupa 4 cifras: 4.819 a mano
+          try { const d = new Date(); localStorage.setItem('gc_visitas', JSON.stringify({n: s, f: d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear()})); } catch (e) {}
+          return s; }
+        return null;
+      } catch (e) { return null; }
+    }
+  };
+  return api;
+})();
+window.GC = GC;   // app.js lo usa como window.GC (un const de nivel superior no es propiedad de window)
+try { if (document.visibilityState === 'prerender') document.addEventListener('visibilitychange', () => GC.visita(), {once: true}); else GC.visita(); } catch (e) {}

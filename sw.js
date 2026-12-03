@@ -1,0 +1,102 @@
+// Service worker — Mapa de actividades v1.92 (cachés app-v89/datos-v45; E-114 orden 21:47: RED PRIMERO para la página y el código —la copia solo sin cobertura o si la red tarda más de 4 s—, instalación sin caché HTTP, aviso de versión nueva a las páginas y recarga única de las ventanas de la v1.91 o anterior; datos iguales que la v1.87).
+// Service worker — Mapa de actividades v1.91 (cachés app-v88/datos-v45; E-114: arreglo del botón de instalar de arriba; datos iguales que la v1.87).
+// Service worker — Mapa de actividades v1.90 (cachés app-v87/datos-v45; E-114: toque fácil, iconos por tipo, Compartir e Instalar redondos; datos iguales que la v1.87).
+// Service worker — Mapa de actividades v1.89 (cachés app-v86/datos-v45; E-114: casillas por actividad e iconos nuevos; datos iguales que la v1.87).
+// Service worker — Mapa de actividades v1.88 (cachés app-v85/datos-v45; E-114: la selección de capas y filtros se guarda en el navegador; datos iguales que la v1.87).
+// Service worker — Mapa de actividades v1.87 (cachés app-v84/datos-v45; E-114 Europa: escalada-eu/*.json —red primero, como los demás datos—, índices geo/ regenerados).
+// Service worker — Mapa de actividades v1.86 (cachés app-v83/datos-v44; E-114: invierno.json nuevo —red primero, como los demás datos—, índices geo/ regenerados).
+// Service worker — Mapa de actividades v1.85 (cachés app-v82/datos-v43; E-114 repaso general de España 3.ª parte: datos.json v49 con campings y áreas nuevas, índices geo/ regenerados).
+// Service worker — Mapa de actividades v1.84 (cachés app-v81/datos-v42; E-114 repaso general de España 2.ª parte: escalada.json nuevo —red primero, como los demás datos—, capas.json con duchas, índices geo/ regenerados).
+// Service worker — Mapa de actividades v1.83 (cachés app-v80/datos-v41; E-114 repaso general de España: datos.json v48 e índices geo/ regenerados, red primero como siempre).
+// Service worker — Mapa de actividades v1.82 (cachés app-v79/datos-v40; E-114: contador de visitas visible en la bienvenida y último dato guardado; datos iguales que la v1.81).
+// Service worker — Mapa de actividades v1.81 (cachés app-v78/datos-v40; E-114: cavidades de Asturias (SITPA-IDEAS) en datos.json v47 e índices geo/ regenerados, red primero como siempre).
+// Service worker — Mapa de actividades v1.80 (cachés app-v77/datos-v40; E-114: cuevas de Irlanda (GSI) en eu/c e índices geo/ regenerados, red primero como siempre).
+// Service worker — Mapa de actividades v1.79 (cachés app-v76/datos-v40; E-114: índices geo/ de país, región y municipio —lugares-admin y T se guardan al instalar—, red primero como los datos).
+// Service worker — Mapa de actividades v1.78 (cachés app-v75/datos-v40; E-114: cuevas de La Rioja (IDErioja) en datos.json v46, red primero como siempre).
+// Service worker — Mapa de actividades v1.77 (cachés app-v74/datos-v40; E-114: cuevas del catastro de Cerdeña en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.76 (cachés app-v73/datos-v40; E-114: cuevas del catastro de Emilia-Romagna en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.75 (cachés app-v72/datos-v40; E-114: cuevas del catastro del Véneto en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.74 (cachés app-v71/datos-v40; E-114: cuevas del catastro de Liguria en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.73 (cachés app-v70/datos-v40; E-114: cuevas de Jaskinie Polski en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.72 (cachés app-v69/datos-v40; E-114: cuevas del catastro de Lazio en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.71 (cachés app-v68/datos-v40; E-114: cuevas de la JESO de Chequia en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.70 (cachés app-v67/datos-v40; E-114: cuevas del Atlas du Karst Wallon en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.68 (cachés app-v65/datos-v40; E-114: cuevas del Catasto de Trento en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.67 (cachés app-v64/datos-v40; E-114: cuevas del Catasto FVG en eu/c, red primero como siempre).
+// Service worker — Mapa de actividades v1.66 (cachés app-v63/datos-v40; E-115 F1b-2: cc-by-sa/eu-nombres.json para el buscador, red primero).
+// Service worker — Mapa de actividades v1.65 (cachés app-v62/datos-v40; E-115 F1b: cc-by-sa/eu-*.json de Camptocamp y Refuges.info fuera de España, red primero como las otras capas CC BY-SA).
+// Service worker — Mapa de actividades v1.64 (cachés app-v61/datos-v40; E-126: cuevas del Matienzo Caves Project —tabla v45— y matienzo/poligonales.json, red primero como los datos).
+// Service worker — Mapa de actividades v1.63 (caché app-v60; E-124: fuera de España igual que España; eu/sub.json y eu/nombres.json, red primero como los datos).
+// Service worker — Mapa de actividades v1.62 (caché app-v59; v1.61 + celdas eu/ de la v1.59 con 45 países).
+// Service worker — Mapa de actividades v1.61 (caché app-v58; E-114b: capa aparte cc-by-nc-sa/barrancos-opencanyon.json, red primero).
+// Service worker — Mapa de actividades v1.60 (caché app-v57; E-114a: cuevas sin información ocultas por defecto; datos iguales).
+// Service worker — Mapa de actividades v1.58 (cachés app-v55/datos-v39; E-111 F2: celdas eu/ con 8 países; datos de España iguales).
+// Service worker — Mapa de actividades v1.57 (cachés app-v54/datos-v39; E-111 F1: celdas eu/*.json de fuera de España, red primero como los datos; datos de España iguales que la v1.56).
+// Service worker — Mapa de actividades v1.56 (cachés app-v53/datos-v39; E-113: «Abrir en Chrome» en la hoja de guardar y contador público por página; datos iguales que la v1.55).
+// Service worker — Mapa de actividades v1.55 (cachés app-v52/datos-v39; E-112: guardar el mapa —bienvenida, franja y hoja de pasos— y capturas del manifest; datos iguales que la v1.54).
+// Service worker — Mapa de actividades v1.54 (cachés app-v51/datos-v39; E-110: bienvenida nueva y botón de idioma —traducción de Google, fuera de la caché—; datos iguales que la v1.53).
+// Service worker — Mapa de actividades v1.53 (cachés app-v50/datos-v39; E-109: GoatCounter encendido —GC_CODIGO «mapa-actividades»—; datos iguales que la v1.52).
+// Service worker — Mapa de actividades v1.52 (cachés app-v49/datos-v39; E-102: estadisticas.js —GoatCounter, sin cookies; sus peticiones van a goatcounter.com y NO pasan por la caché—; datos iguales que la v1.51).
+// Service worker — Mapa de actividades v1.51 (cachés app-v48/datos-v39; E-101: capas CC BY-SA aparte cc-by-sa/*.json —montaña de Camptocamp y refugios libres de Refuges.info—, red primero como capas.json; datos.json igual que la v1.50).
+// Service worker — Mapa de actividades v1.50 (cachés app-v47/datos-v39; E-097: límite de distancia del parking y bienvenida; datos iguales que la v1.49).
+// Service worker — Mapa de actividades v1.49 (cachés app-v46/datos-v39; E-096: franja de arriba con buscador y Compartir, compartir fichas con ?id= / ?ll=; datos iguales que la v1.48).
+// Service worker — Mapa de actividades v1.48 (cachés app-v45/datos-v39; E-079: propuestas de usuarios —el envío al Google Form es POST y no pasa por la caché—; E-073: tabla v44).
+// Service worker — Mapa de actividades v1.47 (cachés app-v44/datos-v38; E-094: buscador general y lugares.json —pueblos de OSM— guardado con los datos; E-092: tabla v43).
+// Service worker — Mapa de actividades v1.46 (cachés app-v43/datos-v37; E-093: no borra «datos-v1», donde la app guarda la copia sin cobertura de «Guardar zona» y de agua/servicios).
+// Service worker — Mapa de actividades v1.45 (cachés app-v42/datos-v36; E-073: capas.json de agua y servicios, red primero como datos.json; E-087/E-088). Antes v1.44 (app-v41/datos-v35; E-077: sin LEEME, condiciones de uso, meta noai). Antes v1.43 (app-v40/datos-v35). Antes v1.42 (app-v39/datos-v34). Antes v1.41 (app-v38/datos-v33). Antes v1.40 (app-v37/datos-v32). Antes v1.39 (app-v36/datos-v31). Antes v1.38 (app-v35/datos-v30). Antes v1.37 (app-v34/datos-v29). Antes v1.36 (app-v33/datos-v28). Antes v1.35 (app-v32/datos-v27). Antes v1.34 (app-v31/datos-v26). Antes v1.33 (app-v30/datos-v25). Antes v1.32 (app-v29/datos-v24). Antes v1.31 (app-v28/datos-v23). Antes v1.30 (app-v27/datos-v22). Antes v1.29 (app-v26/datos-v21). Antes v1.28 (app-v25/datos-v20). Antes v1.27 (app-v24/datos-v19). Antes v1.26 (app-v23/datos-v18). Antes v1.25 (app-v22/datos-v17). Antes v1.24 (app-v21/datos-v16). Antes v1.23 (app-v20/datos-v15). Antes v1.22 (app-v19/datos-v14). Antes v1.21 (app-v18/datos-v13). Antes v1.20 (app-v17/datos-v12). Antes v1.19 (app-v16/datos-v11). Antes v1.18 (app-v15/datos-v10). Antes v1.17 (app-v14/datos-v9). Antes v1.16 (app-v13/datos-v8). Antes v1.13 (mapa base PMTiles sin cobertura, con peticiones por rangos). Antes v1.7 (E-056). Funciona sin cobertura con lo ya visto/guardado.
+const VERSION = 'v1.92';
+const SHELL = 'app-v89', DATOS = 'datos-v45', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
+const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'app.js', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'cc-by-sa/LICENCIA.html', 'cc-by-nc-sa/LICENCIA.html',
+  'vendor/leaflet.min.js', 'vendor/protomaps-leaflet.js', 'vendor/leaflet.min.css', 'vendor/leaflet.markercluster.min.js',
+  'vendor/MarkerCluster.min.css', 'vendor/MarkerCluster.Default.min.css'];
+self.addEventListener('install', e => e.waitUntil(Promise.all([caches.open(SHELL).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, {cache: 'reload'})))),
+  caches.open(DATOS).then(c => c.addAll(['datos.json', 'lugares.json', 'geo/lugares-admin.json', 'geo/T.json'])).catch(() => {})]).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const borrar = (await caches.keys()).filter(k => ![SHELL, DATOS, TESELAS, BASE, 'datos-v1'].includes(k));
+  await Promise.all(borrar.map(k => caches.delete(k)));
+  await self.clients.claim();
+  // Las páginas de la v1.91 o anterior (caché app-v88 o menor) no saben mostrar el aviso: se recargan una vez. Las nuevas reciben la versión.
+  const vieja = borrar.some(k => { const m = /^app-v(\d+)$/.exec(k); return m && +m[1] <= 88; });
+  // OJO: sin «await» en navigate: una ventana que está cargando espera a que acabe esta activación (se bloquearían las dos 5 min).
+  const cs = await self.clients.matchAll({type: 'window'});
+  setTimeout(() => cs.forEach(c => { if (vieja) c.navigate(c.url).catch(() => {}); else c.postMessage({t: 'version', v: VERSION}); }), 0);
+})()));
+// E-114 v1.92: página y código, RED PRIMERO (sin la caché HTTP; validación con ETag) y copia si no hay red o tarda > 4 s.
+function redPrimero(req, u) {
+  const red = fetch(u.href, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r.ok) { const k = r.clone(); caches.open(SHELL).then(c => c.put(u.origin + u.pathname, k)); } return r; });
+  const copia = () => caches.match(u.origin + u.pathname, {ignoreSearch: true}).then(m => m || caches.match(req, {ignoreSearch: true}));
+  const tarde = new Promise(ok => setTimeout(ok, 4000)).then(copia).then(m => m || red);
+  return Promise.race([red.catch(() => copia().then(m => m || Response.error())), tarde]);
+}
+async function recorta() { const c = await caches.open(TESELAS); const ks = await c.keys(); for (let i = 0; i < ks.length - MAX_TESELAS; i++) await c.delete(ks[i]); }
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  if (u.origin === location.origin && u.pathname.endsWith('.pmtiles')) {   // mapa base propio: desde la copia guardada, por rangos
+    e.respondWith(rango(e.request)); return;
+  }
+  if (u.hostname.endsWith('tile.openstreetmap.org')) {          // teselas: primero la copia
+    e.respondWith(caches.open(TESELAS).then(async c => { const m = await c.match(e.request.url); if (m) return m;
+      const r = await fetch(e.request); if (r.ok) { c.put(e.request.url, r.clone()); recorta(); } return r; }));
+    return;
+  }
+  if (/datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
+    e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(DATOS).then(c => c.put(e.request.url, k)); } return r; })
+      .catch(() => caches.match(e.request.url)));
+    return;
+  }
+  if (u.origin === location.origin && (e.request.mode === 'navigate' || /(\/|\.html|\.js|\.webmanifest)$/.test(u.pathname)) && !u.pathname.includes('/vendor/')) {
+    e.respondWith(redPrimero(e.request, u)); return;
+  }
+  if (u.origin === location.origin) e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(m => m || fetch(e.request)));
+});
+
+async function rango(req) {
+  const c = await caches.open(BASE); const m = await c.match(req.url.split('?')[0], {ignoreSearch: true});
+  if (!m) return fetch(req);
+  const blob = await m.blob(), tam = blob.size, h = req.headers.get('Range');
+  const r = h && /bytes=(\d+)-(\d*)/.exec(h);
+  if (!r) return new Response(blob, {status: 200, headers: {'Content-Type': 'application/octet-stream', 'Content-Length': String(tam), 'Accept-Ranges': 'bytes'}});
+  const a = +r[1], b = Math.min(r[2] ? +r[2] : tam - 1, tam - 1);
+  return new Response(blob.slice(a, b + 1), {status: 206, headers: {'Content-Type': 'application/octet-stream', 'Content-Length': String(b - a + 1), 'Content-Range': `bytes ${a}-${b}/${tam}`, 'Accept-Ranges': 'bytes'}});
+}
