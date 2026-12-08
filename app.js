@@ -482,7 +482,7 @@ function geoCambia() {   // al cambiar un nivel, lo de abajo que ya no cabe se q
 document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-gfx]'); if (!x) return; e.preventDefault(); e.stopPropagation();
   const u = usoLee(); delete u[x.dataset.gfx]; try { localStorage.setItem(USO_K, JSON.stringify(u)); } catch (er) {} geoLista('p'); }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-gab],[data-gall],[data-gnone],[data-gok]'); if (!t || !GEO.L) return; e.preventDefault();
-  if (t.dataset.gab) { const k = t.dataset.gab, x = $('gx-' + k), abre = x.hidden; ['p', 'r', 'm'].forEach(o => { $('gx-' + o).hidden = true; }); x.hidden = !abre; if (abre) { $('gq-' + k).value = ''; geoLista(k); } return; }
+  if (t.dataset.gab) { const k = t.dataset.gab, x = $('gx-' + k), abre = x.hidden; ['p', 'r', 'm'].forEach(o => { $('gx-' + o).hidden = true; }); x.hidden = !abre; if (abre) geoLista(k);   /* v3.05 (Rafael 14:38): ya no se borra lo escrito al abrir o al marcar */ return; }
   if (t.dataset.gok) { $('gx-' + t.dataset.gok).hidden = true; return; }
   const k = t.dataset.gall || t.dataset.gnone;
   if (t.dataset.gnone) GSEL[k].clear(); else { const c = geoCands(k, k === 'm' ? fold(($('gq-' + k) || {value: ''}).value.trim()) : ''); /* «Marcar todos» = todos (municipios: los de la lista) */ if (c) c.slice(0, k === 'm' ? 5000 : 1e6).forEach(x => GSEL[k].add(x[1])); }
@@ -678,9 +678,22 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   const nom = p ? p.n : (($('fichaC0').querySelector('b') || {}).textContent || '').slice(0, 120);
   const c = valColaLee(); c.push({v: 1, app: APP_V, fecha: new Date().toISOString(), disp: dispositivo(), tipo: 'validacion', items: [{id, k: p ? 'P' + p.t : 'X', n: nom, la: +ll[0], lo: +ll[1], visto: valDia(Date.now()), est: 'nota', nota}]});
   try { localStorage.setItem(VAL_COLA, JSON.stringify(c.slice(-20))); } catch (er) {}
-  valManda(); cafeTrasAporte(); gcEv('nota/' + nota, 'Nota ' + nota); aviso(navigator.onLine ? `⭐ Gracias: tu nota (${nota} de 5) se ha enviado.` : '📴 Sin conexión: tu nota se enviará sola al volver la cobertura.', 2500); }, true);
+  cafeTrasAporte(); gcEv('nota/' + nota, 'Nota ' + nota);   // v3.24: «enviada» solo si salió
+  valManda().then(ok => aviso(ok ? `⭐ Gracias: tu nota (${nota} de 5) se ha enviado.` : navigator.onLine ? '⚠️ No se ha podido enviar tu nota ahora. Queda guardada y se enviará sola más tarde.' : '📴 Sin conexión: tu nota se enviará sola al volver la cobertura.', 3500)); }, true);
 function abreFicha(html, ll, p) {   // E-056 v1.93: botón del buzón al final de cada ficha
-  $('fichaC0').innerHTML = html + (p && ATF[p.t] ? atFicha(p, p.t) : '') + notaHtml(ll, p, html) + '<p class="fbuz"><button type="button" id="fichaBuz">✉ Sugerir / informar de un error</button></p>'; $('ficha').hidden = false; $('ficha').scrollTop = 0;
+  const fuente = document.createElement('template'); fuente.innerHTML = html;
+  fuente.content.querySelectorAll('a[href]').forEach(a => {
+    const u = a.getAttribute('href');
+    if (!/^https?:/i.test(u)) return;
+    if (ENF) { aplicaEnlaceFuente(a, u); return; }
+    // v3.19 (Rafael 2026-12-08): los enlaces se arreglan en los DATOS (verificador/aplica_enlaces.py); sin la lista, la ficha
+    // enseña los enlaces normal (ya no los desactiva todos). Si la lista llega después, se aplica igual sobre la ficha abierta.
+    a.dataset.enfOriginal = u;
+  });
+  const cuerpo = $('fichaC0');
+  cuerpo.innerHTML = avisoFuente(html, p);
+  cuerpo.append(fuente.content);
+  cuerpo.insertAdjacentHTML('beforeend', (p && ATF[p.t] ? atFicha(p, p.t) : '') + notaHtml(ll, p, html) + '<p class="fbuz"><button type="button" id="fichaBuz">✉ Sugerir / informar de un error</button></p>'); $('ficha').hidden = false; $('ficha').scrollTop = 0;
   FICHA_LL = ll; if (p !== FICHA) pkSel.remove(); FICHA = p; FICHA_X = null;   // p: la actividad (también al abrir uno de sus parkings) o null (agua/servicios)
   selMk.setLatLng(ll); if (!map.hasLayer(selMk)) selMk.addTo(map);
   pintaParkings(VIS);
@@ -1083,6 +1096,7 @@ function aplicarY(CC, PR, q, R, cerca) {
   if ((YS.size || OCB) && Y.length) Y.forEach((y, j) => {
     if (y.y === 'b') { if (!OCB || !pasaB(y)) return; } else if (!YS.has(y.y === 'n' ? 'm' : y.y)) return;   // v1.86: n va con «⛰ Montaña»
     if ((y.y === 'm' || y.y === 'n') && ![...y.gg].some(g => YG.has(g))) return;
+    if ((y.y === 'm' || y.y === 'n') && ![...y.gg].some(g => g !== 'a' && YG.has(g)) && !alpPasa(y)) return;   // v3.10: alpinismo / crestas / hielo por separado
     if (y.y === 'r' && sinDup && y.dup) return;
     if (y.y === 'z' && y.oc && !zSin) return;   // v1.84: zonas de escalada sin datos, ocultas por defecto
     if (GS && !geoOk(y.g)) return;   // E-114 v1.79
@@ -1117,7 +1131,7 @@ const EUT = {c: 'Cueva', f: 'Vía ferrata', b: 'Barranco', r: 'Refugio guardado'
   a: 'Área de autocaravanas', v: 'Vaciado para furgonetas y autocaravanas', w: 'Agua potable', e: 'Esquí de travesía', h: 'Ducha'};   // v1.95: h duchas
 const EUB = {c: 'c', f: 'f', b: 'b', r: 'r', l: 'r', k: 'p', a: 'p', v: 'v', w: 'a', e: 'm', h: 'h'};   // tipo del buscador / del icono
 let EUI = null, EUCARGA = null, EUSUB = null, EUSUBC = null, EUSIG = '', EUBSIG = '', EUN = null, EUNC = null, EUSEQ = 0;
-const EUC = {}, EUCP = {};   // celdas cargadas: filas y marcadores; promesas de carga
+const EUC = {}, EUCP = {}, EUGEO = new Set();   // filas, promesas de datos e índices geográficos completos
 const euOn = () => true;     // E-124: sin casilla aparte
 const HUS = {'A': 'K1', 'A/B': 'K1', 'B': 'K2', 'B/C': 'K2', 'C': 'K3', 'C/D': 'K4', 'D': 'K4', 'D/E': 'K5', 'E': 'K5', 'E/F': 'K6', 'F': 'K6'};
 const euK = g => { g = String(g || '').trim().toUpperCase(); return g && '123456'.includes(g[0]) ? 'K' + g[0] : (HUS[g] || ''); };
@@ -1171,13 +1185,22 @@ function euMarca(f) {
 // Cada celda va en dos archivos: eu/c/ (actividades, refugios, pernocta, vaciado y esquí) y eu/a/ (agua potable, solo si «💧 Agua» está encendida).
 // Clave interna: «c:la_lo» o «a:la_lo». euCarga(k) acepta la celda sin prefijo (= c:).
 const euTiene = (k, a) => { const n = EUI && EUI.celdas[k] && EUI.celdas[k].n; return !!n && (a ? !!(n.w || n.h) : Object.keys(n).some(t => t !== 'w' && t !== 'h')); };   // v1.95: eu/a = agua y duchas
-function euCarga(k, a) {
-  const id = (a ? 'a:' : 'c:') + k; if (EUCP[id]) return EUCP[id];
-  if (!euTiene(k, a)) { EUC[id] = []; return (EUCP[id] = Promise.resolve(true)); }
-  EUCP[id] = (async () => { const t = await leeY('eu/' + (a ? 'a' : 'c') + '/' + k + '.json'); if (!t) { EUCP[id] = null; return false; }
-    const j = JSON.parse(t), gi = await geoIdx((a ? 'a/' : 'c/') + k); EUC[id] = j.rows.map((f, i) => ({f, m: euMarca(f), g: gi ? gi[i] : null})); return true; })();
-  return EUCP[id];
+async function euCarga(k, a, geo = !!GS) {
+  const id = (a ? 'a:' : 'c:') + k, path = (a ? 'a/' : 'c/') + k;
+  if (!EUC[id]) {
+    if (!euTiene(k, a)) { EUC[id] = []; EUGEO.add(id); return true; }
+    if (!EUCP[id]) EUCP[id] = (async () => {
+      const t = await leeY('eu/' + path + '.json'); if (!t) return false;
+      EUC[id] = JSON.parse(t).rows.map(f => ({f, m: euMarca(f), g: null})); return true;
+    })().catch(() => false).finally(() => { delete EUCP[id]; });
+    if (!(await EUCP[id])) return false;
+  }
+  if (!geo || EUGEO.has(id)) return true;
+  const gi = await geoIdx(path);
+  if (!Array.isArray(gi) || gi.length !== EUC[id].length) { if (gi) delete GEO.idx[path]; return false; }   // La geometría sigue disponible; reintentar el índice al recuperar red.
+  EUC[id].forEach((e, i) => { e.g = gi[i]; }); EUGEO.add(id); return true;
 }
+const euLista = (id, geo) => EUC[id] && (!geo || EUGEO.has(id));
 const euAgua = () => (vals('cap').has('a') && vals('xk').has('f')) || (vals('cap').has('h') && vals('xk').has('h'));   // v1.95: también con «🚿 Duchas»
 // ¿Pasa los filtros de siempre? (mismas casillas que España). c = clase del resumen (tipo + K o pago) o fila completa.
 function euFiltro() {
@@ -1200,32 +1223,41 @@ function euFiltro() {
 const euClase = f => { const t = f[2]; if (t === 'c' && euND(f)) return 'cn';   // v2.22: cueva sin interés deportivo conocido
   return t === 'f' ? 'f' + (euK(f[14]).slice(1) || '?') : 'kavh'.includes(t) ? t + euPago(f) : t; };
 const grupoDe = t => t === 'w' ? 'a' : t === 'v' ? 's' : t === 'h' ? 'h' : '';
-async function aplicaEU() {
-  const seq = ++EUSEQ, n0 = $('countEU'), vacia = () => { [clEU, clEUa, clEUs, clEUh, bur, burA, burS, burH].forEach(g => g.clearLayers()); EUSIG = EUBSIG = ''; };
-  const GC = GS && GEO.L ? geoCeldas() : null;   // E-114 v1.79: con país / región / municipio, solo sus celdas de 1°
-  if (!EUI && !(await euIndice())) { if (n0) n0.textContent = '🇪🇺 Fuera de España: sin cobertura y sin copia guardada.'; return; }
+async function aplicaEU(seq) {
+  if (seq !== EUSEQ) return;
+  const n0 = $('countEU');
+  const geo = !!GS, GC = GS && GEO.L ? geoCeldas() : null;
+  const listo = EUI || await euIndice();
+  if (seq !== EUSEQ) return;
+  if (!listo) { if (n0) n0.textContent = '🇪🇺 Fuera de España: datos no disponibles. Vuelve a intentarlo con cobertura.'; return; }
+  const carga = id => euCarga(id.slice(2), id[0] === 'a', geo);
+  const lista = id => euLista(id, geo);
+  const avisoParcial = ' · algunos datos o límites no están disponibles; vuelve a intentarlo con cobertura.';
   try { euResumen(); } catch (e) { console.warn('euResumen', e); }   // v2.47: total de fuera de España para «Ver mapa»
   const F = euFiltro(), q = $('q').value.trim().toLowerCase(), z = map.getZoom(), b = map.getBounds(), R = num($('rad').value);
   const pasaF = f => { if (!F.cls(euClase(f))) return false; if (f[2] === 'c' && F.cv.activo && !F.cv.ok(cvF(f))) return false; if (q && !((f[3] || '') + ' ' + EUT[f[2]]).toLowerCase().includes(q)) return false;
     if (CEN && R != null && distKm(CEN.lat, CEN.lng, f[0], f[1]) > R) return false; return true; };
   if (GC && GC.size <= GEO_MAXC) {   // E-114 v1.79: región, municipio o país pequeño: se bajan sus celdas y se pintan sus puntos a cualquier zoom
     const AG = euAgua(), ks = [...GC].filter(k => EUI.celdas[k]).flatMap(k => AG ? ['c:' + k, 'a:' + k] : ['c:' + k]);
-    if (n0 && ks.some(k => !EUC[k])) n0.textContent = '🇪🇺 Cargando los puntos de la zona elegida…';
-    await Promise.all(ks.map(id => euCarga(id.slice(2), id[0] === 'a'))); if (seq !== EUSEQ) return;
+    if (n0 && ks.some(k => !lista(k))) n0.textContent = '🇪🇺 Cargando los puntos y límites de la zona elegida…';
+    await Promise.all(ks.map(carga)); if (seq !== EUSEQ) return;
+    const parcial = ks.some(k => !lista(k));
     const on = {'': [], a: [], s: [], h: []};
     for (const k of ks) for (const {f, m, g} of (EUC[k] || [])) if (geoOk(g) && pasaF(f)) on[grupoDe(f[2])].push(m);
-    const sig = 'G' + geoSig() + '|' + ks.filter(k => EUC[k]).join(',') + '|' + F.sig + '|' + q + '|' + (CEN ? [CEN.lat, CEN.lng, R] : '');
+    const sig = 'G' + geoSig() + '|' + ks.filter(lista).join(',') + '|' + F.sig + '|' + q + '|' + (CEN ? [CEN.lat, CEN.lng, R] : '');
     if (sig !== EUSIG) { EUSIG = sig; clEU.clearLayers(); clEU.addLayers(on['']); clEUa.clearLayers(); clEUa.addLayers(on.a); clEUs.clearLayers(); clEUs.addLayers(on.s); clEUh.clearLayers(); clEUh.addLayers(on.h); }
     if (EUBSIG) { bur.clearLayers(); burA.clearLayers(); burS.clearLayers(); burH.clearLayers(); EUBSIG = ''; }
     redibuja(); const n = on[''].length + on.a.length + on.s.length + on.h.length;
-    if (n0) n0.textContent = n ? `🇪🇺 Fuera de España en lo elegido: ${n.toLocaleString('es-ES')} puntos` : '';
+    if (n0) n0.textContent = parcial ? (n ? `🇪🇺 ${n.toLocaleString('es-ES')} puntos${avisoParcial}` : '🇪🇺 Los datos o límites de la zona no están disponibles. Vuelve a intentarlo con cobertura.') :
+      n ? `🇪🇺 Fuera de España en lo elegido: ${n.toLocaleString('es-ES')} puntos` : '';
     EU_N = n; EU_PTS = []; for (const g of [on[''], on.a, on.s, on.h]) for (const m of g) { const ll = m.getLatLng(); EU_PTS.push([ll.lat, ll.lng, 1]); } pieCuenta();   // v2.47
     if (GEO.fit) geoEncuadraFin(); return;
   }
   if (z < EU_Z) {
     if (z >= EU_Z - 1) euCeldas(b).forEach(k => { euCarga(k); if (euAgua()) euCarga(k, true); });   // un zoom antes: se van bajando las celdas visibles, sin pintarlas
-    if (!EUSUB && !(await euSub())) { if (n0) n0.textContent = '🇪🇺 Fuera de España: sin cobertura y sin copia guardada.'; return; }
+    const resumen = EUSUB || await euSub();
     if (seq !== EUSEQ) return;
+    if (!resumen) { if (n0) n0.textContent = '🇪🇺 Fuera de España: datos no disponibles. Vuelve a intentarlo con cobertura.'; return; }
     const sig = F.sig + '|' + q + '|' + (CEN ? [CEN.lat, CEN.lng, R] : '') + '|' + geoSig();
     if (sig !== EUBSIG || EUSIG) {
       const on = {'': [], a: [], s: [], h: []}; let tot = 0;
@@ -1240,22 +1272,24 @@ async function aplicaEU() {
     }
     return;
   }
-  const AG = euAgua(), ids = k => AG ? ['c:' + k, 'a:' + k] : ['c:' + k], carga = id => euCarga(id.slice(2), id[0] === 'a');
+  const AG = euAgua(), ids = k => AG ? ['c:' + k, 'a:' + k] : ['c:' + k];
   const ks = euCeldas(b.pad(0.6)).filter(k => !GC || GC.has(k)).flatMap(ids);   // las visibles Y las vecinas (con filtro geográfico, solo las suyas)
   const vis = new Set(euCeldas(b).flatMap(ids));
-  if (n0 && ks.some(k => !EUC[k])) n0.textContent = '🇪🇺 Cargando puntos de fuera de España…';
+  if (n0 && ks.some(k => vis.has(k) && !lista(k))) n0.textContent = '🇪🇺 Cargando puntos de fuera de España…';
   await Promise.all(ks.filter(k => vis.has(k)).map(carga));   // primero las visibles
   if (seq !== EUSEQ) return;
   const on = {'': [], a: [], s: [], h: []};
   for (const k of ks) for (const {f, m, g} of (EUC[k] || [])) if (geoOk(g) && pasaF(f)) on[grupoDe(f[2])].push(m);
-  const sig = geoSig() + '|' + ks.filter(k => EUC[k]).join(',') + '|' + F.sig + '|' + q + '|' + (CEN ? [CEN.lat, CEN.lng, R] : '');
+  const sig = geoSig() + '|' + ks.filter(lista).join(',') + '|' + F.sig + '|' + q + '|' + (CEN ? [CEN.lat, CEN.lng, R] : '');
   if (sig !== EUSIG) { EUSIG = sig; clEU.clearLayers(); clEU.addLayers(on['']); clEUa.clearLayers(); clEUa.addLayers(on.a); clEUs.clearLayers(); clEUs.addLayers(on.s); clEUh.clearLayers(); clEUh.addLayers(on.h); }
   if (EUBSIG) { bur.clearLayers(); burA.clearLayers(); burS.clearLayers(); burH.clearLayers(); EUBSIG = ''; }   // las burbujas se quitan DESPUÉS de pintar los puntos
   redibuja();
   const n = on[''].length + on.a.length + on.s.length + on.h.length;
-  if (n0) n0.textContent = ks.length ? `🇪🇺 Fuera de España (aquí y alrededor): ${n.toLocaleString('es-ES')} puntos de OpenStreetMap` : '';
-  const faltan = ks.filter(k => !EUC[k] && !vis.has(k));   // las vecinas, después; al llegar se repinta
-  if (faltan.length) Promise.all(faltan.map(carga)).then(() => { if (seq === EUSEQ) euPronto(); });
+  const parcial = ks.some(k => vis.has(k) && !lista(k));
+  if (n0) n0.textContent = parcial ? (n ? `🇪🇺 ${n.toLocaleString('es-ES')} puntos${avisoParcial}` : '🇪🇺 Los datos o límites de esta zona no están disponibles. Vuelve a intentarlo con cobertura.') :
+    ks.length ? `🇪🇺 Fuera de España (aquí y alrededor): ${n.toLocaleString('es-ES')} puntos de OpenStreetMap` : '';
+  const faltan = ks.filter(k => !lista(k) && !vis.has(k));   // si todas fallan, no se rearma un bucle de reintentos
+  if (faltan.length) Promise.all(faltan.map(carga)).then(ok => { if (seq === EUSEQ && ok.some(Boolean)) euPronto(); });
 }
 // Con el lienzo (preferCanvas), los puntos añadidos al terminar un zoom no se veían hasta mover el mapa: se fuerza el repintado.
 function redibuja() { try { const r = map.getRenderer(L.circleMarker([0, 0])); if (r && r._update) { r._update(); r._redraw && r._redraw(); } } catch (e) {} }
@@ -1264,10 +1298,21 @@ const euX = f => { const [pr, cc] = String(f[9] || '|').split('|'); return {la: 
 // v1.95: ducha, precio y servicios de campings y áreas de Europa (objeto en f[16], etiquetas de OpenStreetMap)
 const euND = f => { const x = f[16]; return x && typeof x === 'object' && x.nd ? String(x.nd) : ''; };   // v2.22: motivo de «sin interés deportivo» fuera de España
 const euPz = f => { const x = f[16]; return x && typeof x === 'object' && x.pz ? x : null; };
+// v3.03: contorno aproximado de Eslovenia (para no tocar el Catasto FVG italiano de al lado)
+const SI_POL = [[13.71,46.52],[14.43,46.44],[14.98,46.60],[15.00,46.66],[15.65,46.71],[16.11,46.87],[16.38,46.84],[16.60,46.48],[16.24,46.38],[15.70,46.20],[15.60,45.95],[15.40,45.83],[15.28,45.72],[15.37,45.64],[15.27,45.47],[14.92,45.47],[14.60,45.63],[14.40,45.48],[13.95,45.48],[13.58,45.52],[13.72,45.60],[13.90,45.63],[13.66,45.80],[13.60,45.80],[13.60,45.85],[13.63,45.94],[13.57,46.03],[13.47,46.21],[13.38,46.30],[13.66,46.45]];
+function enSI(la, lo) { let d = false; for (let i = 0, j = SI_POL.length - 1; i < SI_POL.length; j = i++) { const [xi, yi] = SI_POL[i], [xj, yj] = SI_POL[j]; if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) d = !d; } return d; }
+let FICHA_EU = null;   // v3.21: fila de fuera de España de la ficha abierta (para compartirla por su código de OSM)
 function fichaEU(f) {
+  FICHA_EU = f;
   if (f[2] === 'h') return fichaX(euX(f));
   if (f[2] === 'w' || f[2] === 'v') valCand(valIdEU(f), f[2], f[3] || '', EUT[f[2]], f[0], f[1]);   // v2.11; v2.53
-  const [la, lo, t, n, osm, ele, cap, , web, wiki, ref, lon, prof, desc, gr] = f;
+  let [la, lo, t, n, osm, ele, cap, , web, wiki, ref, lon, prof, desc, gr] = f;
+  // v3.01 (Rafael 2026-12-08 13:37): Eslovenia — sin número de catastro ni enlace al Kataster jam (la Jamarska zveza Slovenije pidió no
+  // publicar datos de su catastro; a nivel deportivo no aporta). Se mantiene la cueva, su ubicación y los datos de fuentes abiertas.
+  // v3.14: el contorno SI_POL entra en el Carso de Trieste (Italia): no tocar números del Catasto FVG (ref con VG, web catastogrotte
+  // o nombre italiano/alemán). Auditoría del piloto 2 (E-114-SI304): 98 → 75 fichas sin número, las 23 recuperadas son italianas.
+  if (t === 'c' && (/katasterjam\.si|jamarska-zveza\.si/i.test(String(web || '')) || (ref && !/FVG|catasto|\bVG\b/i.test(String(ref)) && !/catastogrotte/i.test(String(web || '')) && !/grott|pozz|cavern|abiss|ripar|antro|buco|h[öo]hle/i.test(String(n || '')) && (enSI(la, lo) || (la > 45.4 && la < 46.9 && lo > 13.35 && lo < 16.62 && /jam[aeo]|brezno|pe[čc]ina|luknja|spodmol/i.test(String(n || ''))))))) {
+    ref = ''; }  // v3.04: el enlace al Kataster jam se mantiene (lo pide la JZS); solo se quita el número
   const FVG = f[15] === 'fvg';   // E-114 (v1.67): cueva del Catasto Speleologico Regionale FVG (IODL 2.0)
   const IE = f[15] === 'ie';    // E-114 (v1.80): cueva de la base de karst de Geological Survey Ireland (CC BY 4.0)
   const BR = f[15] === 'br';    // E-114 (v2.22): cavidad del CANIE de Brasil (ICMBio/CECAV)
@@ -1308,7 +1353,8 @@ async function euAbre(r) {   // r = [nombre, lat, lon, tipo, celda, fila]
   await euCarga(r[4]); const x = (EUC['c:' + r[4]] || [])[r[5]];
   abreFicha(x ? fichaEU(x.f) : `<div class="pop"><b>${esc(r[0])}</b><p>${esc(EUT[r[3]])}</p></div>`, [r[1], r[2]], null);
 }
-let euT = null; const euPronto = () => { clearTimeout(euT); euT = setTimeout(() => aplicaEU().catch(e => console.warn('EU', e)), 120); };
+let euT = null; const euPronto = () => { const seq = ++EUSEQ; clearTimeout(euT);
+  euT = setTimeout(() => aplicaEU(seq).catch(e => console.warn('EU', e)), 120); };
 map.on('moveend zoomend', euPronto);
 euIndice().then(ok => ok && euSub()).then(ok => { if (ok) euPronto(); });   // E-124: el resumen se baja a la vez que los datos de España, no después
 
@@ -1404,6 +1450,7 @@ function aplicar() {
     for (const m of (window.NUEVOS_MK || [])) { const k = m._capa, tt = CAPT[k], xx = CAPX[k];
       if (tt ? !T.has(tt) : xx ? !XSn.has(xCap(xx)) : false) continue;   // v2.71 (Rafael 2026-12-08 11:33): los sitios nuevos (también los míos)
       if (GS && !geoOk(nuevoG(m))) continue;                              // siguen a la actividad/servicio, al lugar elegido y al radio, como los demás
+      if (q && !String((m._x && m._x.n) || (m.options && m.options.title) || '').toLowerCase().includes(q)) continue;   // v3.02: y al texto de Filtros
       if (CEN) { const ll = m.getLatLng(), d = distKm(CEN.lat, CEN.lng, ll.lat, ll.lng); if (R != null && d > R) continue; }
       onN.push(m); } } catch (e) { console.warn('nuevos', e); }
   cl.clearLayers(); cl.addLayers(on.concat(onN)); VIS = on.map(m => m._p); pintaParkings(VIS);
@@ -1444,9 +1491,39 @@ function pintaCerca(cerca, R) {
     const x = i < 0 ? X[-1 - i] : null, p = x ? null : P[i];   // i < 0: punto de agua o servicio (E-073)
     return `<div class="cer" data-i="${i}" style="cursor:pointer;padding:2px 0;border-bottom:1px solid var(--line)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x ? XK[x.k].c : color(p)}"></span> ${d < 10 ? d.toFixed(1) : Math.round(d)} km · ${esc(x ? XK[x.k].n : TIPO[p.t] || '')}${x ? (x.n ? ' · ' + esc(x.n) : '') : ' · ' + esc(p.n || '(sin nombre)')}</div>`; };
   const filaV = (c, k, A) => (c[2] && (!k || !A[k - 1][2]) ? '<div class="atsep">❓ Sin verificar (no tienen el dato todavía)</div>' : '') + fila(c).replace('<div class="cer"', c[2] ? '<div class="cer atsv"' : '<div class="cer"');
-  $('cerca').innerHTML = cerca.length ? cerca.slice(0, 100).map(filaV).join('') + (cerca.length > 100 ? `<small>… y ${cerca.length - 100} más (acerca el radio)</small>` : '') : '<small>Nada con estos filtros en ese radio.</small>';
+  const pinta = eu => { const T = cerca.concat(eu.map(([d, f], j) => [d, 'eu' + j, false])).sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0) || a[0] - b[0]);
+    const filaT = (c, k, A) => typeof c[1] === 'string' ? filaEUc(c[0], CERCA_EUL[+c[1].slice(2)], c[1]) : filaV(c, k, A);
+    $('cerca').innerHTML = T.length ? T.slice(0, 100).map(filaT).join('') + (T.length > 100 ? `<small>… y ${T.length - 100} más (acerca el radio)</small>` : '') : '<small>Nada con estos filtros en ese radio.</small>'; };
+  CERCA_EUL = []; pinta([]);
+  // v3.20 (fallo Muradal, informe Dot 2026-12-08): los puntos de FUERA DE ESPAÑA también cuentan en la lista y en «Ver mapa (N)»
+  const seq = ++CERCA_SEQ, nEs = cerca.length;
+  CERCA_P = cercaEU(R).then(eu => { if (seq !== CERCA_SEQ) return; CERCA_EUL = eu.map(x => x[1]); CERCA_N = nEs + eu.length; if (eu.length) pinta(eu);
+    const b = $('alrVer'); if (b && !b.hidden) { const R2 = num($('rad').value); b.textContent = '🗺 Ver mapa (' + CERCA_N.toLocaleString('es-ES') + (R2 != null ? ' a ≤ ' + R2 + ' km' : ' sin límite de distancia') + ')'; } })
+    .catch(e => console.warn('cercaEU', e));
 }
-$('cerca').addEventListener('click', e => { const el = e.target.closest('.cer'); if (!el) return; const i = +el.dataset.i;
+let CERCA_EUL = [], CERCA_SEQ = 0, CERCA_P = Promise.resolve();
+function filaEUc(d, f, id) { const t = f[2];
+  return `<div class="cer" data-i="${id}" style="cursor:pointer;padding:2px 0;border-bottom:1px solid var(--line)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#607d8b"></span> ${d < 10 ? d.toFixed(1) : Math.round(d)} km · ${esc(EUT[t] || '')} · ${esc(f[3] || '(sin nombre)')}</div>`; }
+async function cercaEU(R) {   // puntos de fuera de España dentro del radio, con los mismos filtros que el mapa
+  if (!CEN) return [];
+  const Rk = R != null ? R : 150;
+  if (!(EUI || await euIndice())) return [];
+  const AG = euAgua(), geo = !!GS, ks = euCeldas(CEN.toBounds(Rk * 2000)).flatMap(k => AG ? ['c:' + k, 'a:' + k] : ['c:' + k]);
+  if (!ks.length) return [];
+  await Promise.all(ks.map(id => euCarga(id.slice(2), id[0] === 'a', geo)));
+  const F = euFiltro(), q = $('q').value.trim().toLowerCase(), r = [];
+  for (const k of ks) for (const {f, g} of (EUC[k] || [])) {
+    if (!geoOk(g) || !F.cls(euClase(f))) continue;
+    if (f[2] === 'c' && F.cv.activo && !F.cv.ok(cvF(f))) continue;
+    if (q && !((f[3] || '') + ' ' + EUT[f[2]]).toLowerCase().includes(q)) continue;
+    const d = distKm(CEN.lat, CEN.lng, f[0], f[1]); if (d <= Rk) r.push([d, f]); }
+  return r.sort((a, b) => a[0] - b[0]);
+}
+$('cerca').addEventListener('click', e => { const el = e.target.closest('.cer'); if (!el) return;
+  if (el.dataset.i.startsWith('eu')) { const f = CERCA_EUL[+el.dataset.i.slice(2)]; if (!f) return;
+    if ($('app').classList.contains('m-filtros')) ponModo('normal', false);
+    abreFicha(fichaEU(f), [f[0], f[1]], null); setTimeout(() => { map.invalidateSize(); map.setView([f[0], f[1]], Math.max(map.getZoom(), 13)); }, 80); return; }
+  const i = +el.dataset.i;
   if ($('app').classList.contains('m-filtros')) ponModo('normal', false);   // E-088: desde «solo filtros» se vuelve a ver el mapa
   if (i <= -1e6) { const y = Y[-1e6 - i]; abreFicha(fichaY(y), [y.la, y.lo], null); } else if (i < 0) { const x = X[-1 - i]; abreFicha(fichaX(x), [x.la, x.lo], null); } else fichaDe(P[i]);
   setTimeout(() => { map.invalidateSize(); map.setView(FICHA_LL, Math.max(map.getZoom(), 13)); }, 80); });
@@ -1456,11 +1533,14 @@ function ponCentro(ll, txt) {
   cenMk.on('click', () => { try { pickBurbuja(); } catch (e) {} });   // v2.73 (Rafael 2026-12-08 11:37): tocar la chincheta vuelve a sacar «Ver la lista y cambiar el radio»
   $('cenTxt').textContent = '(' + txt + ')'; $('btnCenX').hidden = false;
   if ($('rad').value === '') $('rad').value = '25';
-  aplicar(); const R0 = num($('rad').value);
+  aplicar(); const R0 = num($('rad').value), cen = CEN;
+  const sigue = () => { if ($('app').classList.contains('m-filtros') && !alrMapaVisible()) { ALR_PEND = true; alrLista(); } else { ALR_PEND = false; alrEncaja(); } };   // v2.45
   // E-114 v1.92: si en el radio no hay NADA, el mapa no se queda vacío: se amplía el radio (50, 100, sin límite) y se dice.
-  if (R0 != null && !CERCA_N) { for (const r of ['50', '100', '']) { if (r && +r <= R0) continue; $('rad').value = r; aplicar(); if (CERCA_N) break; }
-    const R1 = num($('rad').value); estado(`No había nada a menos de ${R0} km: radio ampliado a ${R1 != null ? R1 + ' km' : '«Sin límite»'}.`); }
-  if ($('app').classList.contains('m-filtros') && !alrMapaVisible()) { ALR_PEND = true; alrLista(); } else { ALR_PEND = false; alrEncaja(); }   // v2.45
+  // v3.20: antes se miraba solo España (Muradal, Portugal: ampliaba a 50 km y la propia ferrata no salía); ahora espera a los de fuera.
+  (async () => { await CERCA_P; if (CEN !== cen) return;
+    if (R0 != null && !CERCA_N) { for (const r of ['50', '100', '']) { if (r && +r <= R0) continue; $('rad').value = r; aplicar(); await CERCA_P; if (CEN !== cen) return; if (CERCA_N) break; }
+      const R1 = num($('rad').value); estado(`No había nada a menos de ${R0} km: radio ampliado a ${R1 != null ? R1 + ' km' : '«Sin límite»'}.`); }
+    sigue(); })().catch(e => { console.warn('ponCentro', e); sigue(); });
 }
 // E-114 v2.45 (cola 09:44): el encaje del radio se hace con el mapa A LA VISTA (con el mapa oculto Leaflet mide 0 px y aleja hasta zoom mínimo).
 var ALR_PEND = false;
@@ -1527,6 +1607,7 @@ document.addEventListener('click', ev => { const el = ev.target && ev.target.clo
 // mientras el mapa está abierto (watchPosition; se pausa con la pantalla apagada o la app en segundo plano y vuelve sola), con el círculo
 // de precisión en metros que se encoge según afina el GPS. El mapa te sigue hasta que lo mueves con el dedo; 📍 otra vez = volver a
 // centrarte; 📍 con el mapa ya siguiéndote = dejar de seguir (se quita el punto azul). Sin guardar ni mandar la posición a ningún sitio.
+let YO_GEN = 0;   // v3.22 (informe Dot): cada búsqueda de ubicación tiene su número; las respuestas de una búsqueda ya apagada se tiran
 let yo, yoAcc, LOC_MODO = 'ver', YO_W = null, YO_SIG = false, YO_ULT = null, YO_N = 0, YO_PAUSA = false;
 function localiza(modo) { LOC_MODO = modo; estado('Buscando tu ubicación…'); map.locate({setView: false, enableHighAccuracy: true, timeout: 20000, maximumAge: 60000}); }
 function yoPinta(ll, acc) {
@@ -1577,17 +1658,18 @@ function yoMal(err) {
 }
 function yoArranca(primera) {
   if (!navigator.geolocation) return estado('Este navegador no da la ubicación.');
-  if (primera) { YO_N = 0; YO_T0 = Date.now(); }
-  YO_W = navigator.geolocation.watchPosition(yoBien, yoMal, {enableHighAccuracy: true, maximumAge: 5000, timeout: 30000});
+  if (primera) { YO_N = 0; YO_T0 = Date.now(); YO_ULT = null; }
+  const gen = YO_GEN, vale = () => gen === YO_GEN && YO_W != null;
+  YO_W = navigator.geolocation.watchPosition(pos => { if (gen === YO_GEN) yoBien(pos); }, err => { if (gen === YO_GEN) yoMal(err); }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 30000});
   // v2.78 (Rafael 2026-12-08 12:02 «no sale ni mi posición ni el círculo»): el GPS fino puede tardar mucho bajo techo; se pide
   // además una posición aproximada rápida (red/wifi) para pintar algo enseguida, y si a los 12 s no hay nada se dice por qué.
   if (primera) { $('yoBusca').hidden = false;   // v2.79 (Rafael 12:03): círculo que se estrecha mientras busca, para que se vea que está trabajando
-    try { navigator.geolocation.getCurrentPosition(pos => { if (!YO_N && YO_W != null) yoBien(pos); }, () => {}, {enableHighAccuracy: false, maximumAge: 600000, timeout: 8000}); } catch (e) {}
-    setTimeout(() => { if (!YO_N && YO_W != null && YO_ULT && Date.now() - YO_ULT.t < 30000) yoBien({coords: {latitude: YO_ULT.ll.lat, longitude: YO_ULT.ll.lng, accuracy: YO_ULT.acc}}); }, 25500);
-    setTimeout(() => { if (!YO_N && YO_W != null) estado('Todavía sin ubicación: comprueba que la ubicación del móvil está activada y que esta web tiene permiso (candado junto a la dirección → Permisos → Ubicación).'); }, 12000); }
+    try { navigator.geolocation.getCurrentPosition(pos => { if (!YO_N && vale()) yoBien(pos); }, () => {}, {enableHighAccuracy: false, maximumAge: 600000, timeout: 8000}); } catch (e) {}
+    setTimeout(() => { if (!YO_N && vale() && YO_ULT && Date.now() - YO_ULT.t < 30000) yoBien({coords: {latitude: YO_ULT.ll.lat, longitude: YO_ULT.ll.lng, accuracy: YO_ULT.acc}}); }, 25500);
+    setTimeout(() => { if (!YO_N && vale()) estado('Todavía sin ubicación: comprueba que la ubicación del móvil está activada y que esta web tiene permiso (candado junto a la dirección → Permisos → Ubicación).'); }, 12000); }
   yoBoton();
 }
-function yoPara() { yoBuscaFuera(); if (YO_W != null) navigator.geolocation.clearWatch(YO_W); YO_W = null; YO_SIG = false; YO_PAUSA = false; yoQuita(); yoBoton(); }
+function yoPara() { YO_GEN++; yoBuscaFuera(); if (YO_W != null) navigator.geolocation.clearWatch(YO_W); YO_W = null; YO_SIG = false; YO_PAUSA = false; yoQuita(); yoBoton(); }
 function yoPulsa(desdeMapa) {
   if (YO_W == null && !YO_PAUSA) { YO_SIG = true; LOC_MODO = 'ver'; estado('Buscando tu ubicación…'); yoArranca(true); return; }
   if (desdeMapa && !YO_SIG) { YO_SIG = true; if (YO_ULT) map.flyTo(YO_ULT.ll, YO_ULT.acc > 2000 ? 13 : 15, {duration: 1.2}); yoBoton(); return; }
@@ -1807,8 +1889,12 @@ function busca(qr, lim = 12) {
       if (e.n === q) s += 20; else if (e.n.startsWith(q)) s += 10; else if (e.n.includes(q)) s += 6;
       const okF = 'fkav'.includes(r[3]) ? true : F.cls(r[3]);   // K y pago no van en nombres.json: se miran al abrir
       out.push({s: s - (okF === false ? 3 : 0) - .5, k: 'e', r}); } }
+  if (AVF && AVF.alias) { const vis = new Set();   // v3.16: también por el nombre que usa la fuente
+    for (const k in AVF.alias) { const v = AVF.alias[k], kk = v[1] + ',' + v[2]; if (vis.has(kk)) continue; const n = fold(v[0]);
+      let s = 0, ok = true; for (const t of nom) { const x = puntoPal(t, n.split(' ')); if (!x) { ok = false; break; } s += x; } if (!ok) continue;
+      vis.add(kk); out.push({s: s - .8, k: 'al', a: v}); } }
   // A igual puntuación, primero lo más cercano al centro del mapa (y los lugares antes que las actividades).
-  const c = map.getCenter(), ll = r => r.k === 'p' ? [P[r.i].la, P[r.i].lo] : r.k === 'l' ? [r.l.la, r.l.lo] : r.k === 'y' ? [Y[r.j].la, Y[r.j].lo] : r.k === 'e' || r.k === 'ye' ? [r.r[1], r.r[2]] : [X[r.j].la, X[r.j].lo];
+  const c = map.getCenter(), ll = r => r.k === 'p' ? [P[r.i].la, P[r.i].lo] : r.k === 'l' ? [r.l.la, r.l.lo] : r.k === 'y' ? [Y[r.j].la, Y[r.j].lo] : r.k === 'e' || r.k === 'ye' ? [r.r[1], r.r[2]] : r.k === 'al' ? [r.a[1], r.a[2]] : [X[r.j].la, X[r.j].lo];
   out.forEach(r => { const [la, lo] = ll(r); r.d = distKm(c.lat, c.lng, la, lo); });
   out.sort((a, b) => b.s - a.s || (b.k === 'l') - (a.k === 'l') || a.d - b.d);
   return out.slice(0, lim);
@@ -1825,6 +1911,7 @@ function filaBusca(r, idx) {
     tit = r.r[0]; sub = EUT[t] + ' · ' + 'fuera de España' + ' (OpenStreetMap)'; }
   else if (r.k === 'ye') { const m = r.r[3] === 'm'; ico = BICO[m ? 'm' : 'y']; col = m ? YCOL[r.r[7]] : '#ad1457'; tit = r.r[0];
     sub = (m ? [...r.r[6]].map(g => YGN[g]).join(' / ') + ' (Camptocamp)' : (RTP[r.r[6]] || 'Refugio') + ' (Refuges.info)') + ' · fuera de España'; }   // E-115 F1b-2
+  else if (r.k === 'al') { ico = '🔎'; col = '#607d8b'; tit = r.a[0]; sub = 'En el mapa como «' + r.a[3] + '»'; }
   else { const x = X[r.j]; ico = BICO[x.k === 'v' ? 'v' : x.k === 'h' ? 'h' : 'a']; col = XK[x.k].c; tit = x.n; sub = XK[x.k].n + ' · ' + x.pr; }
   return `<div class="bres${idx === Bsel.act ? ' act' : ''}" role="option" data-n="${idx}"><span class="bico" style="background:${col}">${ico}</span><span class="btx"><b>${esc(tit)}</b><small>${esc(sub)}</small></span></div>`;
 }
@@ -1840,10 +1927,13 @@ new MutationObserver(() => { if ($('bres').hidden) map.getContainer().classList.
 function eligeBusca(n) {
   const r = Bsel.res[n]; if (!r) return;
   try { if (window.GC) { if (r.k === 'l') GC.busca('lugar', r.l.m); else if (r.k === 'p') GC.busca(BNOM[P[r.i].t] || P[r.i].t, P[r.i].n); else if (r.k === 'y') GC.busca('capa', Y[r.j].n); else if (r.k === 'e') GC.busca('europa', r.r[0]); else if (r.k === 'ye') GC.busca('capa', r.r[0]); else GC.busca('agua-servicios', X[r.j].n); } } catch (e) {}   // E-102: lo elegido, no lo escrito
-  try { const qb = fold($('bq').value || '').replace(/[^a-z0-9 ]+/g, ' ').trim().slice(0, 40); if (qb) gcEv('buscado/' + qb, 'Texto buscado'); } catch (e) {}   // v2.19: el texto escrito, recortado
+  // v3.23 (Rafael 2026-12-08 18:07, informe Dot): el texto escrito YA NO va a las estadísticas (las condiciones dicen que solo el sitio elegido);
+  // se apunta en el registro del móvil y solo sale si se envía un fallo con 🐞.
+  try { const qb = String($('bq').value || '').trim().slice(0, 40); if (qb && window.cmReg) cmReg('busca', qb); } catch (e) {}
   $('bres').hidden = true; $('bq').blur();
   if ($('app').classList.contains('m-filtros')) ponModo('normal', false);
   if (r.k === 'l') { $('bq').value = r.l.m; $('bx').hidden = false; cierraFicha(); setTimeout(() => { map.invalidateSize(); ponCentro([r.l.la, r.l.lo], 'alrededor de ' + r.l.m); }, 60); return; }
+  if (r.k === 'al') { $('bq').value = r.a[3]; $('bx').hidden = false; cierraFicha(); setTimeout(() => { map.invalidateSize(); map.setView([r.a[1], r.a[2]], Math.max(map.getZoom(), 15)); }, 60); return; }   // v3.16
   if (r.k === 'p') { const p = P[r.i]; $('bq').value = p.n; fichaDe(p); }
   else if (r.k === 'y') { const y = Y[r.j]; $('bq').value = y.n; abreFicha(fichaY(y), [y.la, y.lo], null); }
   else if (r.k === 'ye') { $('bq').value = r.r[0]; $('bx').hidden = false; yeuAbre(r.r).then(() => setTimeout(() => { map.invalidateSize(); map.setView(FICHA_LL || [r.r[1], r.r[2]], Math.max(map.getZoom(), 14)); }, 60)); return; }   // E-115 F1b-2
@@ -1874,14 +1964,43 @@ let promptInst;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInst = e; try { if (!$('guardD').hidden) abreGuardar(); } catch (x) {} });   // E-113: si la hoja está abierta, se rehace con «Instalar»   // E-112: el botón y la hoja «Guardar el mapa» lo usan
 // E-114 v1.92 (orden 21:47): ACTUALIZACIÓN de la app instalada. Se busca versión nueva al abrir, al volver a la app y cada 30 min; cuando el
 // service worker nuevo toma el mando avisa con su versión y, si no es la de esta página, sale la franja «Hay una versión nueva — Actualizar».
-const APP_V = 'v3.00e';
-// v2.69 (Rafael 2026-12-08 10:59): botón «🔄 Actualizar» en la cabecera cuando la web está INSTALADA (app): busca la versión nueva,
-// borra la copia guardada de la web (no los datos ni lo tuyo) y recarga. Si no hay nada nuevo, recarga igual.
+const APP_V = 'v3.25e';
+// Actualiza solo después de que el nuevo worker controle esta página. La copia offline nunca se borra aquí.
+function esperaControl(sw, candidato) {
+  if (sw.controller === candidato) return Promise.resolve(true);
+  return new Promise(ok => {
+    let plazo;
+    function fin(listo) {
+      clearTimeout(plazo); sw.removeEventListener('controllerchange', comprueba);
+      candidato.removeEventListener('statechange', comprueba); ok(listo);
+    }
+    function comprueba() {
+      if (sw.controller === candidato) fin(true);
+      else if (candidato.state === 'redundant') fin(false);
+    }
+    sw.addEventListener('controllerchange', comprueba);
+    candidato.addEventListener('statechange', comprueba);
+    plazo = setTimeout(() => fin(false), 15000);
+    comprueba();
+  });
+}
 try { const inst = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]pruebas\b/.test(location.search) || localStorage.getItem('e114-pruebas');
-  const b = $('btnAct'); if (b && inst) { b.hidden = false; b.onclick = async () => { b.disabled = true; b.textContent = '⏳'; try { estado('Actualizando a la última versión…'); } catch (e) {}
-    try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) { await r.update(); if (r.waiting) r.waiting.postMessage && r.waiting.postMessage('saltar'); } } catch (e) {}
-    try { for (const k of await caches.keys()) if (/^app-v/.test(k)) await caches.delete(k); } catch (e) {}
-    location.reload(); }; } } catch (e) {}
+  const b = $('btnAct'); if (b && inst) { b.hidden = false; b.onclick = async () => {
+    if (navigator.onLine === false) { estado('Sin conexión: conservamos la versión guardada.'); return; }
+    const icono = b.textContent;
+    b.disabled = true; b.textContent = '⏳'; estado('Buscando una versión nueva…');
+    try {
+      const sw = navigator.serviceWorker, previo = sw && sw.controller;
+      const r = sw && await sw.getRegistration();
+      if (!r) { estado('No se puede comprobar la actualización en este navegador.'); return; }
+      await r.update();
+      const candidato = r.installing || r.waiting || (r.active !== previo && r.active);
+      if (!candidato) { estado('Ya estás usando la última versión.'); return; }
+      if (await esperaControl(sw, candidato)) location.reload();
+      else estado('La actualización no se ha completado. Conservamos la versión actual.');
+    } catch (e) { estado('No se ha podido buscar una actualización. Conservamos la versión guardada.'); }
+    finally { b.disabled = false; b.textContent = icono; }
+  }; } } catch (e) {}
 function avisoVersion(v) { if (v && v !== APP_V) { $('actuV').textContent = v; $('actuB').hidden = false; } }
 $('actuBb').onclick = () => { $('actuB').hidden = true; location.reload(); };
 $('actuBx').onclick = () => { $('actuB').hidden = true; };
@@ -1894,7 +2013,9 @@ if ('serviceWorker' in navigator && !/\.translate\.goog$/.test(location.hostname
   }).catch(e => console.warn('SW', e));
 }
 addEventListener('offline', () => { estado('Sin conexión: se usa lo guardado.'); eligeBase(); });
-addEventListener('online', () => { estado(''); eligeBase(); });
+addEventListener('online', () => { estado(''); eligeBase(); euPronto();
+  if (!GEO.L) geoInicio().catch(e => console.warn('GEO', e));
+  else if (!GEO.idx.T) geoIdx('T').then(i => { if (i) { geoP(); if (GS) aplicar(); } }); });
 
 cargar();
 
@@ -2033,7 +2154,7 @@ function confirma(x, otro) {
   <p><small>Al enviar aceptas las <a href="condiciones.html" target="_blank" rel="noopener">condiciones de uso</a>. No se envía ningún dato personal; la propuesta queda pendiente hasta que se revise.</small></p>`);
   setTimeout(() => { if ($('propD').hidden || !$('miniMapa')) return;
     MINI = L.map('miniMapa', {zoomControl: false, attributionControl: false, dragging: true}).setView([x.la, x.lo], 16);
-    L.tileLayer(TILE, {maxZoom: 18}).addTo(MINI);
+    let MF = capaBase(18).addTo(MINI); satBtn(MINI, () => { MINI.removeLayer(MF); MF = capaBase(18).addTo(MINI); });   // v3.07
     if (base && !navigator.onLine) baseGuardada().then(ok => { if (ok && MINI) protomapsL.leafletLayer({url: BASE_URL, flavor: oscuro ? 'dark' : 'light', lang: 'es', maxDataZoom: 9, maxZoom: 18}).addTo(MINI).bringToBack(); });   // sin cobertura: mapa base propio si está guardado
     L.circleMarker([x.la, x.lo], {radius: 9, color: '#ff1744', weight: 3, fillColor: '#ffeb3b', fillOpacity: .9}).addTo(MINI);
     if (otro) { L.circleMarker(otro, {radius: 6, color: '#0008', weight: 1, fillColor: '#2f6fd0', fillOpacity: .9}).addTo(MINI);
@@ -2048,7 +2169,7 @@ function confirma(x, otro) {
 async function envia(x) {
   if (Date.now() - PROP_ABIERTA < PROP_MIN_MS) return estado('Revisa el resumen un momento antes de enviar.');
   if (enviadasHoy() >= PROP_LIM_DIA) return estado(`Máximo ${PROP_LIM_DIA} propuestas al día desde este dispositivo. Prueba mañana.`);
-  const r = Object.assign({v: 1, app: 'v3.00e', fecha: new Date().toISOString(), disp: dispositivo()}, x);
+  const r = Object.assign({v: 1, app: APP_V, fecha: new Date().toISOString(), disp: dispositivo()}, x);
   if (PROPS.some(y => claveProp(y) === claveProp(r))) { cierraProp(); return estado('Esa propuesta ya estaba enviada o en cola.'); }
   PROPS.push(r); guardaProps(); cierraProp();
   await mandaPendientes();
@@ -2287,7 +2408,9 @@ function datosFicha() {
   if (!FICHA_LL) return null;
   const tit = ($('fichaC0').querySelector('.pop b') || {}).textContent || 'Punto del mapa', la = +(+FICHA_LL[0]).toFixed(6), lo = +(+FICHA_LL[1]).toFixed(6);
   const k = FICHA ? '' : origenLL(FICHA_LL[0], FICHA_LL[1]);   // v2.23: de qué capa sale, para abrir su ficha al recibir el enlace
-  return {n: tit, tipo: FICHA ? 'Parking de ' + (FICHA.n || BNOM[FICHA.t] || '') : '', zona: '', la, lo, url: MAPA_URL + '?ll=' + la + ',' + lo + (k ? '&k=' + k : '')};
+  // v3.21 (informe Dot): fuera de España el enlace lleva también el código de OpenStreetMap (&o=), para abrir ESE punto y no el más cercano
+  const o = k === 'eu' && FICHA_EU && FICHA_EU[0] === FICHA_LL[0] && FICHA_EU[1] === FICHA_LL[1] && /^[nwr]\d+$/.test(FICHA_EU[4] || '') ? FICHA_EU[4] : '';
+  return {n: tit, tipo: FICHA ? 'Parking de ' + (FICHA.n || BNOM[FICHA.t] || '') : '', zona: '', la, lo, url: MAPA_URL + '?ll=' + la + ',' + lo + (k ? '&k=' + k : '') + (o ? '&o=' + o : '')};
 }
 $('fichaSh').onclick = () => {
   const d = datosFicha(); if (!d) return;
@@ -2311,7 +2434,7 @@ function abreDesdeEnlace() {
   if (ENLACE_HECHO) return; ENLACE_HECHO = true;
   const q = new URLSearchParams(location.search), id = q.get('id'), ll = q.get('ll');
   if (!id && !ll) { vuelveDeGps(); return; }
-  try { const q2 = new URLSearchParams(location.search); ['id', 'll', 'k'].forEach(x => q2.delete(x));   // v2.25: el enlace se usa UNA vez;
+  try { const q2 = new URLSearchParams(location.search); ['id', 'll', 'k', 'o'].forEach(x => q2.delete(x));   // v2.25: el enlace se usa UNA vez;
     const s = q2.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}   // al recargar, mapa normal
   if ($('app').classList.contains('m-filtros')) ponModo('normal', false);
   if (id) {
@@ -2323,14 +2446,14 @@ function abreDesdeEnlace() {
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(ll.trim());
   if (!m) return;
   const c = [+m[1], +m[2]];
-  abreLL(c, String(q.get('k') || '')).then(ok => { if (ok) return;
+  abreLL(c, String(q.get('k') || ''), String(q.get('o') || '')).then(ok => { if (ok) return;
     FICHA_LL = c; selMk.setLatLng(c); if (!map.hasLayer(selMk)) selMk.addTo(map);
     setTimeout(() => { map.invalidateSize(); map.setView(c, 16); }, 120);
     estado('Punto compartido: marcado con un círculo rojo.'); }).catch(() => {});
 }
 // v2.23: abre la ficha del punto de un enlace ?ll= (el más cercano a < 15 m): tabla de España, agua/servicios (k=x), capas (k=y<capa>) o fuera de España
 // (k=eu o sin k: se baja la celda de 1° del punto aunque esté lejos). Devuelve false si no lo encuentra (entonces, círculo rojo como antes).
-async function abreLL(c, k) {
+async function abreLL(c, k, o) {
   const cerca = (la, lo) => distKm(c[0], c[1], la, lo) < 0.015, mejor = (arr, f) => { let b = null, bd = 1e9; for (const e of arr) { const [la, lo] = f(e); const d = distKm(c[0], c[1], la, lo); if (d < bd) { bd = d; b = e; } } return bd < 0.015 ? b : null; };
   const ir = (ll, html) => { abreFicha(html, ll, null); setTimeout(() => { map.invalidateSize(); map.setView(ll, Math.max(map.getZoom(), 15)); }, 120); return true; };
   if (!k) { const p = mejor(P.filter(p => p.la != null && cerca(p.la, p.lo)), p => [p.la, p.lo]); if (p) { fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); return true; } }
@@ -2338,8 +2461,12 @@ async function abreLL(c, k) {
   if (k[0] === 'y' && k.length > 1) { if ((await Promise.all((k === 'yz' ? ['z', 'k'] : [k.slice(1)]).map(cargaY))).some(Boolean)) { const y = mejor(Y.filter(y => y.y === k.slice(1)), y => [y.la, y.lo]); if (y) return ir([y.la, y.lo], fichaY(y)); } return false; }
   if (!EUI && !(await euIndice())) return false;
   const ck = Math.floor(c[0]) + '_' + Math.floor(c[1]);
-  for (const a of [false, true]) { if (!euTiene(ck, a)) continue; await euCarga(ck, a); const e = mejor(EUC[(a ? 'a:' : 'c:') + ck] || [], e => [e.f[0], e.f[1]]); if (e) return ir([e.f[0], e.f[1]], fichaEU(e.f)); }
-  return false;
+  // v3.21: se miran las DOS capas (actividades y agua) antes de elegir; con código de OSM (&o=) se abre exactamente ese punto.
+  const filas = [];
+  for (const a of [false, true]) { if (!euTiene(ck, a)) continue; await euCarga(ck, a, false); filas.push(...(EUC[(a ? 'a:' : 'c:') + ck] || [])); }
+  const exacta = o ? filas.find(e => e.f[4] === o) : null;
+  const e = exacta || mejor(filas, e => [e.f[0], e.f[1]]);
+  return e ? ir([e.f[0], e.f[1]], fichaEU(e.f)) : false;
 }
 
 // ---------- E-114 (v1.88, orden de Rafael 2026-12-03 18:50): LA SELECCIÓN DEL PANEL SE GUARDA EN ESTE NAVEGADOR ----------
@@ -2352,7 +2479,7 @@ async function abreLL(c, k) {
 function m_k(y) { return yKind(y, vals('ym')); }
 function actSync() {
   const A = vals('act');
-  document.querySelectorAll('#yInt .ym').forEach(e => { e.checked = A.has(e.value); });
+  document.querySelectorAll('#yInt .ym').forEach(e => { e.checked = e.value === 'a' ? (A.has('a') || A.has('c') || A.has('h')) : A.has(e.value); });   // v3.10: crestas y hielo aparte
   [['z', A.has('s')], ['m', A.size > 0]].forEach(([v, on]) => { const e = document.querySelector('#yInt .cy[value=' + v + ']'); if (e && e.checked !== on) { e.checked = on; e.dispatchEvent(new Event('change')); } });
 }
 document.querySelectorAll('.act').forEach(e => e.addEventListener('change', actSync));
@@ -2363,6 +2490,7 @@ if ($('leyIco')) $('leyIco').innerHTML = [['s', 'escalada (mosquetón)'], ['e', 
   .map(([k, t]) => '<span style="white-space:nowrap">' + actSvg(k, '#2f6fd0', 16) + ' ' + t + '</span>').join(' · ');
 function selMigra(c) {   // selección guardada por la v1.88 (casillas internas) → casillas de actividad
   if (c && '#rmax' in c && !('#rhasta' in c)) { c['#rhasta'] = c['#rmax'] || ''; delete c['#rmax']; }   // v2.32: «Rápel máx. hasta» de la v2.26 → «hasta»
+  if (c && 'act:a' in c && !('act:c' in c)) { c['act:c'] = c['act:a']; c['act:h'] = c['act:a']; }   // v3.10
   if (!c || 'act:s' in c || !('cy:m' in c || 'cy:z' in c)) return;
   const m = !!c['cy:m']; c['act:s'] = c['cy:z'] || (m && c['ym:s'] !== 0) ? 1 : 0;
   ['e', 'r', 'a'].forEach(g => { c['act:' + g] = m && c['ym:' + g] !== 0 ? 1 : 0; });
@@ -2495,7 +2623,7 @@ function mudEnlace() {
 }
 // v2.02: antes de avisar se mira que la dirección nueva ya tenga el importador (si no, se callaría y los datos se quedarían aquí).
 function mudAviso() {
-  if (!MUD_VIEJO) return;
+  if (!MUD_VIEJO || /[?&]pruebas\b/.test(location.search) || localStorage.getItem('e114-pruebas')) return;   // v3.02: no en la web de pruebas
   try { if (Date.now() - (+localStorage.getItem(MUD_LUEGO) || 0) < 3 * 864e5) return; } catch (e) {}
   const destino = (new URLSearchParams(location.search).get('mudanza_destino')) || MUD_DEST;
   fetch(destino + 'app.js', {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => { if (t.includes('function mudImportar')) mudMostrar(); }).catch(() => {});
@@ -2609,8 +2737,13 @@ function notasCalcula(filas) {
     const s = sum[id] || (sum[id] = [0, 0, 0]); s[0] += ult[k].n * w; s[1] += w; s[2]++; }
   const out = {}; for (const id in sum) out[id] = [Math.round(sum[id][0] / sum[id][1] * 10) / 10, sum[id][2]]; return out; }
 addEventListener('load', () => setTimeout(() => { try { const u = window.CM_EDICION && window.CM_EDICION.srv; if (!u) return;
-  fetch(u + '?a=datos&t=validacion', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.ok || !Array.isArray(j.filas)) return;
-    const M = notasCalcula(j.filas); for (const id in M) VAL[id] = Object.assign(VAL[id] || {}, {st: M[id]}); window.NOTAS_FECHA = j.fecha || ''; }).catch(() => {}); } catch (e) {} }, 1500));
+  // v3.25: junta lo del formulario antiguo (?a=datos) y lo del servidor v5 (?a=leer); el móvil sale cifrado igual en los dos
+  const lee = q => fetch(u + q, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  Promise.all([lee('?a=datos&t=validacion'), lee('?a=leer&t=validacion')]).then(([a, b]) => {
+    const filas = [].concat(a && a.ok && Array.isArray(a.filas) ? a.filas : [], b && b.ok && Array.isArray(b.filas) ? b.filas : []);
+    if (!filas.length && !(a && a.ok)) return;
+    filas.sort((x, y) => String(x.f).localeCompare(String(y.f)));
+    const M = notasCalcula(filas); for (const id in M) VAL[id] = Object.assign(VAL[id] || {}, {st: M[id]}); window.NOTAS_FECHA = (b && b.fecha) || (a && a.fecha) || ''; }); } catch (e) {} }, 1500));
 function valDia(t) { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function valFecha(s) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
 function valIdX(x) { return x.osm || (x.k + '@' + x.la + ',' + x.lo); }
@@ -2631,7 +2764,7 @@ function valCand(id, k, n, tp, la, lo) { VALCAND = {a: [id, k, n, tp, la, lo], l
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="google.com/maps/dir"]'); if (!a || !a.closest('#ficha') || !VALCAND) return;
   const ll = FICHA_LL; if (!ll || Math.abs(ll[0] - VALCAND.la) > 1e-6 || Math.abs(ll[1] - VALCAND.lo) > 1e-6) { if (!FICHA || FICHA.la !== VALCAND.la || FICHA.lo !== VALCAND.lo) return; }
   valMira(...VALCAND.a); }, true);
-const VAL_MINV = 3;   // v2.35: estrellas visibles desde 3 votos
+const VAL_MINV = 3;   // ESTABLE: 3 votos (en la web de PRUEBAS, 1; Rafael 14:39) — NO copiar este valor al pasar a cantermaps.com
 // v2.39 preguntas cortas (tabla generada desde E-114-FUI2\preguntas.py): {tipo: [[código, pregunta, [respuestas]]]}
 const VQ = {"b": [["avance", "¿Se avanza bien?", ["Sin problema", "Algo de maleza", "Cuesta mucho", "Zarzal infernal"]], ["agua", "¿Llevaba agua?", ["Seco", "Charcos", "Poca", "Mucha"]], ["equipo", "Equipamiento", ["Bien", "Regular", "Mal"]], ["recom", "¿Lo recomiendas?", ["Sí", "No"]]], "c": [["aguac", "¿Agua dentro?", ["Seco", "Charcos", "Hay que mojarse", "Sifones"]], ["estrechos", "Pasos estrechos", ["Ninguno", "Alguno", "Muchos"]], ["instal", "Instalaciones o equipamiento", ["Bien", "Regular", "Mal", "No hay"]], ["acceso", "¿Acceso abierto?", ["Libre", "Cerrado", "Con permiso"]]], "f": [["cable", "Estado del cable", ["Bien", "Regular", "Mal"]], ["gente", "Gente", ["Tranquilo", "Normal", "Masificado"]], ["recom", "¿Lo recomiendas?", ["Sí", "No"]]], "p": [["cobertura", "Cobertura móvil", ["Buena", "Regular", "Sin cobertura"]], ["servicios", "Bares o servicios cerca", ["Al lado", "A menos de 1 km", "Lejos"]], ["aguap", "Punto de agua", ["Potable", "No potable", "No hay"]], ["grises", "Descarga de grises", ["Sí", "No"]], ["dormir", "¿Se pudo dormir?", ["Sí, tranquilo", "Con ruido", "Nos echaron", "Prohibido"]], ["llano", "Llano", ["Plano", "Algo inclinado", "Muy inclinado"]], ["limpieza", "Limpieza", ["Limpio", "Normal", "Sucio"]], ["gentep", "Gente", ["Solos", "Algunos", "Lleno"]]]};
 const VQ_T = {"b": "Barranco", "c": "Cueva", "f": "Vía ferrata", "p": "Pernocta"};
@@ -2668,12 +2801,29 @@ function valPendientes() {
   return Object.entries(V).filter(([id, v]) => !N.has(id) && toca(v)).sort((a, b) => cu(b[1]) - cu(a[1])).slice(0, VAL_MAX);
 }
 function valColaLee() { try { return JSON.parse(localStorage.getItem(VAL_COLA) || '[]') || []; } catch (e) { return []; } }
-async function valManda() {
-  let c = valColaLee(); if (!c.length || !navigator.onLine) return;
-  const quedan = [];
-  for (const x of c) { try { await fetch(FORM_URL, {method: 'POST', mode: 'no-cors', body: new URLSearchParams({[FORM_CAMPO]: JSON.stringify(x)})}); } catch (e) { quedan.push(x); } }
+async function valManda() {   // v3.24: devuelve true si salió todo; lo que falla se queda en la cola y se reintenta solo
+  // v3.25 (servidor v5, Rafael 2026-12-08 18:36): va al SERVIDOR con ACUSE DE RECIBO (id) y sin duplicados (uid). Si el servidor es
+  // antiguo (< v5) o rechaza el formato, va al formulario de Google como antes. Sin red o sin respuesta: se queda en la cola.
+  let c = valColaLee(); if (!c.length) return true; if (!navigator.onLine) return false;
+  const srv = window.CM_EDICION && window.CM_EDICION.srv, v5 = srv && await srvV5(srv), quedan = [];
+  for (const x of c) {
+    if (!x.uid) x.uid = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    let hecho = false;
+    if (v5) { try {
+      const r = await fetch(srv, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a: 'guardar', t: 'validacion', uid: x.uid, disp: x.disp, abierto_ms: 60000,
+        datos: {items: x.items, app: x.app, fecha: x.fecha, v: x.v, tipo: x.tipo}})});
+      const j = await r.json(); if (j && j.ok && j.id) hecho = true;
+      else if (j && ['campos', 'tipo', 'uid', 'disp'].indexOf(j.error) < 0) { quedan.push(x); continue; }   // límite, mantenimiento…: se reintenta
+    } catch (e) { quedan.push(x); continue; } }
+    if (!hecho) { try { await fetch(FORM_URL, {method: 'POST', mode: 'no-cors', body: new URLSearchParams({[FORM_CAMPO]: JSON.stringify(x)})}); } catch (e) { quedan.push(x); } }
+  }
   try { localStorage.setItem(VAL_COLA, JSON.stringify(quedan)); } catch (e) {}
+  return !quedan.length;
 }
+let SRV_V5 = null;
+async function srvV5(u) { if (SRV_V5 !== null) return SRV_V5;
+  try { const j = await (await fetch(u + '?a=ping', {cache: 'no-cache'})).json(); SRV_V5 = !!(j && j.ok && j.v >= 5); } catch (e) { return false; }
+  return SRV_V5; }
 addEventListener('online', valManda);
 function valAbre(L) {
   const d = $('validD'); if (!d || !L.length) return false;
@@ -2712,15 +2862,19 @@ function valEnvia() {
   if (items.length) {
     const c = valColaLee(); c.push({v: 1, app: APP_V, fecha: new Date().toISOString(), disp: dispositivo(), tipo: 'validacion', items});
     try { localStorage.setItem(VAL_COLA, JSON.stringify(c.slice(-20))); } catch (e) {}
-    valManda(); cafeTrasAporte(); aviso(navigator.onLine ? '✅ ¡Gracias! Tu respuesta ayuda a mantener el mapa al día.' : '📴 Sin conexión: se enviará sola al volver la cobertura.', 3500);
+    cafeTrasAporte();
+    // v3.24 (informe Dot): solo «Gracias» si el envío salió; si falla, se dice y queda guardado para reintentarlo solo
+    valManda().then(ok => aviso(ok ? '✅ ¡Gracias! Tu respuesta ayuda a mantener el mapa al día.' : navigator.onLine ? '⚠️ No se ha podido enviar ahora. Queda guardada en tu móvil y se enviará sola más tarde.' : '📴 Sin conexión: queda guardada y se enviará sola al volver la cobertura.', 4500));
   }
   valCierra();
 }
 if ($('validD')) {
-  $('validOk').onclick = valEnvia; $('validX').onclick = valEnvia; $('validNo').onclick = valEnvia;   // v2.39: cerrar GUARDA lo contestado
+  // v3.24 (Rafael 2026-12-08 18:09, informe Dot): SOLO «Enviar» envía. La ✕, «Ahora no», tocar fuera o Escape cierran SIN enviar
+  // (lo no enviado se puede volver a preguntar otro día). Antes (v2.39) cerrar también enviaba lo contestado.
+  $('validOk').onclick = valEnvia; $('validX').onclick = valCierra; $('validNo').onclick = valCierra;
   $('validL').addEventListener('click', vqClick);   // v2.39: burbuja de preguntas
-  $('validD').addEventListener('click', e => { if (e.target === $('validD')) valEnvia(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('validD').hidden) valEnvia(); });
+  $('validD').addEventListener('click', e => { if (e.target === $('validD')) valCierra(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('validD').hidden) valCierra(); });
   setTimeout(valManda, 5000);
   let intentos = 0;
   const valMira0 = () => {
@@ -2882,7 +3036,7 @@ $('rad').addEventListener('change', e => { e.stopPropagation(); let v = num($('r
 $('radSin').addEventListener('input', e => e.stopPropagation());   // si no, aplicar() la desmarca antes del «change»
 $('radSin').addEventListener('change', e => { e.stopPropagation(); $('rad').value = $('radSin').checked ? '' : $('radR').value; radSync(); radAplica(); });
 // (9) filtro de LUGAR puesto: etiqueta en el mapa para verlo y quitarlo de un toque.
-function lugChip() { const c = $('lugChip'); if (!c) return; if (!GS) { c.hidden = true; return; }
+function lugChip() { try { faPinta(); } catch (e) {} const c = $('lugChip'); if (!c) return; if (!GS) { c.hidden = true; return; }
   const t = id => { const s = $(id); const o = s && s.value !== '' && s.selectedIndex >= 0 ? s.options[s.selectedIndex] : null; return o ? o.textContent.replace(/\s*\([\d.\s]+\)\s*$/, '').split(' · ')[0] : ''; };
   $('lugChipT').textContent = '📍 Mostrando solo: ' + (geoNombres() || 'el lugar elegido'); c.hidden = false; }
 $('lugChipX').addEventListener('click', () => { $('geoX').click(); lugChip(); estado('Filtro de lugar quitado: se ve todo otra vez.'); });
@@ -2918,3 +3072,230 @@ $('iosCopia').addEventListener('click', async () => { let ok = false; try { awai
   aviso(ok ? 'Enlace copiado: pégalo en Safari' : 'Copia este enlace: ' + urlMapa(), ok ? 2600 : 9000); gEvento('copia-ios'); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('iosD').hidden) cierraIOS(); });
 pintaInst();
+
+// ---------- E-114 v3.05 (Rafael 2026-12-08): LÍNEA DE FILTROS ACTIVOS ----------
+// Arriba del mapa, una etiqueta roja «🔎 Mostrando solo: …» con TODO lo que se aparta de la selección de fábrica (lugar, chincheta, texto,
+// capas, filtros numéricos, casillas y desplegables). Se pliega y despliega tocándola; desplegada, cada grupo lleva su ✕ y abajo
+// «↺ Restablecer filtros» (todo a fábrica sin recargar). Sustituye a la etiqueta de solo-lugar de la v2.47.
+const FA_FAB = new Map();
+(function () { try { selCampos().forEach(e => FA_FAB.set(e, e.type === 'checkbox' ? e.checked : e.value)); } catch (e) {} })();
+let FA_ABIERTA = false;
+function faTxt(e) {
+  const l = e.closest('label') || (e.id && document.querySelector('label[for="' + e.id + '"]'));
+  let t = '';
+  if (l) { const c = l.cloneNode(true); c.querySelectorAll('small,input,select,button').forEach(x => x.remove()); t = c.textContent; }
+  if (!t.trim()) { const d = e.closest('div'); const b = d && d.querySelector('b'); t = b ? b.textContent : (e.getAttribute('aria-label') || e.id || ''); }
+  t = t.replace(/\s+/g, ' ').trim(); return t.length > 38 ? t.slice(0, 36) + '…' : t;
+}
+function faGrupo(e) {
+  const fs = e.closest('fieldset'); if (fs) { const lg = fs.querySelector(':scope>legend'); if (lg && lg.textContent.trim()) return lg.textContent.trim(); }
+  const g = e.closest('.fgr'); if (g) { const h = g.querySelector('h3'); if (h) return h.textContent.replace(/\s+/g, ' ').trim(); }
+  const d = e.closest('details'); if (d) { const s = d.querySelector(':scope>summary'); if (s) return s.textContent.replace(/\s+/g, ' ').trim(); }
+  return 'Otros filtros';
+}
+function faLista() {   // [{g, items: [texto], quita()}]
+  const G = new Map(), add = (g, t, f) => { if (!G.has(g)) G.set(g, {g, items: [], fs: []}); const o = G.get(g); o.items.push(t); o.fs.push(f); };
+  try { if (GS) add('📍 Lugar', geoNombres() || 'el lugar elegido', () => $('geoX').click()); } catch (e) {}
+  if (CEN) { const R = num($('rad').value); add('📌 Alrededor', R == null ? 'chincheta sin límite' : '≤ ' + R + ' km', () => $('btnCenX').click()); }
+  const q = $('q'); if (q && q.value.trim()) add('🔤 Texto', '«' + q.value.trim() + '»', () => { q.value = ''; q.dispatchEvent(new Event('input')); });
+  FA_FAB.forEach((v0, e) => {
+    if (!e.isConnected) return; const v = e.type === 'checkbox' ? e.checked : e.value; if (v === v0) return;
+    let t; if (e.type === 'checkbox') t = (v ? '' : 'sin ') + faTxt(e);
+    else if (e.options) { const o = e.options[e.selectedIndex]; t = faTxt(e) + ': ' + (o ? o.textContent.trim() : v); }
+    else t = faTxt(e) + ' ' + (v === '' ? '(vacío)' : v + ' m');
+    add(faGrupo(e), t, () => { if (e.type === 'checkbox') e.checked = v0; else e.value = v0; e.dispatchEvent(new Event('change', {bubbles: true})); });
+  });
+  return [...G.values()];
+}
+function faPinta() {
+  const c = $('filChip'); if (!c) return; const L0 = faLista();
+  if (!L0.length) { c.hidden = true; FA_ABIERTA = false; return; }
+  const res = L0.map(o => o.g.replace(/^[^\p{L}]+/u, '') + ': ' + o.items.join(', ')).join(' · ');
+  c.innerHTML = '<button type="button" id="faCab" aria-expanded="' + FA_ABIERTA + '">🔎 <b>Mostrando solo</b> <span id="faRes"></span> <i>' + (FA_ABIERTA ? '▴' : '▾') + '</i></button>' +
+    (FA_ABIERTA ? '<div id="faCuerpo">' + L0.map((o, i) => '<div class="fag"><span><b></b> <span></span></span><button type="button" data-fax="' + i + '" aria-label="Quitar este filtro">✕</button></div>').join('') +
+      '<button type="button" id="faReset">↺ Restablecer filtros</button></div>' : '');
+  const r = $('faRes'); r.textContent = res; c.hidden = false;
+  if (r.scrollWidth > r.clientWidth + 1) r.textContent = '(' + L0.reduce((a, o) => a + o.items.length, 0) + ') — toca para verlos';   // no cabe en una línea: solo «Hay filtros»
+  $('faCab').querySelector('b').textContent = r.textContent.startsWith('(') ? 'Hay filtros' : 'Mostrando solo';
+  if (FA_ABIERTA) c.querySelectorAll('.fag').forEach((d, i) => { d.querySelector('b').textContent = L0[i].g; d.querySelector('span>span').textContent = L0[i].items.join(', '); });
+  c.hidden = false; c._L = L0;
+}
+function faQuita(o) { o.fs.forEach(f => { try { f(); } catch (e) {} }); try { selGuarda(); } catch (e) {} try { aplicar(); } catch (e) {} faPinta(); }
+(function () {
+  const lc = $('lugChip'); if (!lc) return;
+  const c = document.createElement('div'); c.id = 'filChip'; c.setAttribute('role', 'status'); c.hidden = true; lc.after(c);
+  try { L.DomEvent.disableClickPropagation(c); L.DomEvent.disableScrollPropagation(c); } catch (e) {}
+  c.addEventListener('click', ev => {
+    const x = ev.target.closest('[data-fax]'); if (x) { const o = c._L && c._L[+x.dataset.fax]; if (o) { faQuita(o); estado('Filtro quitado: ' + o.g.replace(/^[^\p{L}]+/u, '') + '.'); } return; }
+    if (ev.target.closest('#faReset')) { (c._L || []).forEach(o => o.fs.forEach(f => { try { f(); } catch (e) {} })); try { selGuarda(); } catch (e) {} try { aplicar(); } catch (e) {} FA_ABIERTA = false; faPinta(); estado('Filtros restablecidos: se ve todo como de fábrica.'); return; }
+    if (ev.target.closest('#faCab')) { FA_ABIERTA = !FA_ABIERTA; faPinta(); }
+  });
+  const st = document.createElement('style'); st.textContent = '#lugChip{display:none!important}#filChip{position:absolute;z-index:1000;top:62px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:#d50000;color:#fff;border:2px solid #fff;border-radius:18px;box-shadow:0 2px 10px #0008;font-size:13px;line-height:1.2}#filChip[hidden],#app.m-filtros #filChip{display:none!important}#faCab{display:flex;align-items:center;gap:6px;width:100%;margin:0;padding:4px 10px;background:none;border:0;color:#fff;font-size:13px;text-align:left;cursor:pointer}#faRes{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw;font-weight:400}#faCab i{font-style:normal}#faCuerpo{padding:2px 8px 8px;max-height:50vh;overflow:auto}.fag{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 2px;border-top:1px solid #ffffff55}.fag>span{overflow-wrap:anywhere}.fag button{flex:none;margin:0;padding:2px 10px;border:0;border-radius:14px;background:#fff;color:#d50000;font-weight:700}#faReset{display:block;width:100%;margin:8px 0 0;padding:8px;border:0;border-radius:12px;background:#fff;color:#d50000;font-weight:700}';
+  document.head.appendChild(st);
+})();
+
+// ---------- E-114 v3.06 (Rafael 2026-12-08): ELEGIR LA APP DE GPS ----------
+// Al pulsar «GPS» / «Cómo llegar», la primera vez se pregunta con qué app abrir la ruta (Google Maps, Waze, Apple Maps en iPhone/iPad
+// u «Otra app del móvil» con geo:). Si se marca «Recordar», va directa las siguientes veces; se cambia en Filtros › «🧭 App de GPS».
+const GPS_K = 'e114-app-gps';
+const GPS_APPS = [['g', 'Google Maps'], ['w', 'Waze'], ['a', 'Apple Maps'], ['o', 'Otra app del móvil']];
+function gpsLee() { try { return localStorage.getItem(GPS_K) || ''; } catch (e) { return ''; } }
+function gpsUrl(k, la, lo) {
+  if (k === 'w') return 'https://waze.com/ul?ll=' + la + ',' + lo + '&navigate=yes';
+  if (k === 'a') return 'https://maps.apple.com/?daddr=' + la + ',' + lo + '&dirflg=d';
+  if (k === 'o') return 'geo:' + la + ',' + lo + '?q=' + la + ',' + lo;
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + lo;
+}
+function gpsAbre(k, la, lo) { const u = gpsUrl(k, la, lo); try { gEvento('gps-' + k); } catch (e) {}
+  if (k === 'o') location.href = u; else window.open(u, '_blank', 'noopener'); }
+function gpsBoton() { const b = $('gpsCambia'); if (!b) return; const k = gpsLee(); b.textContent = '🧭 App de GPS: ' + (k ? GPS_APPS.find(x => x[0] === k)[1] : 'preguntar cada vez') + ' (cambiar)'; }
+function gpsElige(la, lo) {   // la/lo null = solo cambiar la preferencia
+  let d = $('gpsD'); if (d) d.remove(); d = document.createElement('div'); d.id = 'gpsD'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const apps = GPS_APPS.filter(x => x[0] !== 'a' || ios), act = gpsLee();
+  d.innerHTML = '<div class="gpsC"><b>' + (la == null ? '¿Con qué app de GPS abro las rutas?' : '¿Con qué app abro la ruta?') + '</b>' +
+    apps.map(x => '<button type="button" data-gpsk="' + x[0] + '"' + (x[0] === act ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') +
+    (la == null ? '<button type="button" data-gpsk="">Preguntar cada vez</button>' : '<label><input type="checkbox" id="gpsRec" checked> Recordar mi elección</label>') +
+    '<button type="button" id="gpsNo" class="gpsNo">Cancelar</button></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', ev => { if (ev.target === d || ev.target.id === 'gpsNo') { d.remove(); return; }
+    const b = ev.target.closest('[data-gpsk]'); if (!b) return; const k = b.dataset.gpsk;
+    if (la == null || ($('gpsRec') && $('gpsRec').checked)) { try { if (k) localStorage.setItem(GPS_K, k); else localStorage.removeItem(GPS_K); } catch (er) {} }
+    d.remove(); gpsBoton(); if (la != null) gpsAbre(k || 'g', la, lo); });
+}
+document.addEventListener('click', e => {   // fase de burbuja: antes ya han actuado el aviso de «puede no ser el parking» y el guardado de la vuelta
+  if (e.defaultPrevented) return; const a = e.target.closest && e.target.closest('a[href*="google.com/maps/dir"]'); if (!a) return;
+  const m = /destination=(-?[\d.]+),(-?[\d.]+)/.exec(a.getAttribute('href') || ''); if (!m) return;
+  e.preventDefault(); const k = gpsLee(); if (k) gpsAbre(k, m[1], m[2]); else gpsElige(m[1], m[2]); });
+(function () {
+  const r = $('selReset'); if (r && r.parentElement) { const b = document.createElement('button'); b.type = 'button'; b.id = 'gpsCambia';
+    b.style.cssText = 'width:auto;display:inline-block;padding:2px 8px;margin:6px 0 0'; b.onclick = () => gpsElige(null, null); r.parentElement.after(b); gpsBoton(); }
+  const st = document.createElement('style'); st.textContent = '#gpsD{position:fixed;inset:0;z-index:4000;background:#0007;display:flex;align-items:flex-end;justify-content:center}.gpsC{background:var(--panel);color:var(--fg);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}.gpsC b{font-size:18px}.gpsC button{margin:0;padding:12px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}.gpsC button.on{border:2px solid #1565c0}.gpsC .gpsNo{background:none;border:0;text-decoration:underline;opacity:.8}.gpsC label{font-size:15px}';
+  document.head.appendChild(st);
+})();
+
+// ---------- E-114 v3.07/v3.08 (Rafael 2026-12-08): VISTA DE SATÉLITE (mapa grande y mapas pequeños) — SOLO FUENTES ABIERTAS ----------
+// v3.08: fuera Esri (sus condiciones exigen cuenta/suscripción; Rafael no quiere depender de Esri). Capas, de abajo arriba:
+//  · mundo: Sentinel-2 cloudless 2016 de EOX (CC BY 4.0; ~10 m, se ve bien hasta zoom 13-14);
+//  · Francia: BD ORTHO del IGN francés por la Géoplateforme (Licence Ouverte Etalab 2.0, sin clave);
+//  · España: ortofotos PNOA del IGN (CC BY 4.0: «PNOA cedido por © Instituto Geográfico Nacional»).
+// La elección se recuerda en este navegador y la usan también los mapas pequeños. Sin cobertura manda el mapa propio de España.
+const SAT_K = 'e114-satelite';
+const SAT_EOX = '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)';
+const SAT_PT = 'Ortofotos 2021 © <a href="https://www.dgterritorio.gov.pt/dados-abertos" target="_blank" rel="noopener">DGT</a> (CC BY 4.0)';
+const SAT_CH = '© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>', SAT_AT = 'Datenquelle: <a href="https://www.basemap.at" target="_blank" rel="noopener">basemap.at</a>';
+const SAT_ES = 'PNOA cedido por © <a href="https://www.ign.es" target="_blank" rel="noopener">Instituto Geográfico Nacional</a>', SAT_FR = 'Orthophotos © <a href="https://geoservices.ign.fr" target="_blank" rel="noopener">IGN France</a> (Licence Ouverte Etalab 2.0)';
+function satOn() { try { return localStorage.getItem(SAT_K) === '1'; } catch (e) { return false; } }
+function satCapa(maxZoom) { const mz = maxZoom || 19; return L.layerGroup([
+  L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg', {maxZoom: mz, maxNativeZoom: 14}),
+  L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
+    {maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[41.3, -5.2], [51.15, 9.6]]}),
+  L.tileLayer('https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
+    {maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[35.9, -9.4], [43.85, 4.4]]}),
+  L.tileLayer('https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
+    {maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[27.6, -18.2], [29.5, -13.3]]}),   // Canarias
+  // v3.09: Suiza (swisstopo SWISSIMAGE, OGD: uso libre también comercial citando la fuente) y Austria (basemap.at Orthofoto, CC BY 4.0)
+  L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', {maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[45.8, 5.95], [47.81, 10.5]]}),
+  L.tileLayer('https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg', {maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[46.37, 9.53], [49.02, 17.17]]}),
+  // v3.12: Portugal continental — ortofotos 2021 de la DGT (datos abiertos, CC BY 4.0), por WMS en Web Mercator (solo PNG)
+  L.tileLayer.wms('https://cartografia.dgterritorio.gov.pt/ortos2021/service', {layers: 'Ortos2021-RGB', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[36.9, -9.6], [42.2, -6.15]]})]); }
+function capaBase(maxZoom) {   // capa de fondo para un mapa pequeño según la preferencia (con su crédito, también en los pequeños)
+  if (!satOn()) return L.tileLayer(TILE, {maxZoom: maxZoom || 18, attribution: '© OpenStreetMap'});
+  const g = satCapa(maxZoom); g.getLayers()[0].options.attribution = 'Satélite: ' + SAT_EOX.replace('Sentinel-2 cloudless - https://s2maps.eu', 'Sentinel-2 cloudless') + ' · ' + SAT_ES + ' · ' + SAT_FR + ' · ' + SAT_CH + ' · ' + SAT_AT + ' · ' + SAT_PT; return g; }
+function satBtn(m, fondo) {   // fondo(): capa actual de ese mapa; se sustituye al pulsar
+  if (!m.attributionControl) { m.attributionControl = L.control.attribution({prefix: false}).addTo(m); m.getContainer().classList.add('satMini'); }
+  const C = L.Control.extend({options: {position: 'topright'}, onAdd() {
+    const b = L.DomUtil.create('button', 'satB'); b.type = 'button'; L.DomEvent.disableClickPropagation(b);
+    const pinta = () => { b.textContent = satOn() ? '🗺' : '🛰'; b.title = satOn() ? 'Ver el mapa normal' : 'Ver satélite'; b.setAttribute('aria-label', b.title); };
+    pinta(); b.onclick = () => { try { localStorage.setItem(SAT_K, satOn() ? '0' : '1'); } catch (e) {} fondo(); if (m !== map && m.attributionControl) { const ac = m.attributionControl; ac._attributions = {}; m.eachLayer(l => { const a = l.getAttribution && l.getAttribution(); if (a) ac.addAttribution(a); }); ac._update(); } pinta(); try { gEvento('satelite-' + (satOn() ? 'si' : 'no')); } catch (e) {} };
+    m._satPinta = pinta; return b; }});
+  new C().addTo(m);
+}
+(function () {
+  let SAT = null;
+  const pon = () => { if (typeof base !== 'undefined' && base && map.hasLayer(base)) return;   // sin cobertura: el mapa propio
+    if (satOn()) { if (!SAT) SAT = satCapa(19); if (map.hasLayer(osm)) map.removeLayer(osm); if (!map.hasLayer(SAT)) map.addLayer(SAT); }
+    else { if (SAT && map.hasLayer(SAT)) map.removeLayer(SAT); if (!map.hasLayer(osm)) map.addLayer(osm); } };
+  satBtn(map, pon); pon();
+  const st = document.createElement('style'); st.textContent = '.satB{width:40px;height:40px;margin:0;padding:0;font-size:21px;line-height:1;border-radius:8px;border:2px solid #0003;background:#fff;box-shadow:0 1px 5px #0004;cursor:pointer}body:not(.v-mapa) #map .satB{display:none}.satMini .leaflet-control-attribution{font-size:9px;line-height:1.2;max-width:100%}';
+  document.head.appendChild(st);
+})();
+// v3.08: en el mapa grande solo se citan las fuentes de satélite que se están viendo (la nota de abajo ocupa menos).
+(function () { const B = {es: L.latLngBounds([[35.9, -9.4], [43.85, 4.4]]), ca: L.latLngBounds([[27.6, -18.2], [29.5, -13.3]]), fr: L.latLngBounds([[41.3, -5.2], [51.15, 9.6]]), ch: L.latLngBounds([[45.8, 5.95], [47.81, 10.5]]), at: L.latLngBounds([[46.37, 9.53], [49.02, 17.17]]), pt: L.latLngBounds([[36.9, -9.6], [42.2, -6.15]])};
+  const ac = map.attributionControl; if (!ac) return;
+  const fija = () => { [SAT_EOX, SAT_FR, SAT_ES, SAT_CH, SAT_AT, SAT_PT].forEach(t => ac.removeAttribution(t)); if (!satOn() || !map.getContainer().querySelector('img[src*="eox.at"],img[src*="geopf.fr"],img[src*="ign.es"]') && !satOn()) return;
+    const v = map.getBounds(), z = map.getZoom(); ac.addAttribution(SAT_EOX);
+    if (z >= 6 && v.intersects(B.fr) && !B.es.contains(v)) ac.addAttribution(SAT_FR); if (z >= 6 && (v.intersects(B.es) || v.intersects(B.ca))) ac.addAttribution(SAT_ES);
+    if (z >= 8 && v.intersects(B.ch)) ac.addAttribution(SAT_CH); if (z >= 8 && v.intersects(B.at)) ac.addAttribution(SAT_AT); if (z >= 8 && v.intersects(B.pt)) ac.addAttribution(SAT_PT); };
+  map.eachLayer(l => { if (l.getAttribution && /s2maps|IGN France|PNOA/.test(l.getAttribution() || '')) ac.removeAttribution(l.getAttribution()); });
+  map.on('moveend zoomend layeradd', () => setTimeout(fija, 0)); fija(); })();
+
+// ---------- E-114 v3.10 (Rafael 2026-12-08): ALPINISMO, CRESTAS Y HIELO POR SEPARADO + «NO SEAS ANSIOSO» ----------
+// Las rutas de alpinismo se reparten con la misma regla que ya decide su icono (yKind): hielo/mixto por el grado, crestas por el nombre.
+// Actividades todavía por rellenar: al marcarlas sale un aviso con guasa (Rafael: «No seas ansioso, esto todavía está por desarrollar y rellenar»).
+function alpPasa(y) { const A = vals('act'); if (y.ak == null) y.ak = ACT_RE_H.test(y.gr || '') ? 'h' : ACT_RE_C.test(y.n || '') ? 'c' : 'a'; return A.has(y.ak); }
+const ANSIA = {a: 'el alpinismo', c: 'las crestas', h: 'el hielo', s: 'la escalada', r: 'las raquetas', e: 'el esquí de travesía'};
+document.querySelectorAll('.act').forEach(e => e.addEventListener('change', () => { if (e.checked && ANSIA[e.value])
+  aviso('🐣 Paciencia, que esta actividad aún está en pañales: faltan puntos y detalles. Estamos en ello.', 5000); }));   // v3.11: frase elegida por Rafael
+
+// ---------- E-114 v3.13 (Rafael 2026-12-08): AVISOS DE LA FUENTE EN LA FICHA — NUNCA SE OCULTA NADA ----------
+// El verificador semanal (verificador/avisos.py) deja en avisos-fuente.json lo que OpenStreetMap marca de cada sitio (acceso privado,
+// prohibido, cerrado, en desuso o abandonado, borrado). La ficha lo dice arriba, con la fecha de la revisión; el sitio sigue en el mapa.
+// Lo que confirmen o corrijan los usuarios sale en la misma ficha («¿Fuiste?», estrellas y ediciones aprobadas).
+let AVF = null;
+fetch('avisos-fuente.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { AVF = j; }).catch(() => {});
+function avisoFuente(html, p) {
+  if (!AVF || !AVF.avisos) return ''; const A = AVF.avisos, ks = new Set(); const AL = AVF.alias || {};
+  if (p && p.id) ks.add(p.id);
+  String(html || '').replace(/openstreetmap\.org\/(node|way|relation)\/(\d+)/g, (m, t, n) => { ks.add(t[0] + n); return m; });
+  String(html || '').replace(/camptocamp\.org\/(routes|waypoints)\/(\d+)/g, (m, t, n) => { ks.add('c2c:' + t[0] + n); return m; });
+  String(html || '').replace(/wikidata\.org\/wiki\/(Q\d+)/g, (m, q) => { ks.add(q); return m; });
+  const al = [...new Set([...ks].map(k => AL[k] && AL[k][0]).filter(Boolean))];   // v3.16: «también llamado»
+  const alH = al.length ? '<div class="avfal">También llamado: <b>' + al.map(esc).join('</b> · <b>') + '</b> <small>(nombre en la fuente)</small></div>' : '';
+  const t = [...new Set([...ks].map(k => A[k]).filter(Boolean))].join(', '); if (!t) return alH;
+  const f = String(AVF.fecha || '').split('-').reverse().join('-');
+  return '<div class="avf">⚠️ <b>Según OpenStreetMap: ' + esc(t) + '.</b> <small>(revisado el ' + esc(f) + '; lo editan voluntarios y puede no estar al día). Si has estado, cuéntanos cómo está con «¿Fuiste?» o «✏️ Editar ficha».</small></div>' + alH;
+}
+(function () { const st = document.createElement('style'); st.textContent = '.avf{margin:0 0 8px;padding:8px 10px;border:2px solid #e65100;border-radius:10px;background:#fff3e0;color:#5d2e00;font-size:14px}.avf small{display:block;margin-top:3px}.avfal{margin:0 0 8px;font-size:14px;opacity:.9}@media (prefers-color-scheme:dark){.avf{background:#3a2410;color:#ffcc80}}'; document.head.appendChild(st); })();
+
+// ---------- E-114 v3.14 (Rafael 2026-12-08 15:27): ENLACES DE LA FICHA ARREGLADOS POR EL VERIFICADOR ----------
+// enlaces-fuente.json (verificador/enlaces.py, cada lunes): si la web cambió de dirección se usa la nueva; si murió (dos semanas
+// seguidas) la copia del Internet Archive con «(copia archivada)»; si no hay copia, «(enlace roto)». El punto nunca se oculta.
+let ENF = null, ENF_ERROR = false, ENF_PET = null;
+function aplicaEnlaceFuente(a, u) {
+  const pendiente = a.hasAttribute('data-enf-original') && a.nextElementSibling;
+  if (pendiente && pendiente.classList.contains('enf')) pendiente.remove();
+  a.removeAttribute('data-enf-original'); a.removeAttribute('aria-disabled');
+  const e = Object.prototype.hasOwnProperty.call(ENF.enlaces, u) ? ENF.enlaces[u] : null;
+  let texto = '';
+  if (Array.isArray(e) && e[1] === 'quitar') {
+    const nota = document.createElement('small'); nota.className = 'enf'; nota.textContent = ' (web no disponible)';
+    a.replaceWith(...a.childNodes, nota);
+    return;
+  } else {
+    a.setAttribute('href', u);
+    if (Array.isArray(e)) {
+      if ((e[1] === 'nueva' || e[1] === 'archivo') && typeof e[0] === 'string' && /^https?:\/\//i.test(e[0])) {
+        a.setAttribute('href', e[0]); if (e[1] === 'archivo') texto = ' (copia archivada)';
+      } else texto = ' (enlace roto)';
+    }
+  }
+  if (texto && a.parentNode) { const nota = document.createElement('small'); nota.className = 'enf'; nota.textContent = texto; a.after(nota); }
+}
+function cargaEnlacesFuente() {
+  if (ENF_PET) return ENF_PET;
+  ENF_PET = fetch('enlaces-fuente.json', {cache: 'no-cache'}).then(r => {
+    if (!r.ok) throw new Error('Índice de enlaces no disponible');
+    return r.json();
+  }).then(j => {
+    if (!j || !j.enlaces || typeof j.enlaces !== 'object' || Array.isArray(j.enlaces)) throw new Error('Índice de enlaces no válido');
+    ENF = j; ENF_ERROR = false;
+    $('fichaC0').querySelectorAll('a[data-enf-original]').forEach(a => aplicaEnlaceFuente(a, a.dataset.enfOriginal));
+  }).catch(() => {
+    ENF_ERROR = true;
+    $('fichaC0').querySelectorAll('a[data-enf-original] + .enf').forEach(n => { n.textContent = ' (enlaces sin verificar)'; });
+  }).finally(() => { ENF_PET = null; });
+  return ENF_PET;
+}
+cargaEnlacesFuente();
+addEventListener('online', () => { if (!ENF) cargaEnlacesFuente(); });
