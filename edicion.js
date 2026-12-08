@@ -14,7 +14,13 @@ if (!SRV_URL) return;
 const KEY = 'cm-ediciones-v1', CAPA_P = {b: 'barranco', f: 'ferrata', c: 'cueva', p: 'pernocta', r: 'refugio'}, CAPA_X = {a: 'agua', v: 'vaciado', h: 'ducha'};
 const DUP_M = {pernocta: 150, agua: 150, vaciado: 150, ducha: 150};
 // v2.47: icono explícito (el de Leaflet por defecto pedía vendor/images/marker-icon-2x.png y marker-shadow.png, que no existen: icono roto)
-const ICO_ED = L.icon({iconUrl: 'vendor/marker-icon.png', iconRetinaUrl: 'vendor/marker-icon.png', iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], tooltipAnchor: [16, -28]});
+// v2.91 (Rafael 2026-12-08 12:38): chincheta azul como la de antes, algo más grande, con «MUÉVEME» dentro (el punto se puede arrastrar)
+const MUEVE_T = {es: 'MUÉVEME', en: 'MOVE ME', fr: 'BOUGE-MOI', de: 'SCHIEB MICH', it: 'SPOSTAMI', pt: 'MOVE-ME', ca: 'MOU-ME', eu: 'MUGI', gl: 'MÓVEME', nl: 'SLEEP MIJ',
+  pl: 'PRZESUŃ', cs: 'POSUŇ MĚ', sk: 'POSUŇ MA', sl: 'PREMAKNI', hr: 'POMAKNI', hu: 'MOZGASS', ro: 'MUTĂ-MĂ', bg: 'ПРЕМЕСТИ', el: 'ΜΕΤΑΚΙΝΗΣΕ', sv: 'FLYTTA', da: 'FLYT MIG',
+  no: 'FLYTT MEG', fi: 'SIIRRÄ', et: 'LIIGUTA', lv: 'PĀRVIETO', lt: 'PERKELK', uk: 'ПЕРЕМІСТИ', ru: 'ДВИГАЙ', tr: 'TAŞI', ar: 'حرّكني', 'zh-CN': '移动我', ja: '動かして', ko: '옮겨줘'};
+const MUEVE = (() => { let l = 'es'; try { l = (typeof idiomaActual === 'function' && idiomaActual()) || 'es'; } catch (e) {} return MUEVE_T[l] || MUEVE_T[String(l).split('-')[0]] || MUEVE_T.en; })();   // v2.92: en el idioma elegido
+const MUEVE_FS = Math.max(6, Math.min(10, 34 / (0.74 * [...MUEVE].length)));
+const ICO_ED = L.divIcon({className: 'icoMueve', html: `<svg translate="no" class="notranslate" xmlns="http://www.w3.org/2000/svg" width="56" height="74" viewBox="0 0 56 74"><path d="M28 72 C22 58 3 44 3 27 A25 25 0 0 1 53 27 C53 44 34 58 28 72 Z" fill="#2a81cb" stroke="#1a5c94" stroke-width="2.5"/><circle cx="28" cy="27" r="21" fill="#fff"/><text x="28" y="${27 + MUEVE_FS * .36}" text-anchor="middle" font-family="Arial,sans-serif" font-size="${MUEVE_FS.toFixed(1)}" font-weight="700" fill="#1a5c94">${MUEVE}</text></svg>`, iconSize: [56, 74], iconAnchor: [28, 72], popupAnchor: [0, -66], tooltipAnchor: [24, -50]});
 const NOM_OPC = new Set(['pernocta', 'agua', 'vaciado', 'ducha']);   // v2.47 (Rafael 15:05): nombre opcional al añadir   // el resto (actividades) 300 m
 let ESQ = null, MIAS = [], APROB = [], ED = null;
 try { MIAS = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { MIAS = []; }
@@ -82,19 +88,33 @@ async function foto() {
 let UB = null, UBMK = null, GPS_W = null, GPS_T = null;
 function ponUbic(la, lo, prec, desdeMini) {
   UB = {la: Math.round(la * 1e6) / 1e6, lo: Math.round(lo * 1e6) / 1e6};
-  if (!UBMK) { UBMK = L.marker([la, lo], {draggable: true, zIndexOffset: 2000, icon: ICO_ED}).addTo(map); UBMK.on('dragend', () => { const ll = UBMK.getLatLng(); UB = {la: +ll.lat.toFixed(6), lo: +ll.lng.toFixed(6)}; pinta(); }); }
+  if (!UBMK) { UBMK = L.marker([la, lo], {draggable: true, zIndexOffset: 2000, icon: ICO_ED}).addTo(map); UBMK.on('dragstart', () => { window.ED_MOVIDO = Date.now(); }); UBMK.on('dragend', () => { const ll = UBMK.getLatLng(); UB = {la: +ll.lat.toFixed(6), lo: +ll.lng.toFixed(6)}; pinta(); }); }
   else UBMK.setLatLng([la, lo]);
   const pinta = () => { const t = $('edUbi'); if (t) t.textContent = `${UB.la.toFixed(5)}, ${UB.lo.toFixed(5)}` + (prec ? ` · precisión ±${Math.round(prec)} m` + (prec > 50 ? ' ⚠️ mala: afina arrastrando el punto' : '') : '') + ' · puedes arrastrar el punto'; };
   pinta(); if (!desdeMini) miniUbic(prec); else if (EDMINI && EDMINI._circ) { EDMINI.removeLayer(EDMINI._circ); EDMINI._circ = null; }
 }
+// v2.93 (Rafael 2026-12-08 12:45): en el mapa pequeño del formulario se ven los sitios que YA hay en el mapa (los del mismo tipo en naranja y
+// con nombre; los demás en gris), para que nadie proponga uno que ya está. Tocar uno dice qué es (no mueve tu chincheta).
+function miniYa() { if (!EDMINI || !EDMINI._ya || !ED) return; const g = EDMINI._ya; g.clearLayers(); const b = EDMINI.getBounds().pad(.2), capa = ED.capa;
+  const tP = Object.keys(CAPA_P).find(k => CAPA_P[k] === capa), tX = Object.keys(CAPA_X).find(k => CAPA_X[k] === capa); let n = 0;
+  // v2.94 (Rafael 12:45): con los MISMOS iconos que el mapa grande (no puntos de colores)
+  const pon = (la, lo, nom, mismo, ico) => { if (la == null || !b.contains([la, lo]) || n > 300) return; n++;
+    const m = ico ? L.marker([la, lo], {icon: ico, bubblingMouseEvents: false, keyboard: false, zIndexOffset: mismo ? 500 : 0})
+      : L.circleMarker([la, lo], {radius: mismo ? 9 : 6, color: '#fff', weight: 2, fillColor: mismo ? '#e65100' : '#757575', fillOpacity: .95, bubblingMouseEvents: false});
+    m.bindTooltip(esc(nom || 'sin nombre'), {permanent: mismo && EDMINI.getZoom() >= 15, direction: 'right', offset: ico ? [12, 0] : [8, 0], className: 'ttYa'}).addTo(g); };
+  const icoDe = (mk) => { try { return mk && mk.options && mk.options.icon; } catch (er) { return null; } };
+  P.forEach((p, i) => pon(p.la, p.lo, p.n, p.t === tP, icoDe(typeof MK !== 'undefined' && MK[i])));
+  for (const x of X) { let ic = null; try { ic = x.k === 'h' ? icoDu(x) : icoX(x.k); } catch (er) {} pon(x.la, x.lo, x.n, x.k === tX, ic); }
+  for (const mk of window.NUEVOS_MK || []) { if (!mk._x) continue; const q = mk.getLatLng(); pon(q.lat, q.lng, mk._x.n || (mk._mio ? 'Tu propuesta' : 'Propuesta'), mk._capa === capa, icoDe(mk)); } }
 // v2.48h (Rafael 22:57): el punto se ve y se arrastra en un MAPA PEQUEÑO dentro del formulario (el grande queda tapado detrás).
 let EDMINI = null, EDMK = null;
 function miniUbic(prec) { const d = $('edMini'); if (!d || !UB) return; d.hidden = false;
   if (!EDMINI) { EDMINI = L.map(d, {attributionControl: false, zoomControl: true}).setView([UB.la, UB.lo], 17);
     L.tileLayer(TILE, {maxZoom: 19}).addTo(EDMINI);
     EDMK = L.marker([UB.la, UB.lo], {draggable: true, icon: ICO_ED}).addTo(EDMINI);
-    EDMK.on('dragend', () => { const ll = EDMK.getLatLng(); ponUbic(ll.lat, ll.lng, null, true); });
+    EDMK.on('dragstart', () => { window.ED_MOVIDO = Date.now(); }); EDMK.on('dragend', () => { const ll = EDMK.getLatLng(); ponUbic(ll.lat, ll.lng, null, true); });
     EDMINI.on('click', ev => { EDMK.setLatLng(ev.latlng); ponUbic(ev.latlng.lat, ev.latlng.lng, null, true); });
+    EDMINI._ya = L.layerGroup().addTo(EDMINI); EDMINI.on('moveend', miniYa); setTimeout(miniYa, 120);
     setTimeout(() => { try { EDMINI.invalidateSize(); EDMINI.setView([UB.la, UB.lo], 17); } catch (e) {} }, 80); }
   else { EDMK.setLatLng([UB.la, UB.lo]); EDMINI.panTo([UB.la, UB.lo]); }
   if (EDMINI._circ) { EDMINI.removeLayer(EDMINI._circ); EDMINI._circ = null; }
@@ -112,12 +132,18 @@ async function abre(capa, p, x, nuevo) {
     if (GPS_W != null) { navigator.geolocation.clearWatch(GPS_W); GPS_W = null; }
     $('edUbi').textContent = 'Buscando tu posición (afinando unos segundos)…'; let mejor = null, n = 0; const t0 = Date.now();
     const fin = () => { if (GPS_W != null) { navigator.geolocation.clearWatch(GPS_W); GPS_W = null; } clearTimeout(GPS_T);
-      if (!mejor) { const t = $('edUbi'); if (t) t.textContent = 'No se pudo saber tu posición: usa «Elegir en el mapa».'; } };
+      if (mejor && !puesto && $('edUbi')) { puesto = true; ponUbic(mejor.latitude, mejor.longitude, mejor.accuracy); map.setView([UB.la, UB.lo], Math.max(map.getZoom(), 16)); }
+      const t = $('edUbi'); if (t) t.textContent = mejor ? '✔ Posición fijada (± ' + Math.round(mejor.accuracy) + ' m). Si no es exacta, arrastra el punto.' : 'No se pudo saber tu posición: usa «Elegir en el mapa».'; };
+    // v2.89 (Rafael 2026-12-08 12:35): no se pone el punto con la primera lectura (salía en otro sitio): se espera a una con ≤ 100 m
+    // de error o a 6 s; mientras, el texto dice que sigue afinando y con cuánto error va.
+    let puesto = false; const tic = setInterval(() => { const t = $('edUbi'); if (!t || GPS_W == null) return clearInterval(tic); t.textContent = '📡 Afinando tu posición: quedan ' + Math.max(0, 20 - Math.round((Date.now() - t0) / 1000)) + ' s' + (mejor ? ' · ± ' + Math.round(mejor.accuracy) + ' m' : '') + (puesto ? ' (puedes mover el punto)' : ''); }, 1000);   // v2.89 (Rafael 12:35): cuenta atrás de 20 s
     GPS_W = navigator.geolocation.watchPosition(g => { n++; const c = g.coords; if (mejor && c.accuracy >= mejor.accuracy) return; mejor = c;
-        if (!$('edUbi')) return fin(); ponUbic(c.latitude, c.longitude, c.accuracy); map.setView([UB.la, UB.lo], Math.max(map.getZoom(), 16));
-        if (c.accuracy <= 12 || (n >= 3 && Date.now() - t0 > 4000 && c.accuracy <= 25)) fin(); },
-      () => { fin(); }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
-    GPS_T = setTimeout(fin, 12000); };
+        if (!$('edUbi')) return fin(); if ((window.ED_MOVIDO || 0) > t0) return fin();   // la persona ya movió el punto: se respeta
+        if (!puesto && c.accuracy > 100 && Date.now() - t0 < 6000) return;
+        puesto = true; ponUbic(c.latitude, c.longitude, c.accuracy); map.setView([UB.la, UB.lo], Math.max(map.getZoom(), 16));
+        if (c.accuracy <= 8) fin(); },
+      () => {}, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
+    GPS_T = setTimeout(fin, 20000); };
   $('edCam').onclick = () => $('ed_cam').click();
   $('ed_cam').onchange = () => { const f = $('ed_cam').files[0]; $('edCamT').textContent = f ? '✔ Foto hecha (' + Math.round(f.size / 1024) + ' KB)' : ''; if (f && $('ed_foto')) $('ed_foto').value = ''; };
   if (nuevo && NOM_OPC.has(capa) && $('ed_nombre')) { const l = $('ed_nombre').closest('label'); if (l && l.firstChild) l.firstChild.textContent = 'Nombre (opcional)';
@@ -134,7 +160,7 @@ function cercanos(capa, la, lo) {
   const tP = Object.keys(CAPA_P).find(k => CAPA_P[k] === capa), tX = Object.keys(CAPA_X).find(k => CAPA_X[k] === capa);
   if (tP) for (const p of P) if (p.t === tP && Math.abs(p.la - la) < 0.01 && dist(p.la, p.lo, la, lo) < m) out.push({p, d: dist(p.la, p.lo, la, lo)});
   if (tX) for (const x of X) if (x.k === tX && Math.abs(x.la - la) < 0.01 && dist(x.la, x.lo, la, lo) < m) out.push({x, d: dist(x.la, x.lo, la, lo)});
-  for (const mk of window.NUEVOS_MK || []) if (mk._capa === capa && !mk._mio && mk._x) { const q = mk.getLatLng(), d = dist(q.lat, q.lng, la, lo); if (d < m) out.push({x: mk._x, d}); }   // v2.51
+  for (const mk of window.NUEVOS_MK || []) if (mk._capa === capa && !mk._mio && mk._x) { const q = mk.getLatLng(), d = dist(q.lat, q.lng, la, lo); if (d < m) out.push({x: mk._x, d, mk}); }   // v2.51 (v2.96: con su marcador, para el icono)
   return out.sort((a, b) => a.d - b.d).slice(0, 4);
 }
 
@@ -148,7 +174,7 @@ async function enviar() {
   const movido = UB && (nuevo || dist(UB.la, UB.lo, ED.orig.la, ED.orig.lo) > 3);
   let fo = null; try { fo = await foto(); } catch (e) {}
   if (!nuevo && !Object.keys(cambios).length && !movido && !fo && !(x && x._nid)) return ($('edErr').textContent = 'No has cambiado nada.');
-  if (nuevo && !ED.dupOk) { const c = cercanos(capa, UB.la, UB.lo);
+  if (false) { const c = [];   // v2.90: la pregunta de duplicados va ahora DENTRO de la burbuja de «Revisa antes de enviar»
     if (c.length) { $('edErr').innerHTML = '¿Es alguno de estos? ' + c.map((o, i) => `<button type="button" data-dup="${i}">${esc((o.p || o.x).n || 'sin nombre')} (${Math.round(o.d)} m)</button>`).join(' ') + ' <button type="button" data-dup="no">No, es otro</button>';
       $('edErr').onclick = e => { const b = e.target.closest('[data-dup]'); if (!b) return; if (b.dataset.dup === 'no') { ED.dupOk = 1; enviar(); return; } const o = c[+b.dataset.dup]; cierra(); abre(capa, o.p || null, o.x || null, false); };
       return; } }
@@ -168,17 +194,27 @@ async function enviar() {
 let EDPREV = null;
 function quitaPrevia() { if (EDPREV) { try { EDPREV.remove(); } catch (e) {} EDPREV = null; } const d = $('edPrev'); if (d) d.remove(); }
 function muestraPrevia(prop, fo) { quitaPrevia();
+  const dups = prop.tipo === 'nuevo' && !ED.dupOk && UB ? cercanos(prop.capa, UB.la, UB.lo) : [];   // v2.90 (Rafael 12:37): duplicados en la burbuja
   const ll = prop.la != null ? [prop.la, prop.lo] : (ED.orig ? [ED.orig.la, ED.orig.lo] : null), cap = (ESQ.capas[prop.capa] || {}).l || prop.capa;
   const d = document.createElement('div'); d.id = 'edPrev'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Revisa antes de enviar');
   d.innerHTML = `<div class="edf"><h3>👀 Revisa antes de enviar</h3>${ll ? '<div id="edPrevMap"></div>' : ''}
     <p><b>${esc(prop.campos.nombre || prop.nombre_actual || cap)}</b> <small>${esc(cap)}${prop.tipo === 'nuevo' ? ' · sitio nuevo' : ' · corrección'}</small></p>
     <table>${filasCampos(prop.capa, prop.campos)}</table>${fo ? '<p>📷 Con foto</p>' : ''}
-    <div class="edacc"><button type="button" id="edPrevOk" class="edok">✅ Enviar</button><button type="button" id="edPrevNo">✏️ Cambiar</button></div></div>`;
+    ${dups.length ? `<div class="eddup"><b>⚠️ ¿Es alguno de estos sitios que ya están en el mapa?</b>${dups.map((o, i) => `<button type="button" data-pdup="${i}">${i + 1}. ${esc((o.p || o.x).n || 'sin nombre')} <small>(a ${Math.round(o.d)} m)</small></button>`).join('')}<small>Si es uno de ellos, tócalo para añadir tu información a ese sitio. Si no, pulsa «No, es otro: enviar».</small></div>` : ''}
+    <div class="edacc"><button type="button" id="edPrevOk" class="edok">${dups.length ? '✅ No, es otro: enviar' : '✅ Enviar'}</button><button type="button" id="edPrevNo">✏️ Cambiar</button></div></div>`;
   $('edD').appendChild(d);
   $('edPrevNo').onclick = () => { quitaPrevia(); };
-  $('edPrevOk').onclick = () => { quitaPrevia(); ED.previa = 1; enviar(); };
+  $('edPrevOk').onclick = () => { quitaPrevia(); ED.previa = 1; ED.dupOk = 1; enviar(); };
+  d.querySelectorAll('[data-pdup]').forEach(b => b.onclick = () => { const o = dups[+b.dataset.pdup]; quitaPrevia(); const capa = prop.capa; cierra(); abre(capa, o.p || null, o.x || null, false); });
+  try { d.scrollIntoView({block: 'start'}); d.scrollTop = 0; } catch (e) {}
   if (ll) setTimeout(() => { try { EDPREV = L.map('edPrevMap', {attributionControl: false, zoomControl: true}).setView(ll, 17);
-    L.tileLayer(TILE, {maxZoom: 19}).addTo(EDPREV); L.marker(ll, {icon: ICO_ED, interactive: false}).addTo(EDPREV); EDPREV.invalidateSize(); } catch (e) {} }, 60); }
+    L.tileLayer(TILE, {maxZoom: 19}).addTo(EDPREV); L.marker(ll, {icon: ICO_ED, interactive: false}).addTo(EDPREV);
+    // v2.92 (Rafael 12:41): los sitios parecidos de la lista salen también en el mapa de la burbuja, en naranja y con su nombre
+    if (dups.length) { const bb = L.latLngBounds([ll]); dups.forEach((o, i) => { const q = o.p || o.x; if (q.la == null) return; bb.extend([q.la, q.lo]);
+        let ic = null; try { ic = o.mk ? o.mk.options.icon : o.p ? (MK[P.indexOf(o.p)] || {options: {}}).options.icon : (o.x.k === 'h' ? icoDu(o.x) : icoX(o.x.k)); } catch (er) {}
+        (ic ? L.marker([q.la, q.lo], {icon: ic, interactive: false}) : L.circleMarker([q.la, q.lo], {radius: 10, color: '#fff', weight: 3, fillColor: '#e65100', fillOpacity: 1})).bindTooltip(`${i + 1}. ${esc(q.n || 'sin nombre')} (${Math.round(o.d)} m)`, {permanent: true, direction: 'right', offset: [10, 0]}).addTo(EDPREV); });
+      EDPREV.invalidateSize(); EDPREV.fitBounds(bb.pad(.4), {maxZoom: 19}); }
+    EDPREV.invalidateSize(); } catch (e) {} }, 60); }
 let MANDANDO = false;
 async function manda() {
   if (MANDANDO || navigator.onLine === false) return; MANDANDO = true;
