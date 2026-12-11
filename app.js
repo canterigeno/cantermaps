@@ -1,3 +1,42 @@
+// CanterMaps v3.65 (2026-12-11 13:55, chat paso a estable v3.64→v3.65; batería de pruebas): vuelve el crédito «PNOA cedido por © Instituto Geográfico Nacional» en la vista satélite (desde la v3.59 la línea había quedado dentro de un comentario y no salía; el PNOA es CC BY 4.0 y exige citarlo).
+// CanterMaps v3.64 (2026-12-11 13:30, chat paso a estable v3.64; decisión de Rafael 13:12): la encuesta de escalada ya NO pide «Enlace a un croquis» y se borra la cola local de croquis cm-enc-pend-v1 sin enviarla (CanterMaps no guarda croquis; a futuro, que los guarden las webs externas). El resto de la encuesta sigue igual.
+// CanterMaps v3.63 (2026-12-11 12:22, chat arreglos revisión Codex (autorizado por Rafael 12:14)): trozos de datos — índice y trozos en una caché fija compartida con sw.js (cm-trozos-v1); el índice solo se guarda con todos sus trozos de base y detalle; trozosFin no borra trozos del índice guardado. Además: aludes-meteo.js no deja fallos cacheados y fallo.js permite «Enviar de todas formas».
+// CanterMaps v3.62 (2026-12-11 11:40, chat CanterMaps menú; encargo de Rafael 11:09): MENÚ ☰ — la barra de arriba queda en buscador + ☰; el menú (panel lateral, botones grandes con descripción) tiene Actualizar, Proponer, Compartir, Guardar sin cobertura, Información, Idioma, Boletín de nieve (sección «Aludes y meteo») y Material a retirar (sección «Avisos de material», con nº y punto rojo en ☰ si hay avisos de los últimos 6 meses). Se cierra con ✕, tocando fuera, Esc o atrás. Los botones de antes quedan ocultos y el menú los pulsa (mismos manejadores).
+// CanterMaps v3.61 (2026-12-11 11:05, chat CanterMaps fotos reales avisos): FOTOS REALES en «⚠️ Avisos de material» (avisos-material.js/.json, img/material/avisos/); en app.js solo cambia APP_V.
+// CanterMaps v3.60 (2026-12-11 02:24, chat CanterMaps nieve filtros): FILTROS DE NIEVE en «Filtros ▾» de raquetas (nivel R, iniciación/familias, desnivel, km, horas, circular, altitud, exposición, orientación, regulación), esquí de travesía (nivel, Toponeige, desnivel, cumbre, orientación, exposición, un día), hielo y mixto (WI, M, global, cascada/goulotte, compromiso), alpinismo y crestas (global F–ED, desnivel, cumbre, compromiso, exposición) y esquí nórdico (km, altitud, alquiler, raquetas, escuela, skating, iluminado, gratis); «Incluir las que no tienen el dato» marcada de serie (propuestas/filtros-nieve.md).
+// CanterMaps v3.59 (2026-12-11 01:44, chat CanterMaps arreglo satélite; avisos de Rafael 2026-12-11 00:25–00:27): SATÉLITE nítido en las fronteras — cada ortofoto nacional (PNOA España y Canarias, IGN Francia, swisstopo, basemap.at, DGT Portugal) se pinta SOLO dentro del contorno de su país (geo/contornos-sat.json, Natural Earth); fuera queda Sentinel-2 de EOX. Antes el relleno borroso del PNOA tapaba Francia en el Pirineo. Aviso de fallo 🐞 sin duplicados (fallo.js: identificador único por aviso, sin reintento si el servidor tarda, «Enviando…/Enviado»).
+// CanterMaps v3.58 (2026-12-11 01:20, chat CanterMaps botón nieve; encargo de Rafael 2026-12-11 00:33): botón fijo «❄️» en el mapa (arriba a la derecha, bajo el de satélite) que SOLO sale con algún deporte de nieve en los filtros (esquí de travesía, raquetas, alpinismo, crestas, hielo o esquí nórdico); color = peligro de aludes MÁXIMO de hoy de las microzonas EAWS que se ven en pantalla (gris/blanco si no hay dato); al tocarlo, panel de la zona del centro del mapa: nivel del día con fecha y boletín oficial, boletines, meteo de montaña, puertos y carreteras, partes de nieve, webcams, rescate y enlace a «Aludes y meteo» (reutiliza aludes-meteo.js)
+// CanterMaps v3.57 (2026-12-11 01:30, chat CanterMaps fotos avisos; encargo de Rafael 2026-12-11 00:04): imagen en cada aviso de «⚠️ Avisos de material» — dibujo SVG propio del tipo de material (img/material/), con «Imagen orientativa, no es el modelo afectado…» y enlace al comunicado; se amplía al tocarla. Código en avisos-material.js; datos (imagenes_tipo, crédito y licencia) en avisos-material.json.
+// CanterMaps v3.56 (2026-12-11 00:40, chat CanterMaps estado barrancos; encargo de Rafael 2026-12-10 23:25 y 23:28): ESTADO DE LAS FUENTES en la ficha del barranco, junto al «Último estado reportado» — observaciones de caudal con fecha de Descente-Canyon (estado-barrancos.json; > 2 años = antiguo) y «Caudal orientativo» de la estación de aforo del mismo río (caudal/, CEDEX ROEA) con gráficas por meses y por años; avisos oficiales (AEMET, Météo-France, ACA). Código en estado-barrancos.js.
+// CanterMaps v3.55 (2026-12-11 00:08, chat CanterMaps aludes y meteo; encargo de Rafael 2026-12-10 23:17): «❄️ Aludes y meteo en esta zona» en las fichas de invierno (esquí de travesía, raquetas, alpinismo, crestas, hielo y esquí nórdico) con las fuentes de SU zona ordenadas por fiabilidad (AEMET como una fuente más) y el NIVEL DE PELIGRO DEL DÍA (1–5, datos abiertos de EAWS) donde se publica; sección «❄️ Aludes y meteo de montaña» por zonas (botón del panel, #aludes-meteo) — aludes-meteo.js + aludes-zonas.json (microrregiones EAWS)
+// CanterMaps v3.54 (2026-12-10 23:53, chat CanterMaps avisos de material; encargo de Rafael 2026-12-10 23:14): sección «⚠️ Avisos de material» — avisos de seguridad y retiradas de material de montaña (solo fuentes oficiales) con buscador «Comprueba tu material», navegación por tipo y marca y los de los últimos 6 meses destacados (botón en el panel y línea en la bienvenida). Código en avisos-material.js; datos en avisos-material.json; propuestas en propuestas/avisos-material-nuevos.json.
+// CanterMaps v3.53 (2026-12-10 23:50, chat CanterMaps bienvenida y guías; Rafael 23:12): BIENVENIDA con el texto «¿Qué es CanterMaps?» y GUÍAS EN PAPEL — sección «📚 Guías en papel» en la ficha (título, autores, editorial, año y «dónde conseguirla») con guias-papel.json (cada guía con los ids de filas que cubre; cruces dudosos en propuestas/guias-papel-propuestas.json).
+// CanterMaps v3.52 (2026-12-10 23:55, Rafael 23:01 y 23:25, chat CanterMaps encuesta): ENCUESTAS en el «¿Fuiste?» — escalada (solo lo que falta o es estimado: tipo, roca, orientación, vías, grados, altura, equipada, parking, aproximación, restricciones, croquis) y barrancos (estado con fecha: acceso, salida, agua, mojarse, caudal, instalaciones + parkings, combinación y tiempos si faltan); «🌊 Último estado reportado» en la ficha del barranco, según usuarios y aparte de la fuente. Los datos van como propuesta (no cambian el mapa); el croquis espera en el móvil al tipo «encuesta» del servidor.
+// CanterMaps v3.51 (2026-12-10, chat CanterMaps estimaciones, encargo de Rafael 23:01): ROCA y ORIENTACIÓN ESTIMADAS en las zonas de escalada de España que no las traían: la ficha dice «Roca (estimada por el mapa geológico IGME)» / «Orientación (estimada por el relieve, MDT IGN)», con «≈», enlace a la fuente y «estimación automática, compruébala». Datos: ro_est / ori_est (otras fuentes y Camptocamp) y columnas 30-31 de escalada.json.
+// CanterMaps v3.50 (2026-12-10 23:36, CanterMaps invierno — deportista local): rutas de invierno y montaña de OTRAS FUENTES (fu = 'o': Visit Andorra, OSM…; fuente y enlace en x.fn/x.fu, qué es el punto en x.pt, duración x.du, época x.ep, acceso x.ac, más fuentes x.fx) y AVISO DE REGULACIÓN (x.reg + x.ru) en las fichas de invierno y en las de Camptocamp (columna 18 de su capa); el hielo/mixto de otras fuentes se reconoce por x.gr.
+// CanterMaps v3.49 (2026-12-10, chat CanterMaps continuación): en las fichas de escalada, el «Origen del punto» de La Zona Sucia y otros blogs ya no sale como «portal oficial» (sale «blog La Zona Sucia» o el dominio).
+// CanterMaps v3.48 (2026-12-10 19:55, Rafael 19:48): las filas de otras fuentes de escalada se pueden ocultar (extra.oc / extra.mo, p. ej. «Duplicado de …»): salen solo con «Zonas sin datos» y la ficha dice por qué.
+// CanterMaps v3.47 (2026-12-10 18:30, decisión de Rafael 18:25): POSIBLE PARKING — los parkings deducidos (ps_fu/pi_fu empieza por «[deducido…]»; la base de los trozos trae ps_d/pi_d) salen en NARANJA (#ef6c00) con borde discontinuo y «?» en el mapa, «Posible parking (deducido …)» en naranja en la ficha y línea en la leyenda; primeros: 7 barrancos de Aragón deducidos de la reseña de Descente-Canyon; ver «v3.47».
+// CanterMaps v3.46 (2026-12-10 18:30, coordinador): nº de vías aproximado («≈ 50 (aproximado)») cuando viene de ClimbingAway, que lo redondea.
+// CanterMaps v3.45 (2026-12-10 14:17, petición de Rafael 13:38): en la ficha de un barranco CON combinación de coches y sin parking de abajo (P↓), aviso «⚠️ Combinación de coches: falta el parking de abajo, márcalo si lo conoces» con el botón de marcarlo (antes salía «sin verificar — mira la reseña o Wikiloc»).
+// CanterMaps v3.44 (2026-12-10 13:43, decisión de Rafael 13:29): tipo nuevo ESQUÍ NÓRDICO (t = n): casilla «🎿 Esquí nórdico» en Actividades, icono propio (fondista, turquesa), leyenda, contador de la cabecera, buscador (nórdico/fondo) y ficha con km de circuitos, altitud y servicios; 14 estaciones de España y Andorra (OpenStreetMap, ODbL) y 166 domaines nordiques de Francia (Data ES, Licence Ouverte 2.0)
+// CanterMaps v3.43 (2026-12-10 13:50, Rafael 13:31): FILTROS DE ESCALADA en el panel «🧗 Escalada»: tipo de escalada, grado desde/hasta, nº de vías mínimo, roca, orientación (sol/sombra), vía más larga / varios largos, regulación (ocultar prohibidas o con fechas / solo reguladas) y «solo con croquis»; valen para OSM, otras fuentes y Camptocamp; «Incluir las que no tienen el dato» marcada por defecto.
+// CanterMaps v3.42 (2026-12-10 13:35, coordinador): los grados que solo vienen de 27crags se marcan aproximados («≈ 6a a 7b+ (aproximados, 27crags)»); antes de crear una zona nueva se buscan duplicados también en las escuelas de Camptocamp.
+// CanterMaps v3.41 (2026-12-10 13:40, decisión de Rafael 13:16): las zonas de escalada que faltaban entran con la posición de theCrag o 27crags (u otra fuente), y la ficha lo dice en «Origen del punto: posición: theCrag/27crags» con su enlace.
+// CanterMaps v3.40 (2026-12-10 13:20, Rafael 13:04): AVISO DE REGULACIÓN DE ESCALADA visible en ficha, marcador (insignia ⛔/⚠) y lista: prohibido todo el año = rojo; por fechas = naranja con las fechas; resoluciones de zona (p. ej. BOJA) = aviso neutro; enlaces a la fuente oficial. Lo que no es escalar (acceso, acampada, equipar) no pone rojo. Datos de escalador también en las escuelas de Camptocamp; roca en castellano.
+// CanterMaps v3.39 (2026-12-10 13:15, aprobado por Rafael 12:44): la FUENTE también se parte: las cuevas ocultas por defecto viven en datos-extra/<PREF>.json (herramientas/recoloca.py, LEEME-DATOS.md); los trozos x/xd van por fichero fuente con desplazamiento g0 y todos llevan el municipio de cada fila (_g), así que la web ya no baja geo/T.json.
+// CanterMaps v3.38 (2026-12-10 13:30, petición de Rafael 12:47): ficha de ESCALADA útil para un escalador — botón «🧗 Web de escaladores» y «📄 Croquis», el portal oficial solo como «Origen del punto», tipo de escalada, roca, orientación, nº de vías, grados, longitud, aproximación, parking y aviso visible de regulación (prohibida / temporal); ver «v3.38».
+// CanterMaps v3.37 (2026-12-10 12:58, PRUEBAS): «🛖 Refugios libres» también enseña los refugios LIBRES de la tabla (aunque «Refugios» esté desmarcado) y oculta los de Refuges.info que coinciden (< 150 m) con un refugio visible de la tabla. Fallo de usuario: Refugio la Cantina y Guarrinza (Selva de Oza) no salían.
+// CanterMaps v3.36 (2026-12-10, aprobado por Rafael 12:29): las cuevas ocultas por defecto (sin interés deportivo / sin información, ~2/3 de la tabla) van en trozos aparte (trozos/xNN) y no se bajan al arrancar; ver «v3.36» abajo.
+// CanterMaps v3.35 (2026-12-10 11:55, Rafael por voz 11:51): datos por trozos (rama partir-datos) metidos en la web de PRUEBAS.
+// CanterMaps v3.34 (2026-12-10 11:33, agente-deportista invierno: la ficha de las RUTAS DE INVIERNO dice la fuente y licencia de cada punto —OpenStreetMap, Data ES o Camptocamp— con su enlace; + 72 itinerarios de raquetas del censo oficial Data ES de Francia; + 15 itinerarios de esquí de montaña nuevos de Camptocamp en su capa).
+// CanterMaps v3.33t RAMA «partir-datos» (2026-12-10): datos por trozos —trozos/ generado de datos.json por herramientas/partir_datos.py—; ver «partir-datos» abajo.
+// CanterMaps v3.33 (2026-12-10, Rafael 11:25: el «¿Fuiste?» también se arma al pasar a < 300 m con la ubicación ya encendida, al copiar
+// coordenadas o compartir la ficha, al abrir la ficha en 2 o más días y con «📍 Estuve aquí» —abre ya sus preguntas—; cada sitio guarda y enseña su motivo.
+// Rafael 11:15 y 11:20: «¿Fuiste?» con «ⓘ Más información» en cada sitio —qué es, zona, cuándo pulsaste «Cómo llegar», coordenadas,
+// fuente, qué significa cada pregunta y «Ver en el mapa» con botón para volver— y «ⓘ» junto a cada pregunta corta; textos «pulsaste Cómo llegar»). Antes:
+// CanterMaps v3.32 (2026-12-10, Rafael 09:13: COMENTARIOS de otros usuarios en la ficha —los de «¿Fuiste?», ya filtrados por el servidor v5.3— con botón
+// «Denunciar» junto a cada uno: una denuncia por dispositivo y comentario; con 2 el servidor lo oculta y pasa a revisión en el panel). Antes:
 // CanterMaps v2.57 (2026-12-08, E-114 cola 14:19: burbujas que se quedaban invisibles al cambiar filtros varias veces; ver «E-114 v2.57» abajo).
 // CanterMaps v2.47 (2026-12-07, E-114 cola 15:05–17:11, DEPURACIÓN: contador «Ver mapa» con fuera de España, radio con casilla editable
 // y barra de 1 km, «Ver mapa» encuadra el grueso de puntos sin aislados, icono roto del punto añadido, nombre opcional en pernocta y
@@ -123,9 +162,9 @@
 // Mapa de actividades v1.19 (2026-11-25 03:30: solo datos, tabla v17 — 12 de las 27 cavidades del Espeleoclub Viana sin punto ubicadas: topos de Viana en 9 cuevas existentes y 3 nuevas con la boca del GPX del club). Antes v1.18 (2026-11-25 01:45: E-063 parte 2 — TODAS las topografías de cada cueva aunque se repitan, varias fuentes = varios enlaces, Espeleoclub Viana primero y después Matienzo Caves Project y G.E.C.; cabecera con el número de topografías). Antes v1.17 (2026-11-25 00:52: E-063 topografías y accesos de cuevas —Espeleoclub Viana, solo enlaces—; E-062 pernocta con furgoneta por calidad —propuesta—; E-064 filas ocultas por la actualización mensual). Antes v1.16 (2026-11-25 00:00: + REFUGIOS —tipo nuevo, magenta, filtro libres/guardados/cerrados/sin dato—: 14 del My Maps «Refugios de Castilla-La Mancha ++» con su inicio a pie como parking y 1.410 del resto de España de OSM; enlaces a los 2 My Maps de pernocta que no se pueden descargar). Antes v1.15 (2026-11-24 23:55, E-065 y E-062.3/4: DOS PARKINGS en barrancos —superior/inicio e inferior/salida—, cada uno con su icono en el mapa, su origen y su «Cómo llegar»; marcar/corregir eligiendo superior o inferior con aviso visible y botón Cancelar; textos largos del panel plegados). Antes v1.14 (2026-11-24 20:35: botón «Marcar / corregir parking» en cada barranco y ferrata —se toca el mapa donde se aparca—, guardado en este móvil y exportable en CSV para pegarlo en la tabla online y que llegue a todos; decisión d de Rafael). Antes v1.13 (2026-11-24 20:30: MAPA BASE DE ESPAÑA SIN COBERTURA, archivo PMTiles propio mapa-base/espana.pmtiles —OpenStreetMap vía Protomaps, ODbL—, zoom 0–9 con Canarias y Baleares, dibujado con protomaps-leaflet; se descarga una vez con el botón y se usa solo cuando no hay conexión o si se elige en el selector de capas). Antes v1.12 (2026-11-24 19:27: datos tabla v13, parkings de OpenStreetMap QUITADOS por no fiables —corrección de Rafael—; parking solo de fuentes con punto propio, con su origen; enlace «Buscar en Wikiloc»). Antes v1.11 (2026-11-24 18:35: datos tabla v12, V/A/C, tiempos, combinación y parking de Descente-Canyon también en 129 barrancos de Francia, Portugal y Andorra). Antes v1.10 (2026-11-24 17:25: datos tabla v11, 5 barrancos repetidos de Descente-Canyon unidos a su ficha de Infobarrancos y unión equivocada Uixo I/II corregida; 2026-11-24 16:40: datos tabla v10, V/A/C, compromiso, tiempos, combinación y parking de Descente-Canyon en barrancos de España; 2026-11-24 13:23: datos tabla v9, parking OSM aproximado en 1.206 barrancos/ferratas; 2026-11-24 11:04: buscar alrededor de mí o de un punto, radio 5–100 km, lista por distancia; v1.6 parking OSM aproximado en la ficha; antes v1.5 desplegables Comunidad/país y Provincia) — E-056 (2026-11-24). Datos: datos.json (por defecto) o la URL de ?datos=
 // (sirve también el CSV de la Google Sheet «publicada como CSV»: misma cabecera que la tabla v2).
 'use strict';
-const DATOS_URL = new URLSearchParams(location.search).get('datos') || 'datos.json';
+const DATOS_PARAM = new URLSearchParams(location.search).get('datos'), DATOS_URL = DATOS_PARAM || 'datos.json';
 const COL = {verde:'#2e9e4f',azul:'#2f6fd0',rojo:'#d23a2f',morado:'#8a3fc4',negro:'#111',gris:'#8a8f8c'};
-const PCOL = {ac:'#e08a00',cam:'#a0632a',nat:'#3aa6a0'}, CUEVA = '#4a4f55', REFU = '#c2185b';
+const PCOL = {ac:'#e08a00',cam:'#a0632a',nat:'#3aa6a0'}, CUEVA = '#4a4f55', REFU = '#c2185b', NORD = '#0097a7';   // v3.42: NORD = esquí nórdico (turquesa)
 const LV = ['I','II','III','IV','V','VI'], LVC = {I:'verde',II:'verde',III:'azul',IV:'rojo',V:'morado',VI:'negro'};
 const KS = ['K1','K2','K3','K4','K5','K6',''], KC = {K1:'verde',K2:'verde',K3:'azul',K4:'rojo',K5:'morado',K6:'negro','':'gris'};
 const CSVMAP = {tipo:'t',zona_provincia:'zona',parking_lat:'plat',parking_lon:'plon',compromiso_I_VI:'lv',t_aprox_min:'ta',t_actividad_min:'td',t_retorno_min:'tr',combinacion_coches:'comb',restricciones:'restr',pernocta_tipo:'pt',pago:'pg',descripcion:'desc',provincia:'prov',comunidad:'ccaa',parking_nota:'pnota',parking_fuente:'pfu',enlace_fuente:'url',enlace_caudales:'caudal'};
@@ -241,7 +280,7 @@ function cvSaca(txt, nom, topo, restr, de0, pr0) {
   if (CV_TV.test(txt + ' ' + (nom || ''))) o.tv = 1;
   return o;
 }
-function cvP(p) { return p.cv || (p.cv = cvSaca([p.de, p.nd, ...p.acc.map(x => x.t)].join(' '), p.n, p.topo.length, p.restr)); }
+function cvP(p) { return p.cv || (p.cv = cvSaca([p.de, p.nd, ...p.acc.map(x => x.t)].join(' '), p.n, p.nt, p.restr)); }   // partir-datos: sin detalle aún, se recalcula al llegar (detalleAplica borra p.cv)
 const CVW = new WeakMap();
 function cvF(f) { let c = CVW.get(f); if (!c) { c = cvSaca(f[13], f[3], 0, '', f[11], f[12]); CVW.set(f, c); } return c; }
 function cvRango(a, b) { let d = num($(a).value), h = num($(b).value); if (d != null && d < 0) d = null; if (h != null && h < 0) h = null; return d != null && h != null && d > h ? null : [d, h]; }
@@ -351,13 +390,14 @@ function normal(o) {
   return {id:o.id, gi:o._gi, t, n:o.nombre || '', z:o.zona || '', la:num(o.lat), lo:num(o.lon), pla:num(o.plat), plo:num(o.plon), lv,
     V:num(o.V), A:num(o.A), C:o.C || '', K:String(o.K || '').toUpperCase(), ta:num(o.ta), td:num(o.td), tr:num(o.tr),
     comb:String(o.comb || '').toLowerCase(), restr:o.restr || '', ep:o.epoca || '', pt, pg, de:o.desc || '', url:o.url || '', cau:o.caudal || '', fu:o.fuente || '', pr:o.prov || '', cc:o.ccaa || '', pn:o.pnota || '', pf:o.pfu || '', est, ek,
-    ps: num(o.ps_lat) != null ? {la: num(o.ps_lat), lo: num(o.ps_lon), fu: o.ps_fu || ''} : null,
-    pi: num(o.pi_lat) != null ? {la: num(o.pi_lat), lo: num(o.pi_lon), fu: o.pi_fu || ''} : null,
-    topo: enl(o.topo), acc: enl(o.acceso), si: sinInfo(o, t), nd: t === 'c' ? String(o.nd || '') : '', rm: t === 'b' ? num(o.rm) : null};   // v2.26: rm = rápel máximo (m)   // v1.97: nd = motivo de «sin interés deportivo»
+    ps: num(o.ps_lat) != null ? {la: num(o.ps_lat), lo: num(o.ps_lon), fu: o.ps_fu || '', d: !!o.ps_d || pkDedRe.test(o.ps_fu || '')} : null,   // v3.47: d = POSIBLE parking (deducido)
+    pi: num(o.pi_lat) != null ? {la: num(o.pi_lat), lo: num(o.pi_lon), fu: o.pi_fu || '', d: !!o.pi_d || pkDedRe.test(o.pi_fu || '')} : null,
+    topo: enl(o.topo), acc: enl(o.acceso), si: o._si != null ? !!o._si : sinInfo(o, t), nt: o._nt != null ? +o._nt : enl(o.topo).length, det: o._si == null, g: o._g, nd: t === 'c' ? String(o.nd || '') : '', rm: t === 'b' ? num(o.rm) : null};   // v2.26: rm = rápel máximo (m)   // v1.97: nd = motivo de «sin interés deportivo»
 }
 // E-063: enlaces «fuente|texto|url ‖ …» (topografías y accesos; solo enlaces a la web de origen, en el orden de la tabla: Espeleoclub Viana primero)
 function enl(v) { return String(v || '').split(' ‖ ').map(x => x.split('|')).filter(x => x.length >= 3 && /^https?:/.test(x[2])).map(x => ({fu: x[0], t: x[1], u: x.slice(2).join('|')})); }
 function fichaEnlaces(p) {
+  if (p.det === false) return '<div class="pks"><small>⏳ Cargando descripción, topografías y enlaces…</small></div>';   // partir-datos: el detalle de este punto aún no ha llegado
   if (p.si) return '<div class="pks"><small>ℹ️ Sin topografía ni datos espeleológicos en las fuentes (solo catálogo). Sale porque está marcada «Cuevas sin información».</small></div>' + (p.acc.length ? fichaEnlaces({...p, si: false, topo: []}) : '');   // E-114a
   if (!p.topo.length && !p.acc.length) return p.t === 'c' ? '<div class="pks"><small>Topografía: sin enlace todavía.</small></div>' : '';
   const li = (l, cab) => l.length ? `<div><b>${cab}</b><br>${l.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a> <small>(${esc(x.fu)})</small>`).join('<br>')}</div>` : '';
@@ -374,23 +414,148 @@ function parseCSV(txt) {
   return out.filter(r => r.length > 1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
 }
 async function cargar() {
+  if (!DATOS_PARAM && await cargarTrozos()) return;   // partir-datos: base pequeña primero y el detalle después
+  geoArranca();
   let txt, desdeCache = false;
   try { const r = await fetch(DATOS_URL, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); txt = await r.clone().text(); if ('caches' in window) caches.open('datos-v1').then(c => c.put(DATOS_URL, r)).catch(() => {}); }
   catch (e) { const c = await caches.match(DATOS_URL, {ignoreSearch: false}).catch(() => null) || await caches.match(new URL(DATOS_URL, location.href).href).catch(() => null); if (!c) { $('fuente').innerHTML = '<small>No se han podido cargar los datos (sin cobertura y sin copia guardada).</small>'; return; } txt = await c.text(); desdeCache = true; }
   let filas, info = {};
   if (txt.trim().startsWith('{')) { const j = JSON.parse(txt); info = j; filas = j.rows.map((r, gi) => Object.assign(Object.fromEntries(j.cols.map((k, i) => [k, r[i]])), {_gi: gi})); }
   else filas = parseCSV(txt);
+  arranca(filas, info, desdeCache);
+}
+function arranca(filas, info, desdeCache) {
   P = filas.filter(o => !o.oculto).map(normal).filter(p => p.la != null && p.lo != null);   // E-064: los ocultados por la actualización mensual (con motivo) no se pintan
-  const n = {b:0,f:0,c:0,p:0,r:0}; P.forEach(p => n[p.t] = (n[p.t] || 0) + 1); NSI = P.filter(p => p.si).length; NND = P.filter(p => p.nd && !p.si).length;   // E-114a; v1.97 NND
-  $('fuente').innerHTML = `<small><b>España:</b> ${n.b} barrancos · ${n.f} ferratas · ${n.c - NSI - NND} cuevas${NND ? ` (+${NND} sin interés deportivo)` : ''}${NSI ? ` (+${NSI} sin información, ocultas)` : ''} · ${n.p} pernocta · ${n.r} refugios${info.version ? ' · datos ' + esc(String(info.version).split(' (')[0]) : ''}${desdeCache ? ' · <b>copia sin conexión</b>' : ''}</small>`;
+  const n = {b:0,f:0,c:0,p:0,r:0,n:0}; P.forEach(p => n[p.t] = (n[p.t] || 0) + 1); NSI = P.filter(p => p.si).length; NND = P.filter(p => p.nd && !p.si).length;   // E-114a; v1.97 NND
+  const nx = (!EXTRA.hecho && info.nx) || {si: 0, nd: 0}; NSI += nx.si; NND += nx.nd; n.c += nx.si + nx.nd;   // v3.36: cuevas ocultas aún sin bajar (recuento de indice.json)
+  $('fuente').innerHTML = `<small><b>España:</b> ${n.b} barrancos · ${n.f} ferratas · ${n.c - NSI - NND} cuevas${NND ? ` (+${NND} sin interés deportivo)` : ''}${NSI ? ` (+${NSI} sin información, ocultas)` : ''} · ${n.p} pernocta · ${n.r} refugios${n.n ? ' · ' + n.n + ' esquí nórdico' : ''}${info.version ? ' · datos ' + esc(String(info.version).split(' (')[0]) : ''}${desdeCache ? ' · <b>copia sin conexión</b>' : ''}</small>`;
   $('lic').textContent = info.licencias || '';
   { const fs = (String(info.version || '').split(' · antes')[0] + ' ' + String(info.generado || '')).match(/\d{4}-\d{2}-\d{2}/g) || []; const f1 = fs.sort().pop(); const ft = f1 ? f1.split('-').reverse().map((x, i) => i < 2 ? +x : x).join('-') : '';   // la fecha más reciente de la tabla   // E-102
-    const t = (ft ? 'Actualizado el ' + ft + ' · ' : '') + novMiles(P.length) + ' puntos en la tabla de España'; if ($('actu')) $('actu').textContent = t;
+    const t = (ft ? 'Actualizado el ' + ft + ' · ' : '') + novMiles(P.length + nx.si + nx.nd) + ' puntos en la tabla de España'; if ($('actu')) $('actu').textContent = t;
     $('fuente').insertAdjacentHTML('beforeend', `<br><small>${esc(t)}</small>`); }
   const conR = P.filter(p => p.t === 'b' && p.rm != null).length, conV = P.filter(p => p.t === 'b' && p.V != null).length, conT = P.filter(p => p.t === 'b' && p.tr != null).length;
   $('notaB').textContent = `Con V/A: ${conV} de ${n.b}; con tiempos: ${conT}. Graduación, compromiso y tiempos de Descente-Canyon (CC BY-NC-SA) donde existen; en el resto, el compromiso es provisional (dificultad de Infobarrancos). Rápel máximo: ${conR} de ${n.b}, de OpenCanyon (CC BY-NC-SA).`;
   aplicaMios(); rellenaCC(); construir(); selRestaura(); indiceBusca(); aplicar();   // E-094: índice del buscador; E-114 v1.88: selección guardada
   abreDesdeEnlace();   // E-096: ?id= o ?ll= del enlace compartido
+}
+// ---------- partir-datos (2026-12-10): DATOS POR TROZOS. datos.json sigue siendo la única fuente (la editan los agentes); ----------
+// herramientas/partir_datos.py (workflow «Trozos de datos» en cada push a main) genera trozos/: indice.json (pequeño, siempre de la red
+// si hay), base-<hash>.json (pintar, filtrar y buscar; por columnas) y dNN-<hash>.json (detalle de las fichas por tramos de 2.000
+// posiciones). Se pinta con la base y el detalle llega en segundo plano (o antes, el de la ficha que se abre). Los <hash> no cambian
+// de contenido: se leen primero de la copia guardada. Sin trozos (404) o con ?datos=, se baja datos.json entero como antes.
+const TROZOS = {ix: null, total: 0, cargados: 0, hechos: new Set(), prom: {}, porGi: null, base: null, cola: null, corre: false};
+let FICHA_PEND = null;
+const trozoUrl = f => new URL('trozos/' + f, location.href).href;
+// v3.63 (revisión Codex): índice y trozos se leen y escriben en UNA caché fija, la misma que usa sw.js (TROZOS_C). El índice solo se
+// guarda cuando ya están todos sus trozos de base y detalle (trozosIndiceGuarda, desde trozosFin); hasta entonces vale el guardado antes.
+const TROZOS_C = 'cm-trozos-v1';
+const trozosCache = () => caches.open(TROZOS_C);
+async function trozoCopia(f) {   // copia guardada; un trozo con hash (contenido fijo) puede venir de una caché de datos antigua y se pasa a TROZOS_C
+  if (!('caches' in window)) return null;
+  try { const u = trozoUrl(f), c = await trozosCache(); let m = await c.match(u);
+    if (!m && f !== 'indice.json') { m = await caches.match(u); if (m) c.put(u, m.clone()).catch(() => {}); }
+    return m ? await m.json() : null; } catch (e) { return null; }
+}
+async function trozoLee(f, red) {   // red: primero la red (indice.json, que NO se guarda aquí); si no, primero la copia (archivos con hash)
+  const u = trozoUrl(f), copia = () => trozoCopia(f);
+  if (!red) { const c = await copia(); if (c) return c; }
+  try { const r = await fetch(u, {cache: red ? 'no-cache' : 'default'}); if (!r.ok) throw new Error(r.status);
+    const j = await r.clone().json(); if (f !== 'indice.json' && 'caches' in window) trozosCache().then(c => c.put(u, r)).catch(() => {}); return j; }
+  catch (e) { return red ? await copia() : null; }
+}
+async function trozosIndiceGuarda() {   // el índice en uso pasa a ser el guardado (todos sus trozos de base y detalle ya están)
+  if (!('caches' in window) || !TROZOS.ix) return null;
+  try { const c = await trozosCache(), u = trozoUrl('indice.json'), g = await c.match(u).then(r => r && r.json()).catch(() => null);
+    // si mientras tanto el service worker guardó otro índice (más nuevo, bajado con todos sus trozos), se respeta
+    if (g && g.base !== (TROZOS.ixG && TROZOS.ixG.base) && g.base !== TROZOS.ix.base) return g;
+    if (!g || g.base !== TROZOS.ix.base || g.fuente_sha1 !== TROZOS.ix.fuente_sha1) {
+      const fs = [TROZOS.ix.base, ...TROZOS.ix.detalle.map(d => d.f)];
+      for (const f of fs) if (!(await c.match(trozoUrl(f)))) return g;   // falta alguno en la caché: no se toca el guardado
+      await c.put(u, new Response(JSON.stringify(TROZOS.ix), {headers: {'Content-Type': 'application/json'}}));
+    }
+    return TROZOS.ix;
+  } catch (e) { return null; }
+}
+async function cargarTrozos() {
+  const ixG = await trozoCopia('indice.json');   // el índice guardado (último completo)
+  let ix = await trozoLee('indice.json', true), base = ix && await trozoLee(ix.base);
+  if (ix && !base && ixG && ixG.base !== ix.base) { const b = await trozoLee(ixG.base); if (b) { ix = ixG; base = b; } }   // índice nuevo y base sin bajar: la copia anterior entera
+  TROZOS.ixG = ixG;
+  if (!ix || !base) return false;
+  geoArranca();
+  TROZOS.ix = ix; TROZOS.total = ix.detalle.length;
+  const filas = filasColumnas(base);
+  TROZOS.base = new Map(filas.map(o => [o._gi, o]));
+  const desdeCache = !navigator.onLine;
+  arranca(filas, ix, desdeCache);
+  TROZOS.porGi = new Map(P.map(p => [p.gi, p]));
+  P.forEach(p => { p.ps0 = p.ps; p.pi0 = p.pi; });   // los parkings de la fuente (aplicaMios/edición pueden poner otros encima)
+  setTimeout(trozosSigue, 300);   // detalle en segundo plano, uno detrás de otro, sin estorbar al primer pintado
+  return true;
+}
+// v3.36: lista de detalle pendiente = el de la base y, si ya se bajaron las cuevas ocultas (xNN), también el suyo (xdNN).
+const trozosLista = () => TROZOS.ix.detalle.concat(EXTRA.hecho ? TROZOS.ix.xdetalle || [] : []);
+function trozosSigue() {
+  if (TROZOS.corre) return; TROZOS.corre = true;
+  const sigue = () => { const t = trozosLista().find(d => !TROZOS.hechos.has(d.f)); if (!t) { TROZOS.corre = false; return trozosFin(); }
+    trozoCarga(t).then(ok => { if (ok) { if (window.requestIdleCallback) requestIdleCallback(sigue, {timeout: 1500}); else setTimeout(sigue, 50); }
+      else { TROZOS.corre = false; addEventListener('online', trozosSigue, {once: true}); } }); };   // sin red: sigue al volver
+  sigue();
+}
+function trozoDe(gi, x) { const t = TROZOS.ix && (x ? TROZOS.ix.xdetalle || [] : TROZOS.ix.detalle).find(d => gi >= d.desde && gi < d.hasta); return t ? trozoCarga(t) : Promise.resolve(); }
+function trozoCarga(t) {
+  if (TROZOS.prom[t.f]) return TROZOS.prom[t.f];
+  return (TROZOS.prom[t.f] = trozoLee(t.f).then(j => { if (!j) { TROZOS.prom[t.f] = null; return false; } if (t.g0) j.rows.forEach(r => { r[0] += t.g0; }); detalleAplica(j, t.f.startsWith('xd')); TROZOS.hechos.add(t.f); TROZOS.cargados = TROZOS.hechos.size; return true; }));
+}
+// ---------- v3.36 (2026-12-10, aprobado por Rafael 12:29): CUEVAS OCULTAS POR DEFECTO EN TROZOS APARTE (trozos/xNN-<hash>.json) ----------
+// Las cuevas «sin interés deportivo» (nd) y «sin información» (sinInfo) eran ~2/3 de la tabla y no se ven por defecto: ya no van en la base.
+// Se bajan (una vez, y quedan guardadas para usar sin conexión) solo al desmarcar «Solo interés deportivo» o marcar «Cuevas sin
+// información» (aplicar()), al buscar con esas casillas así (pintaBusca) o al abrir un enlace ?id=/?ll= a una de ellas. La cabecera
+// cuenta las que faltan con indice.json (nx). Su detalle (xdNN) se baja después, en segundo plano, o al abrir su ficha.
+const EXTRA = {hecho: false, prom: null};
+const extraHay = () => !!(TROZOS.ix && TROZOS.ix.extra && TROZOS.ix.extra.length && !EXTRA.hecho);
+const extraFalta = () => extraHay() && ($('sinInfo').checked || !$('soloDep').checked);
+function filasColumnas(base, g0) { const C = base.c, ks = Object.keys(C), filas = new Array(base.n); let gi = -1 + (g0 || 0);   // g0: desplazamiento del fichero fuente (datos-extra/)
+  for (let i = 0; i < base.n; i++) { gi += base.gi[i]; const o = {_gi: gi}; for (const k of ks) { const v = C[k][i]; if (v != null) o[k] = v; } filas[i] = o; }
+  return filas; }
+function extraCarga() {
+  if (!extraHay()) return Promise.resolve(EXTRA.hecho);
+  if (EXTRA.prom) return EXTRA.prom;
+  const nx = TROZOS.ix.nx || {}; estado(`Cargando ${novMiles((nx.si || 0) + (nx.nd || 0))} cuevas ocultas…`);
+  return (EXTRA.prom = (async () => {
+    const js = await Promise.all(TROZOS.ix.extra.map(t => trozoLee(t.f)));
+    if (js.some(j => !j)) { EXTRA.prom = null; estado('Sin conexión: las cuevas ocultas aún no están guardadas en este móvil.'); addEventListener('online', () => { if (extraFalta()) aplicar(); }, {once: true}); return false; }
+    const filas = [].concat(...js.map((j, k) => filasColumnas(j, TROZOS.ix.extra[k].g0))); filas.forEach(o => TROZOS.base.set(o._gi, o));
+    const nuevos = filas.map(normal).filter(p => p.la != null && p.lo != null), T = GEO.idx.T;
+    nuevos.forEach(p => { p.x = true; p.ps0 = p.ps; p.pi0 = p.pi; if (!geoPorFila() && T && p.gi != null) p.g = T[p.gi]; TROZOS.porGi.set(p.gi, p); });
+    P.push(...nuevos); MK.push(...nuevos.map(marcador));   // MK[i] sigue siendo el marcador de P[i]
+    EXTRA.hecho = true; TROZOS.total = trozosLista().length;
+    aplicaMios(); indiceBusca(); estado(''); aplicar(); trozosSigue();
+    return true; })());
+}
+function detalleAplica(j, x) {
+  const cs = j.cols; let siCambia = false, cuevas = false;
+  for (const r of j.rows) { const p = TROZOS.porGi.get(r[0]), b = TROZOS.base.get(r[0]); if (!p || !b) continue;
+    const o = Object.assign({}, b); delete o._si; delete o._nt; for (let i = 1; i < cs.length; i++) if (r[i] != null) o[cs[i]] = r[i];
+    const q = normal(o);
+    p.de = q.de; p.url = q.url; p.cau = q.cau; p.fu = q.fu; p.pf = q.pf; p.ep = q.ep; p.topo = q.topo; p.acc = q.acc; p.nt = q.nt;
+    if (p.si !== q.si) { p.si = q.si; siCambia = true; }
+    if (p.ps0 && q.ps) { p.ps0.fu = q.ps.fu; p.ps0.d = q.ps.d; } if (p.pi0 && q.pi) { p.pi0.fu = q.pi.fu; p.pi0.d = q.pi.d; }
+    if (p.t === 'c') { delete p.cv; cuevas = true; } p.det = true; }
+  for (const p of TROZOS.porGi.values()) if (!p.det && !p.x === !x && j.rows.length && p.gi >= j.rows[0][0] && p.gi <= j.rows[j.rows.length - 1][0]) p.det = true;   // sin nada de detalle en el tramo
+  if (siCambia || (cuevas && cvFiltro().activo)) aplicar();
+  if (FICHA_PEND && FICHA_PEND.det && FICHA === FICHA_PEND) { const p = FICHA_PEND, ll = FICHA_LL; abreFicha(ficha(p), ll, p); setTimeout(() => { try { comPinta(); } catch (e) {} try { valFichaBotones(); } catch (e) {} try { estPinta(); } catch (e) {} }, 0); }   // v3.50: al llegar el detalle del trozo la ficha se repintaba sin «Estuve aquí», comentarios ni estado
+}
+async function trozosFin() {   // todo el detalle está: puntos sin fila de detalle quedan completos; se guarda el índice y se limpian copias de trozos viejos
+  P.forEach(p => { p.det = true; });
+  if (!('caches' in window)) return;
+  const g = await trozosIndiceGuarda();
+  if (!navigator.onLine) return;
+  // v3.63: no se borra nada a lo que apunte el índice en uso NI el guardado en TROZOS_C (el que se usará sin conexión)
+  let gc = null; try { gc = await (await trozosCache()).match(trozoUrl('indice.json')).then(r => r && r.json()); } catch (e) {}
+  const vale = new Set(['indice.json'].map(trozoUrl));
+  for (const x of [TROZOS.ix, g, gc]) if (x) [x.base, ...[...x.detalle || [], ...x.extra || [], ...x.xdetalle || []].map(d => d.f)].forEach(f => vale.add(trozoUrl(f)));   // v3.36: las ocultas ya guardadas se conservan
+  try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const q of await c.keys()) if (q.url.includes('/trozos/') && !vale.has(q.url.split('?')[0])) await c.delete(q); } } catch (e) {}
 }
 // ---------- E-114 (v1.79, orden de Rafael 2026-12-02 17:01): FILTRO POR PAÍS → PROVINCIA / REGIÓN → MUNICIPIO ----------
 // geo/lugares-admin.json: países [iso, nombre, n], regiones [país, nombre, n, celdas de 1°], municipios [región, nombre, n].
@@ -420,7 +585,8 @@ function geoCeldas() {   // celdas de 1° de lo elegido (para bajar solo eso fue
   const RS = GS.m.size ? new Set([...GS.m].map(m => GEO.munR[m])) : GS.r.size ? GS.r : null, c = new Set();
   GEO.L.regiones.forEach((r, i) => { if (RS ? RS.has(i) : GS.p.has(r[0])) r[3].forEach(k => c.add(k)); });
   GEO.csig = s; GEO.celdas = c; return c; }
-function geoP() { const T = GEO.idx.T; if (T) P.forEach(p => { if (p.gi != null) p.g = T[p.gi]; }); }
+const geoPorFila = () => !!(TROZOS.ix && TROZOS.ix.geo);   // v3.36: los trozos ya traen el municipio de cada fila (_g): sin geo/T.json
+function geoP() { if (geoPorFila()) return; const T = GEO.idx.T; if (T) P.forEach(p => { if (p.gi != null) p.g = T[p.gi]; }); }
 const geoN = n => n.toLocaleString('es-ES');
 function geoRellena() {
   const L0 = GEO.L, ip = $('cc').value, ir = $('pr').value, im = $('mu').value, qm = fold($('muq').value.trim());
@@ -515,17 +681,24 @@ async function geoInicio() {
   const t = await leeY(GEO_DIR + 'lugares-admin.json');
   if (!t) { $('cc').title = 'Sin cobertura y sin copia guardada: el filtro por país aún no está disponible.'; return; }
   GEO.L = JSON.parse(t); GEO.regP = GEO.L.regiones.map(r => r[0]); GEO.munR = GEO.L.municipios.map(m => m[0]); geoRellena(); selGeoIni();
-  if (await geoIdx('T')) { geoP(); if (GS) aplicar(); }
+  if (geoPorFila()) { if (GS) aplicar(); } else if (await geoIdx('T')) { geoP(); if (GS) aplicar(); }
 }
 function rellenaCC() { geoP(); }   // los desplegables ya no salen de la tabla: los rellena geoInicio()
 const ord = (x, y) => x.localeCompare(y, 'es');
 function encuadra() { setTimeout(() => { const b = cl.getBounds(); if (b.isValid()) map.fitBounds(b, {padding: [20, 20], maxZoom: 12}); }, 0); }
-geoInicio().catch(e => console.warn('GEO', e));
+// partir-datos: lugares-admin.json (≈0,5 MB) ya no compite con la base de datos al arrancar: se pide en cuanto llega la base (o al
+// momento si hay un lugar guardado, para no pintar toda España y filtrar después, o si se lee datos.json entero).
+let GEO_PEDIDO = false;
+function geoArranca() { if (GEO_PEDIDO) return; GEO_PEDIDO = true; geoInicio().catch(e => console.warn('GEO', e)); }
+function geoGuardado() { try { const v = JSON.parse(localStorage.getItem('e114-seleccion-v1') || 'null'), g = v && v.g;   // = SEL_K (aún no definida aquí)
+  return !!(g && Object.values(g).some(x => Array.isArray(x) ? x.length : x != null && x !== '')); } catch (e) { return true; } }
+if (DATOS_PARAM || geoGuardado()) geoArranca();
+setTimeout(geoArranca, 20000);   // por si la base tarda muchísimo
 
 
 // ---------- marcadores y ficha ----------
 let MK = [];
-function color(p) { if (p.t === 'r') return REFU; if (p.t === 'p') return PCOL[p.pt] || PCOL.nat; if (p.t === 'c') return CUEVA; if (p.t === 'f') return COL[KC[p.K] || 'gris']; return COL[LVC[p.lv]] || COL.gris; }
+function color(p) { if (p.t === 'n') return NORD; if (p.t === 'r') return REFU; if (p.t === 'p') return PCOL[p.pt] || PCOL.nat; if (p.t === 'c') return CUEVA; if (p.t === 'f') return COL[KC[p.K] || 'gris']; return COL[LVC[p.lv]] || COL.gris; }
 function ficha(p) {
   const min = v => v == null ? null : v === 0 ? 'inmediato' : v + ' min';
   const R = [['Zona', p.z], p.g != null && GEO.L ? ['Municipio', geoTexto(p.g)] : null, p.pr && !String(p.z).includes(p.pr) ? ['Provincia', p.pr + (p.cc ? ' (' + p.cc + ')' : '')] : null,
@@ -537,12 +710,15 @@ function ficha(p) {
     min(p.ta) ? ['Aproximación', min(p.ta)] : null, min(p.td) ? [p.t === 'b' ? 'Descenso' : 'Actividad', min(p.td)] : null, min(p.tr) ? ['Retorno', min(p.tr)] : null,
     p.comb ? ['Combinación de coches', p.comb] : null, p.restr ? ['Restricciones', p.restr] : null,
     p.t === 'r' ? ['Estado', p.est || 'sin dato'] : null,
+    p.t === 'n' ? ['Circuitos de fondo', p.V != null ? p.V.toLocaleString('es-ES') + ' km' : 'sin dato de km'] : null,   // v3.42: esquí nórdico (V = km de pistas, A = altitud, C = servicios)
+    p.t === 'n' && p.A != null ? ['Altitud', p.A.toLocaleString('es-ES') + ' m'] : null,
+    p.t === 'n' ? ['Servicios', p.C || 'sin dato (alquiler, raquetas…)'] : null,
     p.t === 'p' ? ['Tipo', {ac:'Área de autocaravanas', cam:'Camping', nat:'Zona natural / acampada'}[p.pt]] : null,
     p.t === 'p' ? ['Pago', {g:'Gratis', p:'De pago', '?':'Sin dato'}[p.pg]] : null,
     p.t === 'p' ? ['Calidad', ['0/5 negro', '1/5 morado', '2/5 rojo', '3/5 azul', '4/5 verde', '5/5 verde'][calidad(p)] + ' — servicios + gratis'] : null,
     p.t === 'p' && p.pn ? ['Parking', p.pn.replace(/\s*https?:\/\/\S+$/, '')] : null, p.ep ? ['Época', p.ep] : null, p.de ? ['Nota', p.de] : null, VQ[p.t] ? valFilaQ(p.id, p.t) : null].filter(Boolean);   // v2.39
   const urls = '<small>Enlaces de las fuentes: arriba</small>';
-  return `<div class="pop"><b>${esc(p.n || '(sin nombre)')}</b>${p.nd ? `<div class="ndav">⚠️ <b>Sin interés deportivo</b>: ${esc(p.nd)}. Sale porque has desmarcado «Solo interés deportivo» (para investigación o exploración).</div>` : ''}${fichaFuentes(p)}<table>${R.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${fichaEnlaces(p)}${fichaMZ(p)}${p.t === 'b' || p.t === 'f' || p.t === 'r' || p.t === 'c' ? fichaParkings(p) : ''}${urls}
+  return `<div class="pop"><b>${esc(p.n || '(sin nombre)')}</b>${p.nd ? `<div class="ndav">⚠️ <b>Sin interés deportivo</b>: ${esc(p.nd)}. Sale porque has desmarcado «Solo interés deportivo» (para investigación o exploración).</div>` : ''}${fichaFuentes(p)}<table>${R.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${fichaEnlaces(p)}${p.t === 'n' ? almFicha(p) : ''}${fichaMZ(p)}${p.t === 'b' || p.t === 'f' || p.t === 'r' || p.t === 'c' ? fichaParkings(p) : ''}${urls}
   
   ${p.t === 'b' || p.t === 'f' ? ` · <a href="https://www.google.com/search?q=${encodeURIComponent('site:wikiloc.com ' + (p.n || '') + ' ' + (p.pr || ''))}" target="_blank" rel="noopener">${wikilocs(p).length ? 'Otras rutas en Wikiloc' : 'Buscar en Wikiloc'}</a>` : ''}
   ${p.t === 'b' || p.t === 'f' || p.t === 'r' ? '' : ` · <a href="https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}" target="_blank" rel="noopener" class="gps" title="Cómo llegar (GPS)" aria-label="Cómo llegar (GPS)">${GPSI} GPS</a>`}
@@ -592,22 +768,35 @@ function fichaWikiloc(p) {
 }
 // ---------- dos parkings: superior (inicio) e inferior (salida / coche de la combinación) — E-065 ----------
 const PK = {s: {t: 'Parking superior', sub: 'inicio, aproximación', col: '#1565c0', ic: 'P↑'}, i: {t: 'Parking inferior', sub: 'salida, coche de la combinación', col: '#2e7d32', ic: 'P↓'}};
-const icoP = k => L.divIcon({className: 'pk', html: `<span style="background:${PK[k].col}">${PK[k].ic}</span>`, iconSize: [30, 20], iconAnchor: [15, 10]});
+// v3.47 (decisión de Rafael 18:25): POSIBLE PARKING = parking deducido (la fuente no lo marca como punto de ESTE barranco; p. ej. la reseña
+// de Descente-Canyon dice «se aparca en el parking de X» y la posición es el punto «parking» de X). En la tabla, ps_fu/pi_fu empieza por
+// «[deducido]» o «[deducido: texto]» (el texto va en la etiqueta, p. ej. «de la reseña de Descente-Canyon»); la base de los trozos trae ps_d/pi_d.
+// En el mapa sale en NARANJA con borde discontinuo y «?»; en la ficha, «Posible parking (deducido …)» en naranja. Vale para cualquier parking deducido que se apruebe.
+const PKDED_COL = '#ef6c00', pkDedRe = /^\s*\[deducido[^\]]*\]/i;
+const pkDedTxt = x => { const m = String(x && x.fu || '').match(/^\s*\[deducido(?::\s*([^\]]*))?\]/i); return 'Posible parking (deducido' + (m && m[1] ? ' ' + m[1].trim() : '') + ')'; };
+const icoP = (k, uno, ded) => L.divIcon({className: 'pk' + (ded ? ' pkded' : ''), html: `<span style="background:${ded ? PKDED_COL : PK[k].col}">${uno ? 'P' : PK[k].ic}${ded ? '?' : ''}</span>`, iconSize: [34, 20], iconAnchor: [17, 10]});
+// v3.29 (lote de comentarios de los probadores): si el punto tiene UN SOLO parking (y no es un barranco con combinación de coches,
+// que necesita el de salida), se llama simplemente «Parking», sin «superior / inferior / de inicio», en la ficha y en el mapa.
+const pkUno = p => !!p && (!!p.ps !== !!p.pi) && !(p.t === 'b' && String(p.comb || '').startsWith('s'));
 // v2.55 (Rafael 2026-12-08 00:39): «Cómo llegar» pasa a ser un símbolo de GPS (flecha de navegación) con «GPS»; el texto completo queda en title/aria-label.
 const GPSI = '<span class="gpsi" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></span>';
 const ir = (la, lo) => `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;
-function origen(fu) { const u = (String(fu).match(/https?:\/\/\S+/) || [''])[0]; const t = String(fu).replace(/\s*·?\s*https?:\/\/\S+/, '');
+function origen(fu) { fu = String(fu).replace(pkDedRe, '').trim(); const u = (String(fu).match(/https?:\/\/\S+/) || [''])[0]; const t = String(fu).replace(/\s*·?\s*https?:\/\/\S+/, '');   // v3.47: sin la marca «[deducido]»
   return esc(t || 'sin dato') + (u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">ver ficha</a>` : ''); }
 function fichaParkings(p) {
   const comb = p.comb.startsWith('s'), kinds = p.t === 'b' || p.t === 'f' ? ['s', 'i'] : ['s'];   // E-079 (v1.48): ferratas con parking de inicio y de fin
-  const fila = k => { const x = p[k === 's' ? 'ps' : 'pi'], nom = p.t === 'b' ? PK[k].t : (p.t === 'r' || p.t === 'c') ? 'Parking / inicio a pie' : p.t === 'f' ? (k === 's' ? 'Parking de inicio' : 'Parking de fin') : 'Parking';
-    const marca = `<br><span class="pkbt"><button type="button" data-on="marcaParking" data-a="${encA(p.id, k)}">📍 ${x ? 'Corregir' : 'Marcar'} ${nomPk(p, k)}</button></span>` + (MIOS[p.id] && MIOS[p.id][k] ? (yaPropuesto(p.id, k) ? ' <small>📤 propuesto</small>' : ` <button type="button" data-on="proponParking" data-a="${encA(p.id, k)}">📤 Enviar propuesta</button>`) + ` <a href="#" data-on="quitaParking" data-a="${encA(p.id, k)}">Quitar el mío</a>` : '');
+  const uno = pkUno(p);
+  const fila = k => { const x = p[k === 's' ? 'ps' : 'pi'], nom = uno && x ? 'Parking' : p.t === 'b' ? PK[k].t : (p.t === 'r' || p.t === 'c') ? 'Parking / inicio a pie' : p.t === 'f' ? (k === 's' ? 'Parking de inicio' : 'Parking de fin') : 'Parking';
+    const marca = `<br><span class="pkbt"><button type="button" data-on="marcaParking" data-a="${encA(p.id, k)}">📍 ${x ? 'Corregir' : 'Marcar'} ${uno && x ? 'parking' : nomPk(p, k)}</button></span>` + (MIOS[p.id] && MIOS[p.id][k] ? (yaPropuesto(p.id, k) ? ' <small>📤 propuesto</small>' : ` <button type="button" data-on="proponParking" data-a="${encA(p.id, k)}">📤 Enviar propuesta</button>`) + ` <a href="#" data-on="quitaParking" data-a="${encA(p.id, k)}">Quitar el mío</a>` : '');
     if (!x && k === 'i' && p.t === 'f') return `<div class="pkr"><span class="pkb" style="background:${PK[k].col}">${PK[k].ic}</span> <b>${nom}</b> <small>(solo si es distinto del de inicio)</small> · ${marca}</div>`;
     // v2.77 (Rafael 2026-12-08 11:52): sin parking inferior conocido ya no se pinta como un segundo parking (P↓ «sin dato» parecía que había dos)
     if (!x && k === 'i' && p.t === 'b' && !comb) return `<div class="pkr pkno"><small>Combinación de coches: ${p.comb ? 'no hace falta' : 'sin dato'}${p.comb ? '' : ' (si la hay, puedes marcar el parking de salida)'}</small>${p.comb ? '' : marca}</div>`;
+    // v3.45 (Rafael 2026-12-10 13:38): barranco CON combinación de coches y sin parking de abajo → aviso claro para que lo marque quien lo conozca
+    if (!x && k === 'i' && p.t === 'b' && comb) return `<div class="pkr pkfalta"><span class="pkb" style="background:${PK[k].col}">${PK[k].ic}</span> <b>⚠️ Combinación de coches: falta el parking de abajo, márcalo si lo conoces</b> · ${marca}</div>`;
     if (!x) return false ? ''
       : `<div class="pkr"><span class="pkb" style="background:${PK[k].col}">${PK[k].ic}</span> <b>${nom}</b> <small>(${PK[k].sub})</small>: sin verificar — mira la reseña o Wikiloc · ${marca}</div>`;
-    return `<div class="pkr"><span class="pkb" style="background:${PK[k].col}">${PK[k].ic}</span> <b>${nom}</b> <small>(${PK[k].sub})</small><br><a class="navb" href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" title="Cómo llegar a este parking (GPS)" aria-label="Cómo llegar a este parking (GPS)">${GPSI} GPS</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, k)}">🗺 Mapa</button> · ${marca}<br><small>Origen: ${origen(x.fu)}</small></div>`; };
+    if (x.d) return `<div class="pkr pkdedr"><span class="pkb pkdedb" style="background:${PKDED_COL}">${uno ? 'P' : PK[k].ic}?</span> <b class="pkdedt">${pkDedTxt(x)}</b>${uno ? '' : ` <small>(${PK[k].sub})</small>`}<br><small>No es un parking marcado para este barranco por la fuente: compruébalo antes de ir.</small><br><a class="navb" href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" title="Cómo llegar a este posible parking (GPS)" aria-label="Cómo llegar a este posible parking (GPS)">${GPSI} GPS</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, k)}">🗺 Mapa</button> · ${marca}<br><small>Origen: ${origen(x.fu)}</small></div>`;   // v3.47
+    return `<div class="pkr"><span class="pkb" style="background:${PK[k].col}">${uno ? 'P' : PK[k].ic}</span> <b>${nom}</b>${uno ? '' : ` <small>(${PK[k].sub})</small>`}<br><a class="navb" href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" title="Cómo llegar a este parking (GPS)" aria-label="Cómo llegar a este parking (GPS)">${GPSI} GPS</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, k)}">🗺 Mapa</button> · ${marca}<br><small>Origen: ${origen(x.fu)}</small></div>`; };
   return `<div class="pks">${kinds.map(fila).join('')}<a class="navb navaviso" href="${ir(p.la, p.lo)}" target="_blank" rel="noopener" title="Cómo llegar al punto del mapa (GPS)" aria-label="Cómo llegar al punto del mapa (GPS)">${GPSI} GPS al punto del mapa</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, 'a')}">🗺 Mapa</button> <small>(puede que no sea el parking)</small></div>`;
 }
 const capaP = L.layerGroup().addTo(map);
@@ -639,8 +828,9 @@ function pintaParkings(visibles) {
   const lista = !$('verP').checked ? [] : z >= 11 ? visibles.filter(p => (p.ps || p.pi) && p !== FICHA && (b.contains([p.la, p.lo]) || (p.ps && b.contains([p.ps.la, p.ps.lo])) || (p.pi && b.contains([p.pi.la, p.pi.lo])))) : [];
   if (FICHA && (FICHA.ps || FICHA.pi)) lista.unshift(FICHA);   // v2.74 (Rafael 11:42): los parkings de la ficha abierta no desaparecen al acercarse aunque el punto quede fuera de la pantalla
   lista.slice(0, 400).forEach(p => ['s', 'i'].forEach(k => { const x = p[k === 's' ? 'ps' : 'pi']; if (!x) return;
-    L.polyline([[p.la, p.lo], [x.la, x.lo]], {color: PK[k].col, weight: 2, dashArray: '4 6', opacity: .8, interactive: false}).addTo(capaP);
-    L.marker([x.la, x.lo], {icon: icoP(k), title: PK[k].t + ' — ' + p.n}).on('click', () => abreFicha(`<div class="pop"><b>${PK[k].t}</b> <small>(${PK[k].sub})</small><br>${esc(p.n)}<br><a href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" class="gps" title="Cómo llegar (GPS)" aria-label="Cómo llegar (GPS)">${GPSI} GPS</a><br><small>Origen: ${origen(x.fu)}</small><br><a href="#" data-on="verFicha" data-a="${encA(p.id)}">← Ficha de «${esc(p.n)}»</a></div>`, [x.la, x.lo], p)).addTo(capaP); }));
+    L.polyline([[p.la, p.lo], [x.la, x.lo]], {color: x.d ? PKDED_COL : PK[k].col, weight: 2, dashArray: '4 6', opacity: .8, interactive: false}).addTo(capaP);
+    const uno = pkUno(p), nomM = x.d ? pkDedTxt(x) : uno ? 'Parking' : PK[k].t;   // v3.47: posible parking (deducido) en naranja
+    L.marker([x.la, x.lo], {icon: icoP(k, uno, x.d), title: nomM + ' — ' + p.n}).on('click', () => abreFicha(`<div class="pop"><b${x.d ? ' class="pkdedt"' : ''}>${nomM}</b>${uno ? '' : ` <small>(${PK[k].sub})</small>`}<br>${esc(p.n)}<br><a href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" class="gps" title="Cómo llegar (GPS)" aria-label="Cómo llegar (GPS)">${GPSI} GPS</a><br><small>Origen: ${origen(x.fu)}</small><br><a href="#" data-on="verFicha" data-a="${encA(p.id)}">← Ficha de «${esc(p.n)}»</a></div>`, [x.la, x.lo], p)).addTo(capaP); }));
 }
 // ---------- v2.49 (Rafael 2026-12-07 23:29): «🗺 Mapa» junto a cada parking de la ficha ----------
 // Centra el mapa en ESE parking (o en el punto de la actividad) en la parte que deja libre la ficha, con zoom para que se vean
@@ -681,6 +871,8 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   cafeTrasAporte(); gcEv('nota/' + nota, 'Nota ' + nota);   // v3.24: «enviada» solo si salió
   valManda().then(ok => aviso(ok ? `⭐ Gracias: tu nota (${nota} de 5) se ha enviado.` : navigator.onLine ? '⚠️ No se ha podido enviar tu nota ahora. Queda guardada y se enviará sola más tarde.' : '📴 Sin conexión: tu nota se enviará sola al volver la cobertura.', 3500)); }, true);
 function abreFicha(html, ll, p) {   // E-056 v1.93: botón del buzón al final de cada ficha
+  FICHA_PEND = null;
+  const gk = p ? p.id : GUIA_K; GUIA_K = null;   // v3.53
   const fuente = document.createElement('template'); fuente.innerHTML = html;
   fuente.content.querySelectorAll('a[href]').forEach(a => {
     const u = a.getAttribute('href');
@@ -693,13 +885,26 @@ function abreFicha(html, ll, p) {   // E-056 v1.93: botón del buzón al final d
   const cuerpo = $('fichaC0');
   cuerpo.innerHTML = avisoFuente(html, p);
   cuerpo.append(fuente.content);
-  cuerpo.insertAdjacentHTML('beforeend', (p && ATF[p.t] ? atFicha(p, p.t) : '') + notaHtml(ll, p, html) + '<p class="fbuz"><button type="button" id="fichaBuz">✉ Sugerir / informar de un error</button></p>'); $('ficha').hidden = false; $('ficha').scrollTop = 0;
-  FICHA_LL = ll; if (p !== FICHA) pkSel.remove(); FICHA = p; FICHA_X = null;   // p: la actividad (también al abrir uno de sus parkings) o null (agua/servicios)
+  cuerpo.insertAdjacentHTML('beforeend', (p && ATF[p.t] ? atFicha(p, p.t) : '') + (p && p.t === 'b' ? '<div id="estbF"></div>' : '') + '<div id="guiasF"></div>' + notaHtml(ll, p, html) + '<p class="fbuz"><button type="button" id="fichaBuz">✉ Sugerir / informar de un error</button></p>'); $('ficha').hidden = false; $('ficha').scrollTop = 0;
+  guiasFicha(gk); try { if (p && p.t === 'b' && window.CM_ESTB) window.CM_ESTB(p); } catch (e) {} /* v3.56: estado de las fuentes y caudal orientativo (estado-barrancos.js) */ FICHA_LL = ll; if (p !== FICHA) pkSel.remove(); FICHA = p; FICHA_X = null;   // p: la actividad (también al abrir uno de sus parkings) o null (agua/servicios)
   selMk.setLatLng(ll); if (!map.hasLayer(selMk)) selMk.addTo(map);
   pintaParkings(VIS);
 }
+// v3.53: GUÍAS EN PAPEL (guias-papel.json, solo datos del libro y enlace de compra): se descarga al abrir la primera ficha
+let GUIAS_P = null, GUIA_K = null;
+function guiasCarga() {
+  if (!GUIAS_P) GUIAS_P = fetch('guias-papel.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { const ix = {};
+    (j && j.guias || []).forEach(g => (g.ids || []).forEach(i => (ix[i] = ix[i] || []).push(g))); return ix; }).catch(() => { GUIAS_P = null; return null; });
+  return GUIAS_P; }
+function guiasHtml(gs) {
+  return `<div class="gpap"><b>📚 Guías en papel</b>${gs.map(g => { const ds = (g.donde || []).filter(d => d && /^https?:\/\//i.test(d.u));
+    return `<p><i>${esc(g.titulo)}</i>${(g.autores || []).length ? ' · ' + esc(g.autores.join(', ')) : ''}${g.editorial ? ' · ' + esc(g.editorial) : ''}${g.anio ? ' · ' + esc(g.anio) : ''}${g.nota ? ` <small>(${esc(g.nota)})</small>` : ''}`
+      + (ds.length ? `<br><a href="${esc(ds[0].u)}" target="_blank" rel="noopener">dónde conseguirla</a>${ds[0].t ? ` <small>(${esc(ds[0].t)})</small>` : ''}${ds.slice(1).map(d => ` · <a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || 'otra tienda')}</a>`).join('')}` : '') + '</p>'; }).join('')}`
+    + `<small>Solo los datos del libro y dónde conseguirlo: el contenido es de sus autores y editoriales. ¿Falta una guía? Cuéntanoslo desde la ficha.</small></div>`; }
+function guiasFicha(k) { const el = $('guiasF'); if (!el || !k) return;
+  guiasCarga().then(ix => { if (ix && ix[k] && el.isConnected) el.innerHTML = guiasHtml(ix[k]); }); }
 function gcEv(r, t, u) { try { if (window.GC && window.GC.activo && window.GC.evento) window.GC.evento(r, t, u); } catch (e) {} }   // v2.19: estadísticas sin datos personales
-function fichaDe(p) { abreFicha(ficha(p), [p.la, p.lo], p); if (p && p.id && VQ[p.t] && p.la != null) valCand(p.id, 'P' + p.t, p.n, VQ_T[p.t], p.la, p.lo); /* v2.39; v2.53: se apunta al pulsar «Cómo llegar» */ try { window.GC && GC.ficha(p.id, p.n); } catch (e) {} gcEv('tipo/' + (BNOM[p.t] || p.t), 'Ficha de ' + (BNOM[p.t] || p.t)); }   // E-102: cuenta la ficha abierta; v2.19: y su tipo
+function fichaDe(p) { abreFicha(ficha(p), [p.la, p.lo], p); if (p && !p.det && TROZOS.ix) { FICHA_PEND = p; trozoDe(p.gi, p.x); } if (p && p.id && VQ[p.t] && p.la != null) valCand(p.id, 'P' + p.t, p.n, VQ_T[p.t], p.la, p.lo); /* v2.39; v2.53: se apunta al pulsar «Cómo llegar» */ try { window.GC && GC.ficha(p.id, p.n); } catch (e) {} gcEv('tipo/' + (BNOM[p.t] || p.t), 'Ficha de ' + (BNOM[p.t] || p.t)); }   // E-102: cuenta la ficha abierta; v2.19: y su tipo
 window.verFicha = id => { const p = P.find(x => x.id === id); if (p) fichaDe(p); };
 function cierraFicha() { pkSel.remove(); $('ficha').hidden = true; $('fichaC0').innerHTML = ''; FICHA = null; FICHA_LL = null; selMk.remove(); pintaParkings(VIS); }
 $('fichaX').onclick = cierraFicha;
@@ -714,9 +919,9 @@ function calidad(p) { const d = (p.de + ' ' + p.pn).toLowerCase(); let q = 0;
   if (/agua/.test(d)) q++; if (/vaciado/.test(d)) q++; if (/electric|luz/.test(d)) q++; if (/aseo|ducha|wc/.test(d)) q++; if (p.pg === 'g') q++; return q; }
 const VAN = c => `<svg viewBox="0 0 26 18" width="24" height="17"><path d="M2 4h13l5 4h3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="${c}" stroke="#fff" stroke-width="1.2"/><rect x="4" y="6" width="5" height="3" fill="#fff" opacity=".85"/><rect x="11" y="6" width="4" height="3" fill="#fff" opacity=".85"/><circle cx="7" cy="15" r="2.2" fill="#222" stroke="#fff"/><circle cx="19" cy="15" r="2.2" fill="#222" stroke="#fff"/></svg>`;
 const ICOVAN = {}; Object.keys(COL).forEach(k => ICOVAN[k] = L.divIcon({className: 'van', html: VAN(COL[k]), iconSize: [24, 17], iconAnchor: [12, 9]}));
-function construir() {
-  MK = P.map(p => { const m = p.t === 'p' ? L.marker([p.la, p.lo], {icon: p.pt === 'cam' ? icoAct('T', COL[QCOL[calidad(p)]]) : ICOVAN[QCOL[calidad(p)]], title: p.n}) : p.t === 'f' ? L.marker([p.la, p.lo], {icon: icoAct('f', color(p)), title: p.n}) : L.marker([p.la, p.lo], {icon: icoTipo(p), title: p.n + (p.nd ? ' (sin interés deportivo)' : ''), opacity: p.nd ? 0.5 : 1});   // v1.97: atenuada si no tiene interés deportivo
-    tq(m, () => fichaDe(p)); m._p = p; return m; });   // E-087: panel propio, no popup de Leaflet
+function construir() { MK = P.map(marcador); }
+function marcador(p) { const m = p.t === 'p' ? L.marker([p.la, p.lo], {icon: p.pt === 'cam' ? icoAct('T', COL[QCOL[calidad(p)]]) : ICOVAN[QCOL[calidad(p)]], title: p.n}) : p.t === 'f' ? L.marker([p.la, p.lo], {icon: icoAct('f', color(p)), title: p.n}) : L.marker([p.la, p.lo], {icon: icoTipo(p), title: p.n + (p.nd ? ' (sin interés deportivo)' : ''), opacity: p.nd ? 0.5 : 1});   // v1.97: atenuada si no tiene interés deportivo
+    tq(m, () => fichaDe(p)); m._p = p; return m;   // E-087: panel propio, no popup de Leaflet
 }
 
 // ---------- E-073 (v1.45): CAPAS APARTE de AGUA y de SERVICIOS para furgonetas/autocaravanas (OpenStreetMap) ----------
@@ -786,18 +991,21 @@ document.querySelectorAll('.cap').forEach(e => e.addEventListener('change', () =
 // ---------- E-101 (v1.51): CAPAS CC BY-SA APARTE — ⛰ Montaña de Camptocamp.org y 🛖 refugios libres de Refuges.info ----------
 // Cada una va en su propio archivo (cc-by-sa/*.json) con su licencia y atribución dentro: NO se mezclan con datos.json ni capas.json,
 // para que la licencia CC BY-SA (compartir igual) no alcance al resto del mapa. Solo se descargan al encender la capa y «Guardar zona» las guarda.
-const YURL = {m: 'cc-by-sa/montana-camptocamp.json', r: 'cc-by-sa/refugios-refuges-info.json', b: 'cc-by-nc-sa/barrancos-opencanyon.json', z: 'escalada.json', n: 'invierno.json', k: 'cc-by-sa/escuelas-camptocamp.json'};   // v1.99: k = escuelas de escalada de Camptocamp (CC BY-SA), va con «🧗 Escalada»   // v1.86: n = invierno de OSM (ODbL), va con «⛰ Montaña»   // v1.84: z = escalada de OSM (ODbL)   // E-114b: b = CC BY-NC-SA (aparte)
+const YURL = {m: 'cc-by-sa/montana-camptocamp.json', r: 'cc-by-sa/refugios-refuges-info.json', b: 'cc-by-nc-sa/barrancos-opencanyon.json', z: 'escalada.json', n: 'invierno.json', k: 'cc-by-sa/escuelas-camptocamp.json', g: 'otras-fuentes-escalada.json'};   // v1.99: k = escuelas de escalada de Camptocamp (CC BY-SA), va con «🧗 Escalada»   // v1.86: n = invierno de OSM (ODbL), va con «⛰ Montaña»   // v1.84: z = escalada de OSM (ODbL)   // E-114b: b = CC BY-NC-SA (aparte)
 const PAISN = {AD: 'Andorra', AL: 'Albania', AT: 'Austria', BA: 'Bosnia y Herzegovina', BG: 'Bulgaria', CH: 'Suiza', DE: 'Alemania', FR: 'Francia', GB: 'Reino Unido', GE: 'Georgia', GR: 'Grecia', HR: 'Croacia',
   IT: 'Italia', LI: 'Liechtenstein', MC: 'Mónaco', ME: 'Montenegro', MK: 'Macedonia del Norte', PL: 'Polonia', PT: 'Portugal', RO: 'Rumanía', RS: 'Serbia', RU: 'Rusia', SI: 'Eslovenia', SK: 'Eslovaquia', TR: 'Turquía'};
 const YCOL = ['#2e9e4f', '#2f6fd0', '#d23a2f', '#8a3fc4', '#111', '#8a8f8c'];   // verde, azul, rojo, morado, negro, gris (sin grado)
 const YGN = {e: 'Esquí de travesía', r: 'Raquetas', a: 'Alpinismo / crestas / hielo', s: 'Escalada', f: 'Vía ferrata'};
 const YGI = {e: '⛷', r: '🥾', a: '🏔', s: '🧗', f: '🪜'};
 const YTL = {e: 'esquí de travesía', r: 'raquetas', a: 'alpinismo', s: 'escalada', f: 'ferrata'};
+// v3.55 (2026-12-11, chat CanterMaps aludes y meteo): la sección de la ficha la pinta aludes-meteo.js (fuentes por zona y nivel del día de EAWS); ALUD queda de reserva si ese archivo no ha cargado.
+function almFicha(y) { if (window.cmAludes) return window.cmAludes.ficha(y.la, y.lo, y.cc); const a = ALUD[y.av >= 0 ? y.av : 0] || ALUD[0];
+  return `<div class="alud"><b>⚠ Nieve: boletín de peligro de aludes</b><br>${a.map(a => `<a href="${a[1]}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join('<br>')}<br><small>Consulta siempre el boletín oficial completo antes de salir; el nivel puede cambiar a lo largo del día.</small></div>`; }
 // Boletín de peligro de aludes (solo ENLACE a la fuente oficial; el riesgo del día hay que leerlo allí).
 const AEMET_BPA = 'https://www.aemet.es/es/eltiempo/prediccion/montana/boletin_peligro_aludes', AEMET_DOC = 'https://www.aemet.es/documentos/es/eltiempo/prediccion/montana/boletin_peligro_aludes/';
 const ALUD = {
   0: [['AEMET — predicción de montaña (no hay boletín de aludes propio de esta zona)', 'https://www.aemet.es/es/eltiempo/prediccion/montana'], ['AEMET — boletines de peligro de aludes', AEMET_BPA]],
-  1: [['AEMET — BPA Pirineo navarro y aragonés', AEMET_DOC + 'BPA_Pirineo_Nav_Ara.pdf'], ['AEMET — todos los boletines', AEMET_BPA]],
+  1: [['AEMET — BPA Pirineo navarro', AEMET_DOC + 'BPA_Pirineo_Nav.pdf'], ['AEMET — todos los boletines', AEMET_BPA]],
   2: [['ICGC — Butlletí de perill d\'allaus (Pirineu de Catalunya)', 'https://bpa.icgc.cat/'], ['AEMET — BPA Pirineo catalán', AEMET_DOC + 'BPA_Pirineo_Cat.pdf']],
   3: [['Centre de Lauegi d\'Aran — boletín de aludes de Aran', 'https://lauegi.report/'], ['AEMET — BPA Pirineo catalán', AEMET_DOC + 'BPA_Pirineo_Cat.pdf']],
   4: [['AEMET — BPA P. N. de los Picos de Europa', AEMET_DOC + 'BPA_PN_Picos_Europa.pdf'], ['AEMET — todos los boletines', AEMET_BPA]],
@@ -831,6 +1039,7 @@ const ACT_SVG = {
 // G agua = grifo con gota · B barranco = descensor en ocho con la cuerda · K cueva = casco con frontal · Q refugio = casa · T camping = tienda
 // V vaciado = flecha al desagüe · D ducha = alcachofa con gotas
 Object.assign(ACT_SVG, {
+  N: c => `<circle cx='10' cy='10' r='8.8' fill='${c}' stroke='#fff' stroke-width='1.3'/><g stroke='#fff' stroke-width='1.6' stroke-linecap='round' fill='none'><path d='M3.6 14.6h12.8M4.4 16.6h12.8M12 6.4 9.8 9.6l2.4 1.8-1.4 3.2M8.2 8.2l1.6 1.4M13.6 8 14.4 14'/></g><circle cx='12.6' cy='4.4' r='1.6' fill='#fff'/>`,   // v3.42: esquí nórdico = fondista con sus dos esquís
   G: c => `<path d='M2.4 7.4H9V5.9H7V3.6h6v2.3h-2v1.5h3.4a3.2 3.2 0 0 1 3.2 3.2v1.8h-3.2v-1.6H2.4z' fill='${c}' stroke='#fff' stroke-width='1.3' stroke-linejoin='round'/>`
     + `<path d='M16 13.4c0 0-1.8 2.3-1.8 3.4a1.8 1.8 0 0 0 3.6 0c0-1.1-1.8-3.4-1.8-3.4z' fill='${c}' stroke='#fff' stroke-width='1.1'/>`,
   B: c => `<g fill='none' stroke='#fff' stroke-width='5'><circle cx='10' cy='12.4' r='4.6'/><circle cx='10' cy='4.3' r='2.3'/></g>`
@@ -848,7 +1057,7 @@ Object.assign(ACT_SVG, {
   D: c => `<circle cx='10' cy='10' r='8.6' fill='${c}' stroke='#fff' stroke-width='1.3'/><path d='M5 5.2h4.4A2.6 2.6 0 0 1 12 7.8v.6' fill='none' stroke='#fff' stroke-width='1.7' stroke-linecap='round'/>`
     + `<path d='M8.6 8.4h6.8l-1.2 2H9.8z' fill='#fff'/><path d='M10 12.6V14M12 12.6V15M14 12.6V14' stroke='#fff' stroke-width='1.3' stroke-linecap='round'/>`});
 function icoX(k) { return icoAct(k === 'v' ? 'V' : k === 'h' ? 'D' : 'G', XK[k].c); }   // agua, vaciado y duchas (capas aparte)
-function icoTipo(p) { return p.t === 'c' ? icoAct('K', CUEVA) : p.t === 'r' ? icoAct('Q', REFU) : icoAct('B', color(p)); }   // barrancos, cuevas y refugios
+function icoTipo(p) { return p.t === 'c' ? icoAct('K', CUEVA) : p.t === 'r' ? icoAct('Q', REFU) : p.t === 'n' ? icoAct('N', NORD) : icoAct('B', color(p)); }   // v3.42: N esquí nórdico   // barrancos, cuevas y refugios
 // TOQUE FÁCIL (v1.90): en pantallas táctiles cada icono tiene ~44 px de zona de toque (CSS ::before) y, si caen varios puntos bajo el
 // dedo, se abre el MÁS CERCANO al toque (tq). Si el toque cae en el mapa pero a menos de TQ_R px de un punto, se abre ese punto.
 const TQ_R = (() => { try { return matchMedia('(pointer: coarse)').matches ? 28 : 12; } catch (e) { return 12; } })();
@@ -884,27 +1093,35 @@ async function leeY(u) {   // red primero; sin cobertura, la copia guardada (com
 function cargaY(k) {
   if (YCARGA[k]) return YCARGA[k];
   if (k === 'm') cargaY('n').then(ok => { if (ok) aplicar(); });   // v1.86: con la montaña, también el invierno de OSM
-  if (k === 'z') cargaY('k').then(ok => { if (ok) aplicar(); });   // v1.99: con la escalada, también las escuelas de Camptocamp
+  if (k === 'z') cargaY('k').then(ok => { if (ok) aplicar(); });
+  if (k === 'z') cargaY('g').then(ok => { if (ok) aplicar(); });   // v3.28: otras fuentes de escalada (lote del jueves 2026-12-10)   // v1.99: con la escalada, también las escuelas de Camptocamp
   YCARGA[k] = (async () => {
-    estado(k === 'm' ? 'Cargando montaña de Camptocamp (≈0,2 MB)…' : k === 'z' ? 'Cargando zonas de escalada (≈0,2 MB)…' : k === 'n' ? 'Cargando rutas de invierno de OpenStreetMap…' : k === 'b' ? 'Cargando barrancos de Europa de OpenCanyon (≈0,2 MB)…' : k === 'k' ? 'Cargando escuelas de escalada de Camptocamp del mundo (≈0,3 MB)…' : 'Cargando refugios de Refuges.info…');
+    estado(k === 'm' ? 'Cargando montaña de Camptocamp (≈0,2 MB)…' : k === 'z' ? 'Cargando zonas de escalada (≈0,2 MB)…' : k === 'n' ? 'Cargando rutas de invierno de OpenStreetMap…' : k === 'b' ? 'Cargando barrancos de Europa de OpenCanyon (≈0,2 MB)…' : k === 'g' ? 'Cargando escalada y boulder de otras fuentes…' : k === 'k' ? 'Cargando escuelas de escalada de Camptocamp del mundo (≈0,3 MB)…' : 'Cargando refugios de Refuges.info…');
     const txt = await leeY(YURL[k]);
     if (!txt) { estado('No se ha podido cargar la capa (sin cobertura y sin copia guardada).'); YCARGA[k] = null; return false; }
     const j = JSON.parse(txt), pv = (j.prov || []).map(s => s.split('|')), nuevos = [];
     if (k === 'b') j.rows.forEach((r, gi) => nuevos.push({gi, y: 'b', la: r[0], lo: r[1], id: r[2], n: r[3], V: r[4], A: r[5], lv: r[6] || '', ta: r[7], td: r[8], tr: r[9], rm: r[10], val: r[11], ult: r[12], ni: r[13],
       pa: r[14], cc: PAISN[r[14]] || r[14], pr: r[15] || '', ps: r[16], pi: r[17], ini: r[18], fin: r[19]}));   // E-114b
     else if (k === 'z') j.rows.forEach((r, gi) => nuevos.push({gi, y: 'z', la: r[0], lo: r[1], osm: r[2], n: r[3], zn: r[4], nv: r[5], gmin: r[6], gmax: r[7], c: r[8], es: r[9], ro: r[10], ori: r[11],
-      lm: r[12], web: r[13], wp: r[14], de: r[15], ac: r[16], pr: pv[r[17]][0], cc: pv[r[17]][1], oc: r[18], mo: r[19], vias: r[20] || []}));   // E-114 v1.84
+      lm: r[12], web: r[13], wp: r[14], de: r[15], ac: r[16], pr: pv[r[17]][0], cc: pv[r[17]][1], oc: r[18], mo: r[19], vias: r[20] || [],
+      wesc: r[21] || '', cq: r[22] || '', og: r[23] || '', reg: r[24] || '', pk: r[25] || null, ap: r[26] || '', ne: r[27] || '', gap: r[28] || '', nva: r[29] || 0, roe: r[30] || 0, ore: r[31] || 0}));   // E-114 v1.84   // v3.51: roe / ore = roca / orientación estimadas   // v3.38: datos de escalador (web, croquis, origen, regulación, parking, aproximación, nombre de escaladores)
     else if (k === 'k') { C2U = j.unir || {}; j.rows.forEach((r, gi) => nuevos.push({gi, y: 'z', c2c: 1, la: r[0], lo: r[1], osm: r[2], n: r[3], zn: r[4], ma: r[4], nv: r[5], gmin: r[6], gmax: r[7], c: r[8], es: r[9],
-      ro: r[10], ori: r[11], lm: r[12], web: r[13], wp: r[14], de: r[15], ac: r[16], pr: pv[r[17]][0], cc: pv[r[17]][1], oc: r[18], mo: r[19], vias: [], x: r[21] || {}})); }   // v1.99
+      ro: r[10], ori: r[11], lm: r[12], web: r[13], wp: r[14], de: r[15], ac: r[16], pr: pv[r[17]][0], cc: pv[r[17]][1], oc: r[18], mo: r[19], vias: [], x: r[21] || {}, roe: (r[21] || {}).ro_est || 0, ore: (r[21] || {}).ori_est || 0})); nuevos.forEach(y => { const x = y.x; if (x.web || x.cq || x.reg) Object.assign(y, {wesc: x.web || '', cq: x.cq || '', og: '', reg: x.reg || '', pk: x.pk || null, ap: x.ap || '', ne: x.ne || ''}); }); }   // v3.38: datos de escalador también en Camptocamp   // v1.99
+    else if (k === 'g') { GGF = j.fuentes || []; GGU = j.unir || {}; j.rows.forEach((r, gi) => { const x = r[7] || {}; nuevos.push({gi, y: 'z', mmg: 1, la: r[0], lo: r[1], osm: r[2], n: r[3], tg: r[4], fu: r[5] || [], ln: r[6] || [],
+      zn: '', nv: x.nv || 0, gmin: x.gmin || '', gmax: x.gmax || '', c: r[9] ?? 5, es: x.es || (r[4] === 'b' ? 'b' : ''), ro: x.ro || '', ori: x.ori || '', roe: x.ro_est || 0, ore: x.ori_est || 0, lm: x.hm || '', web: '', wp: '', de: '', ac: '', pr: r[8] || '', cc: '', oc: x.oc ? 1 : 0, mo: x.mo || '', vias: [], x,
+      wesc: x.web || '', cq: x.cq || '', og: x.or || '', reg: x.reg || '', pk: x.pk || null, ap: x.ap || '', ne: x.ne || '', gap: x.gap || '', nva: x.nva || 0});
+      const y = nuevos[nuevos.length - 1], i = y.pr.indexOf(' · ⚠ '); if (i >= 0) { if (!y.reg) y.reg = y.pr.slice(i + 5); y.pr = y.pr.slice(0, i); } }); }   // v3.38: datos de escalador; la regulación que venía pegada a la zona, aparte   // v3.28: otras fuentes de escalada (lote del jueves 2026-12-10)
     else if (k === 'n') j.rows.forEach((r, gi) => nuevos.push({gi, y: 'n', la: r[0], lo: r[1], osm: String(r[2]).split(';'), n: r[3], gg: r[4], tp: r[5], dif: r[6], c: r[7], web: r[8],
-      pr: pv[r[9]][0], cc: pv[r[9]][1], av: r[10]}));   // E-114 v1.86
-    else if (k === 'm') j.rows.forEach((r, gi) => nuevos.push({gi, y: 'm', la: r[0], lo: r[1], id: r[2], n: r[3], gg: r[4], gr: r[5], c: r[6], dn: r[7], am: r[8], or: r[9], du: r[10], rs: r[11], lg: r[12], pr: pv[r[13]][0], cc: pv[r[13]][1], av: r[14], ma: r[15]}));
+      pr: pv[r[9]][0], cc: pv[r[9]][1], av: r[10], fu: r[11] || '', x: r[12] || {}, gr: (r[12] || {}).gr || ''}));   // v3.50: gr para hielo/mixto   // E-114 v1.86   // v3.33: fu = fuente ('' OSM, 'd' Data ES, 'c' Camptocamp), x = datos extra
+    else if (k === 'm') j.rows.forEach((r, gi) => nuevos.push({gi, y: 'm', la: r[0], lo: r[1], id: r[2], n: r[3], gg: r[4], gr: r[5], c: r[6], dn: r[7], am: r[8], or: r[9], du: r[10], rs: r[11], lg: r[12], pr: pv[r[13]][0], cc: pv[r[13]][1], av: r[14], ma: r[15], x: r[17] || {}}));   // v3.50: x = regulación
     else j.rows.forEach((r, gi) => nuevos.push({gi, y: 'r', la: r[0], lo: r[1], id: r[2], n: r[3], pl: r[4], al: r[5], fl: r[6] || '', pc: r[7], pr: pv[r[8]][0], cc: pv[r[8]][1], dup: r[9], u: r[10]}));
     const base = Y.length; Y = Y.concat(nuevos); geoAsigna(nuevos, k);   // E-114 v1.79
-    nuevos.forEach((y, i) => { const m = y.y === 'z' ? L.marker([y.la, y.lo], {icon: y.oc ? icoAct('s', '#9e9e9e', 1) : icoAct('s', YCOL[y.c]), title: y.n}) : y.y === 'b' ? L.marker([y.la, y.lo], {icon: icoAct('B', COL[LVC[y.lv]] || COL.gris), title: y.n})
+    nuevos.forEach((y, i) => { const m = y.y === 'z' ? L.marker([y.la, y.lo], {icon: zIco(y), title: (zRegK(zDat(y).reg) === 'r' ? '⛔ ' : zRegK(zDat(y).reg) === 'n' ? '⚠ ' : '') + y.n}) : y.y === 'b' ? L.marker([y.la, y.lo], {icon: icoAct('B', COL[LVC[y.lv]] || COL.gris), title: y.n})
       : L.marker([y.la, y.lo], {icon: y.y === 'm' || y.y === 'n' ? icoAct(m_k(y), YCOL[y.c]) : casaIco, title: y.n}); if (y.y === 'm' || y.y === 'n') m._k = m_k(y); tq(m, () => abreFicha(fichaY(y), [y.la, y.lo], null)); m._y = y; YMK[base + i] = m; });
     if (k === 'z' || k === 'k') c2Une();   // v1.99
+    if (k === 'z' || k === 'k' || k === 'g') ggUne();   // v3.28: otras fuentes de escalada (lote del jueves 2026-12-10)
     if (k === 'n') { const s = $('licN'); if (s) s.textContent = '⛷ ' + (j.licencias || ''); estado(''); return true; }   // v1.86: ODbL aparte
+    if (k === 'g') { const s = $('licG'); if (s) s.textContent = '🧗 ' + (j.licencias || ''); estado(''); return true; }   // v3.28: otras fuentes de escalada (lote del jueves 2026-12-10)
     if (k === 'z') { const s = $('licZ'); if (s) s.textContent = '🧗 ' + (j.licencias || ''); const n0 = nuevos.filter(y => !y.oc).length;
       const a = $('nZ'); if (a) a.textContent = '(' + n0.toLocaleString('es-ES') + ' con datos)'; const b2 = $('nZ0'); if (b2) b2.textContent = '(' + (nuevos.length - n0).toLocaleString('es-ES') + ')';
       estado(''); return true; }   // ODbL: su licencia va aparte de las CC BY-SA
@@ -919,8 +1136,10 @@ function cargaY(k) {
   return YCARGA[k];
 }
 function fichaY(y) {
+  GUIA_K = y.y === 'z' ? y.osm : null;   // v3.53: guías en papel
+  if (y.y === 'z') valCand(zVid(y), 'Z', y.n, 'Zona de escalada', y.la, y.lo); else if (y.y === 'b') valCand('OC' + y.id, 'Yb', y.n, 'Barranco', y.la, y.lo);   // v3.50: «¿Fuiste?» y encuesta
   const gm = `<a href="https://www.google.com/maps/dir/?api=1&destination=${y.la},${y.lo}" target="_blank" rel="noopener" class="gps" title="Cómo llegar (GPS)" aria-label="Cómo llegar (GPS)">${GPSI} GPS</a> · <a href="#" data-on="alrededor" data-a="${encA(y.la, y.lo, String(y.n ?? '').replace(/'/g, ''))}">Buscar alrededor</a>`;
-  const tabla = R => `<table>${R.filter(Boolean).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  const tabla = R => `<table>${R.filter(Boolean).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}${r[2] && r[2].h || ''}</td></tr>`).join('')}</table>`;   // v3.51: r[2] = {h: HTML} de la fuente (roca u orientación estimadas)
   if (y.y === 'b') {   // E-114b: barranco de OpenCanyon (CC BY-NC-SA 4.0)
     const u = `https://www.opencanyon.org/es/canyon/${y.id}`, mn = v => v == null ? null : v === 0 ? 'inmediato' : v >= 60 ? (Math.floor(v / 60) + ' h' + (v % 60 ? ' ' + v % 60 + ' min' : '')) : v + ' min';
     const gm2 = p => `<a href="https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}" target="_blank" rel="noopener" class="gps" title="Cómo llegar (GPS)" aria-label="Cómo llegar (GPS)">${GPSI} GPS</a>`;
@@ -933,40 +1152,61 @@ function fichaY(y) {
     return `<div class="pop"><b>${esc(y.n || 'Barranco')}</b><div class="fts"><a class="ft" href="${u}" target="_blank" rel="noopener">OpenCanyon</a></div>${tabla(R)}${pk.length ? `<div class="pks">${pk.join('<br>')}</div>` : ''}
     ${gm}<p class="yat"><small>Fuente: <a href="${u}" target="_blank" rel="noopener">OpenCanyon.org</a> · © sus autores · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (resumen; uso no comercial)</small></p></div>`;
   }
+  if (y.y === 'z' && y.mmg) {   // v3.28: escalada o boulder de otras fuentes (My Maps públicos, Observatorio de la Montaña de Aragón)   // v3.38: ficha de escalador
+    const gr = y.gmin && y.gmax ? (y.gmin === y.gmax ? y.gmin : y.gmin + ' a ' + y.gmax) : (y.gmax || y.gmin || ''), fs = (y.fu || []).map(i => GGF[i]).filter(Boolean), x = y.x || {}, d = zDat(y), ex = zExtra(y, d);
+    const obs = fs.some(f => f[2] !== 'mm' && /Observatorio/.test(f[0])), lo = (y.ln || []).filter(u => ZOFI.test(u)), lc = (y.ln || []).filter(u => !ZOFI.test(u) && u !== d.web && u !== d.cq);
+    const R = [['Tipo', y.tg === 'b' ? 'Zona de boulder (bloque)' : 'Escuela / sector de escalada'], ...ex.R, y.es ? ['Tipo de escalada', [...y.es].map(c => ZEST[c] || c).join(', ')] : null,
+      zRoF(y), zOrF(y), y.nv ? ['Nº de vías', (y.nva ? '≈ ' : '') + y.nv + (y.nva ? ' (aproximado)' : '') + (obs && !d.web ? ' (según el Observatorio)' : '')] : null, gr ? ['Grados', (y.gap ? '≈ ' : '') + gr + (y.gap ? ' (aproximados, ' + y.gap + ')' : '')] : null,
+      y.lm ? ['Altura / vía más larga', y.lm + ' m'] : null, y.pr ? ['Zona', y.pr] : null,
+      y.oc ? ['Oculta', y.mo || 'oculta'] : null,
+      ['Ojo', d.web || d.cq ? 'Resumen de webs de escaladores: mira su web y el croquis, y comprueba accesos y restricciones (aves, propiedad) antes de ir.' : y.nv || y.gmax ? 'Datos resumidos de la fuente: mira sus enlaces (reseñas, croquis) y comprueba accesos y restricciones (aves, propiedad) antes de ir.' : 'De esta fuente solo tenemos el sitio y el nombre: mira sus enlaces (reseñas, croquis) y el mapa de origen, y comprueba accesos y restricciones (aves, propiedad) antes de ir.']];
+    const bt = zBot(d) + ggLn(lc), ori = [x.pos ? [x.pos[1] || d.web || '#', 'posición: ' + x.pos[0]] : null, d.og ? [d.og, zOgL(d.og)] : null, ...fs.filter(f => f[2] !== 'esc').map(f => [f[1], f[2] === 'mm' ? 'mapa de origen' : f[0].split(' (')[0].split(' — ')[0]]), ...lo.filter(u => u !== d.og).map(u => [u, ''])];   // v3.41: fuente de la posición (theCrag / 27crags…)
+    return `<div class="pop"><b>${esc(d.ne && !/\(/.test(y.n || '') ? d.ne : y.n || 'Zona de escalada')}</b>${zReg(d)}${bt ? `<div class="fts">${bt}</div>` : ''}${tabla(R)}${ex.pk}${zOri(ori)}
+    ${gm}<p class="yat"><small>Fuente: ${ggCred(y.fu || [])}${d.web || d.cq ? ' · web y croquis: solo enlace a sus autores' : ''}</small></p></div>`;
+  }
   if (y.y === 'z' && y.c2c) {   // v1.99: escuela de escalada de Camptocamp (CC BY-SA 3.0)
     const u = `https://www.camptocamp.org/waypoints/${y.osm.slice(1)}`, x = y.x || {};
     const gr = y.gmin && y.gmax ? (y.gmin === y.gmax ? y.gmin : y.gmin + ' a ' + y.gmax) : (y.gmax || y.gmin || '');
-    const R = [['Tipo', 'Escuela de escalada (Camptocamp)'], y.zn ? ['Macizo', y.zn] : null, ['Vías', y.nv ? y.nv + ' (según Camptocamp)' : 'sin número en Camptocamp'], gr ? ['Grados', gr] : null,
-      x.tp ? ['Tipo de vías', x.tp] : null, x.pf ? ['Perfil', x.pf] : null, y.ro ? ['Roca', y.ro] : null, y.ori ? ['Orientación', y.ori] : null,
+    const R = [['Tipo', 'Escuela de escalada (Camptocamp)'], y.zn ? ['Macizo', y.zn] : null, ['Vías', y.nv ? y.nv + ' (según Camptocamp)' : 'sin número en Camptocamp'], gr ? ['Grados', (y.gap ? '≈ ' : '') + gr + (y.gap ? ' (aproximados, ' + y.gap + ')' : '')] : null,
+      x.tp ? ['Tipo de vías', x.tp] : null, x.pf ? ['Perfil', x.pf] : null, zRoF(y), zOrF(y),
       y.lm ? ['Altura máxima', y.lm + ' m'] : null, x.am ? ['Altura media', x.am + ' m'] : null, x.eq ? ['Equipamiento', x.eq] : null, y.ac ? ['Aproximación', y.ac] : null,
       x.alt ? ['Altitud', x.alt + ' m'] : null, x.me ? ['Mejores meses', x.me] : null, x.ni ? ['Con niños', x.ni] : null, x.ll ? ['Lluvia', x.ll] : null, ['País', y.pr],
       y.oc ? ['Ojo', 'Ficha de Camptocamp sin vías, grados ni descripción'] : null,
       ['Ojo', 'Datos resumidos de Camptocamp: mira su ficha (sectores, croquis, accesos y restricciones de aves o propiedad) antes de ir.']];
-    return `<div class="pop"><b>${esc(y.n || 'Escuela de escalada')}</b><div class="fts"><a class="ft" href="${u}" target="_blank" rel="noopener">Camptocamp</a></div>${y.de ? `<p class="yrs">${esc(y.de)}</p>` : ''}${tabla(R)}
+    const d = zDat(y);   // v3.38
+    return `<div class="pop"><b>${esc(y.n || 'Escuela de escalada')}</b>${zReg(d)}<div class="fts">${zBot(d)}<a class="ft" href="${u}" target="_blank" rel="noopener">Camptocamp</a></div>${y.de ? `<p class="yrs">${esc(y.de)}</p>` : ''}${tabla(R)}${ggHtml(y)}
     ${gm}<p class="yat"><small>Fuente: <a href="${u}" target="_blank" rel="noopener">Camptocamp.org</a> · © sus colaboradores (autores en el historial de la ficha) · <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a> · descripción redactada por el mapa con sus datos</small></p></div>`;
   }
   if (y.y === 'z') {   // E-114 v1.84: zona de escalada de OpenStreetMap (ODbL)
     const t = ({n: 'node', w: 'way', r: 'relation'})[y.osm[0]], u = `https://www.openstreetmap.org/${t}/${y.osm.slice(1)}`, oc = `https://openclimbing.org/${t}/${y.osm.slice(1)}`;
     const gr = y.gmin && y.gmax ? (y.gmin === y.gmax ? y.gmin : y.gmin + ' a ' + y.gmax) : (y.gmax || y.gmin || '');
-    const R = [['Tipo', 'Zona de escalada (OpenStreetMap)'], y.zn ? ['Zona / escuela', y.zn] : null, y.nv ? ['Vías en OSM', y.nv] : ['Vías en OSM', 'ninguna cartografiada'],
-      gr ? ['Grados', gr] : null, y.es ? ['Estilo', [...y.es].map(c => ZEST[c] || c).join(', ')] : null, y.ro ? ['Roca', y.ro] : null, y.ori ? ['Orientación', y.ori] : null,
+    const d = zDat(y), ex = zExtra(y, d);   // v3.38
+    const R = [['Tipo', 'Zona de escalada (OpenStreetMap)'], y.zn ? ['Zona / escuela', y.zn] : null, ...ex.R, y.es ? ['Tipo de escalada', [...y.es].map(c => ZEST[c] || c).join(', ')] : null, zRoF(y), zOrF(y),
+      y.nv ? ['Nº de vías', (y.nva ? '≈ ' + y.nv + ' (aproximado)' : y.nv + (y.vias.length ? ' (en OSM)' : ''))] : ['Vías en OSM', 'ninguna cartografiada'], gr ? ['Grados', (y.gap ? '≈ ' : '') + gr + (y.gap ? ' (aproximados, ' + y.gap + ')' : '')] : null,
       y.lm ? ['Vía más larga', y.lm + (/m$/.test(y.lm) ? '' : ' m')] : null, y.ac ? ['Acceso', y.ac] : null, y.eu ? ['País', y.pr] : ['Provincia', y.pr + (y.cc ? ' (' + y.cc + ')' : '')],
       y.oc ? ['Ojo', 'Zona con pocos datos en OpenStreetMap (' + (y.mo || 'sin datos') + ')'] : null,
       ['Ojo', 'Datos de OpenStreetMap: comprueba la reseña, el estado del equipamiento y las restricciones (aves, propiedad) antes de ir.']];
     const V = y.vias.length ? `<details class="zvias"><summary>${y.vias.length} vías (OpenStreetMap)</summary><table>${y.vias.map(v => `<tr><td>${esc(v[0] || '(sin nombre)')}</td><td>${esc([v[1], v[2] ? v[2] + (/m$/.test(v[2]) ? '' : ' m') : '', v[3] ? v[3] + ' chapas' : '', v[4] ? v[4] + ' largos' : ''].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table></details>` : '';
-    const ws = [y.web ? `<a class="ft" href="${esc(y.web)}" target="_blank" rel="noopener">Web</a>` : '', y.wp ? `<a class="ft" href="https://es.wikipedia.org/wiki/${encodeURIComponent(y.wp.replace(/^[a-z]{2}:/, ''))}" target="_blank" rel="noopener">Wikipedia</a>` : ''].join('');
-    return `<div class="pop"><b>${esc(y.n || y.zn || 'Zona de escalada')}</b><div class="fts"><a class="ft" href="${oc}" target="_blank" rel="noopener">OpenClimbing (croquis)</a><a class="ft" href="${u}" target="_blank" rel="noopener">OpenStreetMap</a>${ws}</div>${y.de ? `<p class="yrs">${esc(y.de)}</p>` : ''}${tabla(R)}${V}${c2Html(y)}
+    const ws = [y.web && y.web !== d.web && y.web !== d.cq ? `<a class="ft" href="${esc(y.web)}" target="_blank" rel="noopener">Web</a>` : '', y.wp ? `<a class="ft" href="https://es.wikipedia.org/wiki/${encodeURIComponent(y.wp.replace(/^[a-z]{2}:/, ''))}" target="_blank" rel="noopener">Wikipedia</a>` : ''].join('');
+    return `<div class="pop"><b>${esc(y.n || y.zn || 'Zona de escalada')}</b>${zReg(d)}<div class="fts">${zBot(d)}<a class="ft" href="${oc}" target="_blank" rel="noopener">OpenClimbing${d.cq ? '' : ' (croquis)'}</a><a class="ft" href="${u}" target="_blank" rel="noopener">OpenStreetMap</a>${ws}</div>${y.de ? `<p class="yrs">${esc(y.de)}</p>` : ''}${tabla(R)}${ex.pk}${V}${c2Html(y)}${ggHtml(y)}${zOri(d.og ? [[d.og, zOgL(d.og)]] : [])}
     ${gm}<p class="yat"><small>Fuente: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL) · vías cartografiadas a menudo con <a href="https://openclimbing.org" target="_blank" rel="noopener">OpenClimbing.org</a></small></p></div>`;
   }
-  if (y.y === 'n') {   // E-114 v1.86: ruta de invierno de OpenStreetMap (ODbL)
-    const url = k => `https://www.openstreetmap.org/${({n: 'node', w: 'way', r: 'relation'})[k[0]]}/${k.slice(1)}`;
-    const R = [['Tipo', y.tp[0].toUpperCase() + y.tp.slice(1) + ' (OpenStreetMap)'], ['Dificultad', y.dif ? y.dif + ' (según OSM)' : 'sin dato en OSM'],
+  if (y.y === 'n') {   // E-114 v1.86: ruta de invierno de OpenStreetMap (ODbL)   // v3.33: cada punto con SU fuente y licencia (OSM, Data ES o Camptocamp)
+    const url = k => `https://www.openstreetmap.org/${({n: 'node', w: 'way', r: 'relation'})[k[0]]}/${k.slice(1)}`, x = y.x || {};
+    const FU = y.fu === 'd' ? ['Data ES', `https://equipements.sports.gouv.fr/explore/dataset/data-es/table/?q=${encodeURIComponent(y.osm[0])}`, 'censo Data ES del Ministère des Sports (Francia)', 'Licence Ouverte 2.0', 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/']
+      : y.fu === 'o' ? [x.fn || 'Otra fuente', x.fu || '', x.fn || 'otra fuente', 'datos factuales citados', x.fu || '']
+      : y.fu === 'c' ? ['Camptocamp', `https://www.camptocamp.org/routes/${y.osm[0]}`, 'Camptocamp.org · © sus colaboradores', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.es'] : null;
+    const R = [['Tipo', y.tp[0].toUpperCase() + y.tp.slice(1) + ' (' + (FU ? FU[0] : 'OpenStreetMap') + ')'], ['Dificultad', y.dif ? y.dif + ' (según ' + (FU ? FU[0] : 'OSM') + ')' : 'sin dato en ' + (FU ? FU[0] : 'OSM')],
+      x.dn ? ['Desnivel', '+' + x.dn + ' m'] : null, x.or ? ['Orientación', x.or] : null, x.gr ? ['Grados', x.gr] : null, x.km ? ['Longitud', x.km + ' km (declarada)'] : null, x.du ? ['Duración', x.du] : null, x.ep ? ['Época', x.ep] : null, x.ac ? ['Acceso', x.ac] : null, x.pt ? ['El punto', x.pt] : null,
+      x.mu ? ['Inicio', x.mu + (x.dep ? ' (' + x.dep + ')' : '') + ' — el punto del mapa'] : null, x.ins && x.ins !== y.n ? ['Instalación', x.ins] : null,
       /^[A-Z]{2,3}$/.test(y.cc) ? ['País', y.pr] : [y.cc === y.pr ? 'Zona' : 'Provincia', y.pr + (y.cc && y.cc !== y.pr ? ' (' + y.cc + ')' : '')],   // v1.94: Europa
-      ['Ojo', 'El punto es el inicio o el centro del trazado de OpenStreetMap: mira el trazado completo, una reseña y las condiciones de nieve antes de salir.']];
-    const av = y.av >= 0 ? `<div class="alud"><b>⚠ Nieve: boletín de peligro de aludes</b><br>${ALUD[y.av].map(a => `<a href="${a[1]}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join('<br>')}<br><small>Solo enlace: el peligro del día se consulta en la web oficial (temporada: diciembre–mayo).</small></div>` : '';
-    const ws = y.osm.slice(0, 3).map((k, i) => `<a class="ft" href="${url(k)}" target="_blank" rel="noopener">OpenStreetMap${y.osm.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('') + (y.web ? `<a class="ft" href="${esc(y.web)}" target="_blank" rel="noopener">Web</a>` : '');
-    return `<div class="pop"><b>${esc(y.n || 'Ruta de invierno')}</b><div class="fts">${ws}</div>${tabla(R)}${av}
-    ${gm}<p class="yat"><small>Fuente: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</small></p></div>`;
+      ['Ojo', y.fu === 'o' ? 'Solo datos factuales de ' + (x.fn || 'la fuente') + ' (posición, dificultad, desnivel…): mira su ficha completa y las condiciones de nieve antes de salir.' : y.fu === 'd' ? 'Del censo oficial francés solo tenemos el punto (normalmente la salida), el nombre y el municipio: mira el trazado en la oficina de turismo o la estación y las condiciones de nieve antes de salir.' : FU ? 'Datos resumidos de ' + FU[0] + ': mira su ficha completa y las condiciones de nieve antes de salir.' : 'El punto es el inicio o el centro del trazado de OpenStreetMap: mira el trazado completo, una reseña y las condiciones de nieve antes de salir.']];
+    const av = y.av >= 0 ? almFicha(y) : '';   // v3.55: «❄️ Aludes y meteo en esta zona» (aludes-meteo.js)
+    const rg = regY(x);
+    const ws = (FU ? `<a class="ft" href="${esc(FU[1])}" target="_blank" rel="noopener">${esc(FU[0])}</a>` + (x.fx || []).map(f => `<a class="ft" href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a>`).join('') : y.osm.slice(0, 3).map((k, i) => `<a class="ft" href="${url(k)}" target="_blank" rel="noopener">OpenStreetMap${y.osm.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')) + (y.web ? `<a class="ft" href="${esc(y.web)}" target="_blank" rel="noopener">Web</a>` : '');
+    const fte = y.fu === 'o' ? `Fuente: <a href="${esc(FU[1])}" target="_blank" rel="noopener">${esc(FU[2])}</a> · solo datos factuales, sin textos ni imágenes` + (x.pf ? ` · posición: ${esc(x.pf)}` : '') : FU ? `Fuente: <a href="${FU[1]}" target="_blank" rel="noopener">${esc(FU[2])}</a> · <a href="${FU[4]}" target="_blank" rel="noopener">${FU[3]}</a> (datos resumidos)` : 'Fuente: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)';
+    return `<div class="pop"><b>${esc(y.n || 'Ruta de invierno')}</b><div class="fts">${ws}</div>${tabla(R)}${rg}${av}
+    ${gm}<p class="yat"><small>${fte}</small></p></div>`;
   }
   if (y.y === 'm') {
     const u = `https://www.camptocamp.org/routes/${y.id}`, hist = `https://www.camptocamp.org/routes/history/${y.id}/${y.lg || 'es'}`;
@@ -974,15 +1214,15 @@ function fichaY(y) {
       y.dn ? ['Desnivel', '+' + y.dn + ' m'] : null, y.am ? ['Altitud máx.', y.am + ' m'] : null, y.or ? ['Orientación', y.or] : null,
       y.du ? ['Duración', y.du + (y.du === '1' ? ' día' : ' días')] : null, y.ma ? ['Macizo', y.ma] : null, [y.eu ? 'Zona' : 'Provincia', (y.pr ? y.pr + ' ' : '') + (y.cc ? '(' + y.cc + ')' : '')],
       ['Ojo', 'El punto es el que da Camptocamp (a menudo la cumbre o el inicio): mira la reseña, la traza y las condiciones antes de salir.']];
-    const av = y.av >= 0 ? `<div class="alud"><b>⚠ Nieve: boletín de peligro de aludes</b><br>${ALUD[y.av].map(a => `<a href="${a[1]}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join('<br>')}<br><small>Solo enlace: el peligro del día se consulta en la web oficial (temporada: diciembre–mayo).</small></div>` : '';
-    return `<div class="pop"><b>${esc(y.n || 'Itinerario')}</b><div class="fts"><a class="ft" href="${u}" target="_blank" rel="noopener">Camptocamp</a></div>${y.rs ? `<p class="yrs">${esc(y.rs)}</p>` : ''}${tabla(R)}${av}
+    const av = y.av >= 0 ? almFicha(y) : '';   // v3.55: «❄️ Aludes y meteo en esta zona» (aludes-meteo.js)
+    return `<div class="pop"><b>${esc(y.n || 'Itinerario')}</b><div class="fts"><a class="ft" href="${u}" target="_blank" rel="noopener">Camptocamp</a></div>${y.rs ? `<p class="yrs">${esc(y.rs)}</p>` : ''}${tabla(R)}${regY(y.x)}${av}
     ${gm}<p class="yat"><small>Fuente: <a href="${u}" target="_blank" rel="noopener">Camptocamp.org</a> · © <a href="${hist}" target="_blank" rel="noopener">sus autores</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a> (resumen recortado)</small></p></div>`;
   }
   const fl = [...y.fl].map(c => RFL[c]).filter(Boolean);
   const R = [['Tipo', (RTP[y.tp] || 'Refugio libre / cabaña no guardada') + ' (Refuges.info)'], y.pl != null ? ['Plazas para dormir', y.pl === 0 ? '0 (solo abrigo)' : y.pl] : null, y.al ? ['Altitud', y.al + ' m'] : null,
     fl.length ? ['Tiene', fl.join(', ')] : null, y.fl.includes('X') ? ['Ojo', 'le falta una pared'] : null, y.fl.includes('K') ? ['Llave', 'hay que pedir la llave'] : null,
     y.pc ? ['Coordenadas', RPREC[y.pc] || ''] : null, y.eu ? (y.pr || y.cc ? ['Zona', (y.pr || '') + (y.cc ? ' (' + y.cc + ')' : '')] : null) : ['Provincia', y.pr + (y.cc ? ' (' + y.cc + ')' : '')],
-    y.dup ? ['También', 'hay un refugio de OpenStreetMap a menos de 150 m (puede ser el mismo)'] : null,
+    (y.eu ? y.dup : rlCerca(y)) ? ['También', 'hay otro refugio del mapa a menos de 150 m (puede ser el mismo)'] : null,
     ['Ojo', 'Datos de usuarios: puede estar en mal estado, ocupado o cerrado. Lleva saco y esterilla.']];
   return `<div class="pop"><b>${esc(y.n || 'Refugio')}</b><div class="fts"><a class="ft" href="${esc(y.u)}" target="_blank" rel="noopener">Refuges.info</a></div>${tabla(R)}
   ${gm}<p class="yat"><small>Fuente: <a href="${esc(y.u)}" target="_blank" rel="noopener">Refuges.info</a> · ©Les contributeurs de Refuges.info · <a href="https://creativecommons.org/licenses/by-sa/2.0/fr/deed.es" target="_blank" rel="noopener">CC BY-SA 2.0</a> (traducido y resumido)</small></p></div>`;
@@ -1044,18 +1284,116 @@ map.on('moveend zoomend', yeuMirar);
 // Con «🧗 Escalada» encendida y zoom >= 7 se bajan las celdas visibles (y un margen) y se meten en Y como las de España (y: 'z', eu: 1).
 // v1.99: escuelas de Camptocamp que son la misma zona que una de OSM (España o Europa) -> segunda fuente en su ficha; si la de OSM no tenía datos, deja de estar oculta
 let C2U = null;
+let GGU = null, GGF = [];   // v3.28: otras fuentes de escalada (lote del jueves 2026-12-10)
 function c2Une() {
   if (!C2U) return;
   Y.forEach((y, j) => { if (y.y !== 'z' || y.c2c || y.c2 || !C2U[y.osm]) return; const L2 = C2U[y.osm]; y.c2 = L2; y.ma = L2.map(e => e[1]).join(' ');
     let cambia = false; if (y.oc && L2.some(e => e[2] || e[3] || e[4])) { y.oc = 0; y.mo = ''; cambia = true; }
     const cc = Math.max(...L2.map(e => e[5] === 5 ? -1 : e[5])); if ((y.c === 5 || y.c == null) && cc >= 0) { y.c = cc; cambia = true; }
-    if (cambia && YMK[j]) YMK[j].setIcon(icoAct('s', YCOL[y.c])); });
+    if ((cambia || zDat(y).reg) && YMK[j]) YMK[j].setIcon(zIco(y)); });
 }
+// v3.38: ficha útil para un escalador — web de escaladores, croquis, regulación, aproximación y parking; el portal oficial solo como «origen del punto»
+const ZOFI = /(\.gob\.es|gob\.es\/|comunidad\.madrid|madrid\.org|juntadeandalucia|navarra\.es|idena|sitna|aragon\.es|idearagon|euskadi\.eus|gencat\.cat|transparenciacatalunya|asturias\.es|gva\.es|xunta\.|jcyl\.es|castillalamancha|jccm\.es|carm\.es|larioja\.org|gobiernodecanarias|caib\.es|cantabria\.es|juntaex\.es|gouv\.fr|geopf\.fr|isere\.fr|boe\.es|datos\.gob|miteco|instalacionesdeportivasdearagon)/i;
+function zDat(y) {   // datos de escalador de la zona y, si faltan, de sus otras fuentes unidas
+  const o = {web: y.wesc || '', cq: y.cq || '', og: y.og || '', reg: y.reg || '', pk: y.pk || null, ap: y.ap || '', ne: y.ne || ''};
+  (y.gg2 || []).forEach(e => { const x = e[3] || {}; ['web', 'cq', 'reg', 'pk', 'ap', 'ne'].forEach(k => { if (!o[k] && x[k]) o[k] = x[k]; }); if (!o.og && x.or) o.og = x.or; });
+  return o; }
+const zA = (u, t, c) => `<a class="ft${c ? ' ' + c : ''}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+const zBot = d => (d.web ? zA(d.web, '🧗 Web de escaladores', 'wl') : '') + (d.cq ? zA(d.cq, '📄 Croquis', 'tp') : '');
+// v3.38 (Rafael 13:04): prohibido todo el año = aviso ROJO; por fechas = NARANJA con las fechas; resto (p. ej. resoluciones BOJA de zona) = aviso NEUTRO
+const ZMES = '(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*';
+function zRegK(t) {
+  t = String(t || ''); if (!t) return '';
+  const pro = /prohib|no se permite|no está permitid|no se puede escalar|cerrad[oa]|vedad|debekat/i, sinPro = t.replace(/fuera de (ellas|estas|las \d+ zonas)[^.;]*/gi, '')
+    .replace(/(prohibid\w* (acceder|el acceso|aparcar|pernoctar|acampar|equipar)|no se permite (equipar|acampar|aparcar|pernoctar)|acampada( libre)? prohibida|tampoco se permite)[^.;]*/gi, '');   // lo que no es escalar (acceso, acampada, equipar) no pone la zona en rojo
+  const todo = /prohib\w*[^.;]{0,60}todo el año|todo el año[^.;]{0,25}prohib|prohib\w*[^.;]{0,40}(permanente|definitiv|en todo momento)/i.test(sinPro);
+  const fech = new RegExp('\\b\\d{1,2}\\s*[-/]\\s*\\d{1,2}\\b|\\b\\d{1,2}[-\\s](de\\s)?' + ZMES + '\\b|\\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\\b|nidifica|temporal|época de cría', 'i').test(sinPro);
+  if (todo) return 'r';
+  if (pro.test(sinPro)) return fech ? 'n' : 'r';
+  return fech && /restringid|cerrad[oa]|no se permite|limitad[oa] (del|de|entre|en)/i.test(sinPro) ? 'n' : 'i'; }
+function zReg(d) {
+  if (!d.reg) return '';
+  const us = [...new Set((d.reg.match(/https?:\/\/[^\s)]+/g) || []).map(u => u.replace(/[.,;]+$/, '')))], k = zRegK(d.reg);
+  const tx = us.reduce((t, u) => t.split(u).join(''), d.reg).replace(/\(\s*\)/g, '').replace(/(Fuente|Mapa oficial[^:]*):?\s*(?=[.;]|$)/gi, '').replace(/[\s(\[·:—-]+$/, '').trim();
+  const ls = us.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${ZOFI.test(u) || /bizkaia\.eus|boja|bopa|bocm|dogv|dogc|boe\.es|caib|femecv|feec|fedme/i.test(u) ? 'fuente oficial' : esc(u.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0])}</a>`).join(' · ');
+  const t = k === 'r' ? '⛔ Prohibido escalar (todo el año, al menos en parte de la zona)' : k === 'n' ? '⚠ Restricción por fechas' : 'ℹ️ Zona con regulación';
+  return `<div class="zreg ${k}"><b>${t}</b>: ${esc(tx)}${ls ? ' · ' + ls : ''}<br><small>Compruébalo antes de ir: las restricciones cambian cada año.</small></div>`; }
+function zIco(y) {   // marcador de escalada con insignia ⛔ / ⚠ si hay regulación prohibitiva
+  if (y.oc) return icoAct('s', '#9e9e9e', 1);
+  const k = zRegK(zDat(y).reg); if (k !== 'r' && k !== 'n') return icoAct('s', YCOL[y.c]);
+  const key = 'zr' + k + y.c; if (ACTI[key]) return ACTI[key];
+  return (ACTI[key] = L.divIcon({className: 'ytri', html: actSvg('s', YCOL[y.c], 20) + `<span class="zbad ${k}">${k === 'r' ? '⛔' : '⚠'}</span>`, iconSize: [20, 20], iconAnchor: [10, 10]})); }
+// v3.51 (Rafael 2026-12-10 23:01): ROCA Y ORIENTACIÓN ESTIMADAS en zonas de España que no las traían de ninguna fuente: roca del mapa geológico del IGME
+// (MAGNA 50; si no, GEODE) en el punto y en la pared; orientación de la ladera más empinada a menos de 250 m en el MDT05 del IGN. Se ven con «≈» y «(estimada…)».
+const ZE_IGME = 'https://info.igme.es/cartografiadigital/geologica/Magna50.aspx', ZE_MDT = 'https://centrodedescargas.cnig.es/CentroDescargas/modelos-digitales-elevaciones';
+const zEstL = (u, t) => ({h: ` <small class="zest">(estimación automática, compruébala · <a href="${u}" target="_blank" rel="noopener">${t}</a>)</small>`});
+const zRoF = y => y.ro ? (y.roe ? ['Roca (estimada por el mapa geológico IGME)', '≈ ' + zRo(y.ro), zEstL(ZE_IGME, 'origen de los datos: © CN IGME-CSIC, MAGNA 50 / GEODE')] : ['Roca', zRo(y.ro)]) : null;
+const zOrF = y => y.ori ? (y.ore ? ['Orientación (estimada por el relieve, MDT IGN)', '≈ ' + y.ori, zEstL(ZE_MDT, 'MDT05 © IGN, CC BY 4.0 scne.es')] : ['Orientación', y.ori]) : null;
+const ZROCA = {limestone: 'caliza', granite: 'granito', sandstone: 'arenisca', conglomerate: 'conglomerado', quartzite: 'cuarcita', gneiss: 'gneis', basalt: 'basalto', volcanic: 'volcánica', schist: 'esquisto', slate: 'pizarra', marble: 'mármol', dolomite: 'dolomía', gabbro: 'gabro', rhyolite: 'riolita', andesite: 'andesita', tuff: 'toba', porphyry: 'pórfido', serpentinite: 'serpentina', ophite: 'ofita', no: ''};
+const zRo = r => String(r || '').split(/\s*[;,]\s*/).map(v => ZROCA[v.toLowerCase()] ?? v).filter(Boolean).join(', ');   // v3.38: roca en castellano (OSM la da en inglés)
+const zRegLista = y => { const k = zRegK(zDat(y).reg); return k === 'r' ? ' · ⛔ prohibido (todo o parte)' : k === 'n' ? ' · ⚠ restricción por fechas' : ''; };
+function zExtra(y, d) {   // filas y bloques comunes
+  const pk = d.pk && d.pk.length === 2 ? `<div class="pks">🅿️ Parking: <a href="https://www.google.com/maps/dir/?api=1&destination=${+d.pk[0]},${+d.pk[1]}" target="_blank" rel="noopener" class="gps" title="Cómo llegar al parking (GPS)">${GPSI} GPS</a></div>` : '';
+  return {R: [d.ne && fold(d.ne) !== fold(y.n || '') ? ['Nombre entre escaladores', d.ne] : null, d.ap ? ['Aproximación', d.ap] : null], pk}; }
+const zOgL = u => /lazonasucia/i.test(u) ? 'blog La Zona Sucia' : /blogspot|wordpress|onbloc|noawe|iespana|openstreetmap/i.test(u) ? '' : 'portal oficial';   // v3.49: el «origen del punto» de un blog no es un portal oficial ('' = se ve el dominio)
+const zOri = ls => { ls = ls.filter(l => l && /^https?:\/\//i.test(l[0]));   // v3.41: «posición: theCrag» va la primera
+ return ls.length ? `<p class="zor"><small>Origen del punto: ${ls.map(l => `<a href="${esc(l[0])}" target="_blank" rel="noopener">${esc(l[1] || l[0].replace(/^https?:\/\/(www\.)?/i, '').split('/')[0])}</a>`).join(' · ')}</small></p>` : ''; };
+// v3.43 (Rafael 13:31): FILTROS DE ESCALADA — tipo, grado, nº de vías, roca, orientación, vía más larga / varios largos, regulación y croquis.
+// Valen para escalada.json (OSM), otras-fuentes-escalada.json y las escuelas de Camptocamp. Sin el dato: la zona sale salvo que se desmarque «Incluir…».
+const ZGR = ['3', '4', '5', '5+', '6a', '6a+', '6b', '6b+', '6c', '6c+', '7a', '7a+', '7b', '7b+', '7c', '7c+', '8a', '8a+', '8b', '8b+', '8c', '8c+', '9a', '9a+', '9b', '9b+', '9c'];
+const ZROM = {I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7};
+function zGn(g, alto) {   // grado → número comparable (6a = 60, 6a+ = 61, 6b = 63…); romanos UIAA aproximados; null si no se entiende
+  g = String(g || '').trim(); if (!g) return null;
+  const ps = g.split(/[\/\s–-]+/).filter(Boolean), p = alto ? ps[ps.length - 1] : ps[0];
+  let m = /^([3-9])([abc])?(\+)?/i.exec(p);
+  if (m) return +m[1] * 10 + (m[2] ? 'abc'.indexOf(m[2].toLowerCase()) * 3 : 0) + (m[3] ? 1 : 0);
+  m = /^(VII|VI|V|IV|III|II|I)(\+)?/.exec(p); if (m) { const n = ZROM[m[1]]; return n >= 6 ? 60 + (n - 6) * 6 : n * 10 + (m[2] ? 1 : 0); }
+  return null; }
+const ZORI = {N: 'N', NE: 'NE', E: 'E', SE: 'SE', S: 'S', SO: 'SO', SW: 'SO', O: 'O', W: 'O', NO: 'NO', NW: 'NO', NORTE: 'N', SUR: 'S', ESTE: 'E', OESTE: 'O'};
+function zOris(t) { t = String(t || '').toUpperCase(); if (!t) return null; if (/TODAS|ALL|VARIAS/.test(t)) return new Set(Object.values(ZORI));
+  const s = new Set(); t.split(/[^A-ZÑ]+/).forEach(w => { if (ZORI[w]) s.add(ZORI[w]); }); return s.size ? s : null; }
+function zFil() {
+  if (!$('zInc')) return null;
+  const es = vals('zes'), or = vals('zor'), d = $('zgD').value, h = $('zgH').value, nv = num($('zNv').value), lm = num($('zLm').value);
+  let gd = d ? zGn(d) : null, gh = h ? zGn(h, 1) : null; const mal = gd != null && gh != null && gd > gh; if ($('zfAviso')) $('zfAviso').hidden = !mal; if (mal) gd = gh = null;
+  const f = {es, or, gd, gh, nv: nv > 0 ? nv : null, lm: lm > 0 ? lm : null, vl: $('zVl').checked, ro: $('zRoca').value, rg: $('zReg').value, cq: $('zCq').checked, inc: $('zInc').checked};
+  return es.size || or.size || gd != null || gh != null || f.nv || f.lm || f.vl || f.ro || f.rg || f.cq ? f : null; }
+const zFsig = f => f ? [[...f.es], [...f.or], f.gd, f.gh, f.nv, f.lm, f.vl, f.ro, f.rg, f.cq, f.inc].join(',') : '';
+function zPasa(y, f) {
+  const sin = f.inc, ok = (hay, cond) => hay ? cond : sin;
+  if (f.es.size && !ok(y.es, [...String(y.es || '')].some(c => f.es.has(c)))) return false;
+  if (f.vl && !ok(y.es || y.lm, String(y.es || '').includes('l') || parseFloat(y.lm) >= 60)) return false;
+  if (f.gd != null || f.gh != null) { const a = zGn(y.gmin), b = zGn(y.gmax, 1) ?? a, a2 = a ?? b;
+    if (!ok(a2 != null, (f.gh == null || a2 <= f.gh) && (f.gd == null || b >= f.gd))) return false; }
+  if (f.nv && !ok(y.nv > 0, y.nv >= f.nv)) return false;
+  if (f.lm && !ok(parseFloat(y.lm) > 0, parseFloat(y.lm) >= f.lm)) return false;
+  if (f.ro) { const r = zRo(y.ro).toLowerCase(), re = f.ro === 'volcánica' ? /volc|basalt|toba|fonol|traqu|andes|riol/ : f.ro === 'gneis' ? /gneis|esquist|pizarr|metam/ : new RegExp(f.ro.slice(0, 5));
+    if (!ok(r, re.test(r))) return false; }
+  if (f.or.size) { const o = zOris(y.ori); if (!ok(o, [...o || []].some(x => f.or.has(x)))) return false; }
+  if (f.rg) { const k = zRegK(zDat(y).reg); if (f.rg === 'sin' ? k === 'r' || k === 'n' : !k) return false; }
+  if (f.cq && !zDat(y).cq) return false;
+  return true; }
 function c2Html(y) {
   if (!y.c2) return '';
   return `<div class="zc2"><b>🧗 Camptocamp (segunda fuente)</b>${y.c2.map(e => { const g = e[3] && e[4] ? (e[3] === e[4] ? e[3] : e[3] + ' a ' + e[4]) : (e[4] || e[3] || ''), u = 'https://www.camptocamp.org/waypoints/' + e[0];
     return `<p><a href="${u}" target="_blank" rel="noopener">${esc(e[1])}</a>: ${e[2] ? e[2] + ' vías' : 'sin número de vías'}${g ? ' · ' + esc(g) : ''}<br><small>${esc(e[6])}</small></p>`; }).join('')}`
     + `<small>© colaboradores de Camptocamp.org · <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a></small></div>`;
+}
+function ggUne() {   // v3.28: segunda fuente (My Maps / Observatorio de Aragón) en zonas y escuelas que ya estaban en el mapa
+  if (!GGU) return;
+  Y.forEach((y, j) => { if (y.y !== 'z' || y.mmg || y.gg2 || !GGU[y.osm]) return; y.gg2 = GGU[y.osm];
+    if (y.oc) { y.oc = 0; y.mo = ''; } if (YMK[j]) YMK[j].setIcon(zIco(y)); });   // v3.38: también la insignia de regulación de sus otras fuentes
+}
+const ggLn = ls => (ls || []).filter(u => /^https?:\/\//i.test(u)).map(u => `<a class="ft" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0])}</a>`).join('');
+function ggCred(fis) {
+  return [...new Set(fis)].map(i => GGF[i]).filter(Boolean).map(f => f[2] === 'esc' ? 'posición y datos resumidos de webs de escaladores (theCrag, 27crags, clubes, federaciones; enlaces en la ficha, © sus autores)' : f[2] === 'mm'
+    ? `punto, nombre y enlaces del <a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a> (mapa público; gracias a su autor por compartirlo)`
+    : `<a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>`).join(' · ');
+}
+function ggHtml(y) {
+  if (!y.gg2) return '';
+  return `<div class="zc2"><b>🧗 Otras fuentes</b>${y.gg2.map(e => { const f = GGF[e[0]] || ['', '', ''], x = e[3] || {}, g = x.gmin && x.gmax ? x.gmin + ' a ' + x.gmax : (x.gmax || x.gmin || '');
+    return `<p><a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a>: ${esc(e[1])}${x.nv ? ' · ' + x.nv + ' vías' : ''}${g ? ' · ' + esc(g) : ''}${(e[2] || []).length ? '<br>' + ggLn(e[2]) : ''}</p>`; }).join('')}<small>${ggCred(y.gg2.map(e => e[0]))}</small></div>`;
 }
 const ZEU = {idx: null, p: null, pv: [], celdas: {}};
 function zeuIdx() { if (ZEU.idx) return Promise.resolve(ZEU.idx);
@@ -1068,7 +1406,7 @@ async function zeuCelda(k) {
     lm: r[12], web: r[13], wp: r[14], de: r[15], ac: r[16], pr: (ZEU.pv[r[17]] || ['', ''])[0], cc: (ZEU.pv[r[17]] || ['', ''])[1], oc: r[18], mo: r[19], vias: r[20] || []}));
   const base = Y.length; Y = Y.concat(nv);
   nv.forEach((y, i) => { const m = L.marker([y.la, y.lo], {icon: y.oc ? icoAct('s', '#9e9e9e', 1) : icoAct('s', YCOL[y.c]), title: y.n}); tq(m, () => abreFicha(fichaY(y), [y.la, y.lo], null)); m._y = y; YMK[base + i] = m; });
-  geoAsigna(nv, 'ze/' + k); c2Une(); return true; }
+  geoAsigna(nv, 'ze/' + k); c2Une(); ggUne(); return true; }
 async function zeuCarga() {
   if (!vals('cy').has('z') || map.getZoom() < 7) return false;
   const ix = await zeuIdx(); if (!ix) return false;
@@ -1084,10 +1422,19 @@ map.on('moveend zoomend', zeuMirar);
 document.querySelectorAll('.cy').forEach(e => e.addEventListener('change', () => { if (e.checked && e.value === 'z') zeuMirar(); }));
 document.querySelectorAll('.cy').forEach(e => e.addEventListener('change', () => { if (e.checked) yeuMirar(); }));
 
+// v3.37: refugios de la tabla visibles ahora mismo, en rejilla de ~0,01° para ver si un refugio de Refuges.info está repetido (< 150 m).
+let RLV = null;
+function rlRejilla() { const g = new Map(); for (const p of (VIS || [])) { if (!p || p.t !== 'r' || p.la == null) continue;
+  const k = Math.floor(p.la * 100) + '_' + Math.floor(p.lo * 100); (g.get(k) || g.set(k, []).get(k)).push(p); } RLV = g; }
+function rlCerca(y) { if (!RLV) return false; const a = Math.floor(y.la * 100), b = Math.floor(y.lo * 100);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of (RLV.get((a + i) + '_' + (b + j)) || [])) if (distKm(y.la, y.lo, p.la, p.lo) < 0.15) return true;
+  return false; }
 // Llamada desde aplicar(): filtra y agrupa las capas CC BY-SA; devuelve los contadores.
-function aplicarY(CC, PR, q, R, cerca) {
+function aplicarY(CC, PR, q, R, cerca, nRL) {
+  rlRejilla();
   NF_YB = [];   // v2.42: barrancos de Europa que pasan (para la lista del rápel)
-  const YS = vals('cy'), YG = vals('ym'), sinDup = $('ydup') && $('ydup').checked, onM = [], onR = [], onB = [], onZ = [], zSin = !!($('escSin') && $('escSin').checked);
+  const YS = vals('cy'), YG = vals('ym'), sinDup = $('ydup') && $('ydup').checked, onM = [], onR = [], onB = [], onZ = [], zSin = !!($('escSin') && $('escSin').checked); const ZF = zFil();   // v3.43
+  const NVF = nvFil();   // v3.60: filtros de nieve
   // E-114b: barrancos de Europa de OpenCanyon con «Fuera de España» + tipo Barrancos y los mismos filtros de barrancos
   const OCB = !!(vals('t').has('b')), LVs = vals('lv'), inc = $('incSin').checked, sinComb = $('sinComb').checked || $('conComb').checked;
   const bf = ['vmax', 'amax', 'ret', 'apx', 'dsc'].map(k => num($(k).value)), okMax = (v, m) => m == null || (v == null ? inc : v <= m), okRet = (v, m) => m == null || (v == null ? inc : m === 0 ? v === 0 : v < m);
@@ -1097,20 +1444,22 @@ function aplicarY(CC, PR, q, R, cerca) {
     if (y.y === 'b') { if (!OCB || !pasaB(y)) return; } else if (!YS.has(y.y === 'n' ? 'm' : y.y)) return;   // v1.86: n va con «⛰ Montaña»
     if ((y.y === 'm' || y.y === 'n') && ![...y.gg].some(g => YG.has(g))) return;
     if ((y.y === 'm' || y.y === 'n') && ![...y.gg].some(g => g !== 'a' && YG.has(g)) && !alpPasa(y)) return;   // v3.10: alpinismo / crestas / hielo por separado
-    if (y.y === 'r' && sinDup && y.dup) return;
+    if ((y.y === 'm' || y.y === 'n') && NVF && !nvPasa(y, NVF)) return;   // v3.60: filtros de nieve
+    if (y.y === 'r' && sinDup && (y.eu ? y.dup : rlCerca(y))) return;   // v3.37: en España, repetido = hay un refugio VISIBLE de la tabla a < 150 m (así nunca se quedan los dos ni ninguno)
     if (y.y === 'z' && y.oc && !zSin) return;   // v1.84: zonas de escalada sin datos, ocultas por defecto
+    if (y.y === 'z' && ZF && !zPasa(y, ZF)) return;   // v3.43: filtros de escalada
     if (GS && !geoOk(y.g)) return;   // E-114 v1.79
-    if (q && !(y.n + ' ' + y.pr + ' ' + y.cc + ' ' + (y.ma || '') + (y.y === 'm' || y.y === 'n' ? [...y.gg].map(g => ' ' + YTL[g]).join('') : y.y === 'z' ? ' escalada ' + (y.zn || '') : ' refugio libre')).toLowerCase().includes(q)) return;
+    if (q && !(y.n + ' ' + y.pr + ' ' + y.cc + ' ' + (y.ma || '') + (y.y === 'm' || y.y === 'n' ? [...y.gg].map(g => ' ' + YTL[g]).join('') : y.y === 'z' ? ' escalada ' + (y.zn || '') + ' ' + (y.ne || '') : ' refugio libre')).toLowerCase().includes(q)) return;
     if (CEN) { const d = distKm(CEN.lat, CEN.lng, y.la, y.lo); if (R != null && d > R) return; cerca.push([d, -1e6 - j]); }
     if ((y.y === 'm' || y.y === 'n') && y.gg && y.gg.length > 1) { const k = yKind(y, YG), mk = YMK[j]; if (mk && mk._k !== k) { mk._k = k; mk.setIcon(icoAct(k, YCOL[y.c])); } }   // v1.89
     if (y.y === 'b') NF_YB.push(j);   // v2.42
     (y.y === 'm' || y.y === 'n' ? onM : y.y === 'b' ? onB : y.y === 'z' ? onZ : onR).push(YMK[j]);
   });
-  const sig = [[...YS], [...YG], sinDup, geoSig(), q, CEN ? [CEN.lat, CEN.lng, R] : '', Y.length, OCB, [...LVs], bf, inc, sinComb, zSin, $('rdesde').value, $('rhasta').value, $('rSin').checked].join('|');   // v2.26 / v2.32 rango
+  const sig = [[...YS], [...YG], sinDup, VIS ? VIS.length : 0, nRL || 0, [...vals('t')].join(''), [...vals('re')].join(''), geoSig(), q, CEN ? [CEN.lat, CEN.lng, R] : '', Y.length, OCB, [...LVs], bf, inc, sinComb, zSin, zFsig(ZF), nvSig(NVF), $('rdesde').value, $('rhasta').value, $('rSin').checked].join('|');   // v2.26 / v2.32 rango
   Y_N = onM.length + onR.length + onB.length + onZ.length;   // v2.47: para «Ver mapa (N puntos)»
   if (sig !== YSIG) { YSIG = sig; clM.clearLayers(); clM.addLayers(onM); clR.clearLayers(); clR.addLayers(onR); clB.clearLayers(); clB.addLayers(onB); clZ.clearLayers(); clZ.addLayers(onZ); }
   const t = (YS.has('m') ? (Y.some(y => y.y === 'm') ? ` · ⛰ ${onM.length.toLocaleString('es-ES')} de montaña` : ' · cargando montaña…') : '') +
-    (YS.has('r') ? (Y.some(y => y.y === 'r') ? ` · 🛖 ${onR.length.toLocaleString('es-ES')} refugios libres` : ' · cargando refugios…') : '') +
+    (YS.has('r') ? (Y.some(y => y.y === 'r') ? ` · 🛖 ${(onR.length + (nRL || 0)).toLocaleString('es-ES')} refugios libres` : ' · cargando refugios…') : '') +
     (YS.has('z') ? (Y.some(y => y.y === 'z') ? ` · 🧗 ${onZ.length.toLocaleString('es-ES')} zonas de escalada` : ' · cargando escalada…') : '') +
     (OCB && YCARGA.b ? (Y.some(y => y.y === 'b') ? ` · 🇪🇺 ${onB.length.toLocaleString('es-ES')} barrancos de Europa (OpenCanyon)` : ' · cargando barrancos de Europa…') : '');
   return t;
@@ -1416,22 +1765,25 @@ function atFicha(o, t) {   // estado de los filtros marcados en la ficha
 document.addEventListener('click', e => { if (e.target && e.target.id === 'atAnade') { e.preventDefault(); const b = $('fichaEd'); if (b) b.click(); } });
 function aplicar() {
   selGuarda();   // E-114 v1.88
+  if (extraFalta()) extraCarga();   // v3.36: piden ver las cuevas ocultas → se bajan (al llegar, extraCarga vuelve a llamar a aplicar)
   const T = vals('t'), LVs = vals('lv'), Ks = vals('k'), PT = vals('pt'), PG = vals('pg'), q = $('q').value.trim().toLowerCase();
   const vmax = num($('vmax').value), amax = num($('amax').value), ret = num($('ret').value), apx = num($('apx').value), dsc = num($('dsc').value), okR = rapOk(), CVF = cvFiltro();
   const sinComb = $('sinComb').checked, conComb = $('conComb').checked, inc = $('incSin').checked, CC = $('cc').value, PR = $('pr').value;
   const okMax = (v, m) => m == null || (v == null ? inc : v <= m);
   const okRet = (v, m) => m == null || (v == null ? inc : m === 0 ? v === 0 : v < m);
-  radSync(); const on = [], cerca = [], R = num($('rad').value);
+  const NNF = nnFil(); radSync(); const on = [], cerca = [], R = num($('rad').value), RLc = vals('cy').has('r');   // v3.37: «🛖 Refugios libres» también enseña los refugios libres de la tabla
   P.forEach((p, i) => {
-    if (!T.has(p.t)) return;
+    const soloRL = !T.has(p.t) && RLc && p.t === 'r' && p.ek === 'l';   // v3.37 (fallo de usuario, Selva de Oza): sin «Refugios» marcado, los libres van con la capa
+    if (!T.has(p.t) && !soloRL) return;
     if (GS && !geoOk(p.g)) return;   // E-114 v1.79: país / región / municipio
     if (p.t === 'b') { if (!LVs.has(p.lv || '?') || !okR(p.rm)) return; if (!okMax(p.V, vmax) || !okMax(p.A, amax) || !okRet(p.tr, ret) || !okMax(p.ta, apx) || !okMax(p.td, dsc)) return;
       if (sinComb && (p.comb ? p.comb.startsWith('s') : !inc)) return;
       if (conComb && (p.comb ? !p.comb.startsWith('s') : !inc)) return; }   // v2.74 (Rafael 11:44): también «Con combinación»
     if (p.t === 'f' && !Ks.has(p.K)) return;
+    if (p.t === 'n' && NNF && !nnPasa(p, NNF)) return;   // v3.60: filtros de esquí nórdico
     if (p.t === 'p' && (!PT.has(p.pt) || !PG.has(p.pg))) return;
-    if (p.t === 'r' && !vals('re').has(p.ek)) return;
-    if (p.t === 'c' && $('soloTopo').checked && !p.topo.length) return;
+    if (p.t === 'r' && !soloRL && !vals('re').has(p.ek)) return;
+    if (p.t === 'c' && $('soloTopo').checked && !p.nt) return;   // partir-datos: p.nt = nº de topos (ya en la base)
     if (p.t === 'c' && CVF.activo && !CVF.ok(cvP(p))) return;   // v2.34: filtros de cuevas
     if (p.si && !$('sinInfo').checked) return;
     if (p.nd && $('soloDep').checked) return;   // v1.97: «Solo interés deportivo»   // E-114a: cuevas sin información, ocultas por defecto
@@ -1469,7 +1821,7 @@ function aplicar() {
   });
   const sig = [[...XS], [...XKs], [...XG], geoSig(), q, CEN ? [CEN.lat, CEN.lng, R] : '', X.length, duY, atSig()].join('|');
   if (sig !== XSIG) { XSIG = sig; clA.clearLayers(); clA.addLayers(onA); clS.clearLayers(); clS.addLayers(onS); clH.clearLayers(); clH.addLayers(onH); }
-  const tY = aplicarY(CC, PR, q, R, cerca);   // E-101
+  const tY = aplicarY(CC, PR, q, R, cerca, VIS.filter(p => p.t === 'r' && p.ek === 'l').length);   // E-101
   ES_N = on.length + (XS.size && X.length ? onA.length + onS.length + onH.length : 0);   // v2.47
   $('count').textContent = on.length.toLocaleString('es-ES') + ' puntos visibles' + (CEN && R != null ? ` a ≤ ${R} km` : '') +
     (XS.size ? (X.length ? (XS.has('a') ? ` · 💧 ${onA.length.toLocaleString('es-ES')} de agua` : '') + (XS.has('s') ? ` · 🚐 ${onS.length.toLocaleString('es-ES')} vaciados` : '') + (XS.has('h') ? ` · 🚿 ${onH.length.toLocaleString('es-ES')} duchas` : '') : ' · cargando agua y servicios…') : '') + tY;   // E-093 (v1.46): solo las capas encendidas
@@ -1479,7 +1831,7 @@ function aplicar() {
 // ---------- alrededor de mí / de un punto ----------
 let CEN = null, circ = null, cenMk = null, pick = false, CERCA_N = 0;   // E-114 v1.92: CERCA_N = puntos dentro del radio
 function distKm(a, b, c, d) { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return 6371 * Math.hypot(x, y); }
-const TIPO = {b: 'Barranco', f: 'Ferrata', c: 'Cueva', p: 'Pernocta', r: 'Refugio'};
+const TIPO = {b: 'Barranco', f: 'Ferrata', c: 'Cueva', p: 'Pernocta', r: 'Refugio', n: 'Esquí nórdico'};
 function pintaCerca(cerca, R) {
   if (circ) { circ.remove(); circ = null; }
   CERCA_N = cerca.length;
@@ -1596,8 +1948,21 @@ document.addEventListener('toggle', e => { const d = e.target; if (!d || d.tagNa
 ['sinComb', 'conComb'].forEach((id, i, a) => $(id).addEventListener('change', () => { if ($(id).checked) $(a[1 - i]).checked = false; }, true));   // v2.74: una u otra
 $('side').addEventListener('change', ev => { const el = ev.target; if (!el || el.tagName !== 'INPUT' && el.tagName !== 'SELECT') return;   // v2.19: qué filtros se tocan (una vez por visita)
   const k = el.id || ((el.className || 'f').split(' ')[0] + '-' + el.value); gcEv('filtro/' + k + (el.type === 'checkbox' ? (el.checked ? '-on' : '-off') : ''), 'Filtro', true); });
-map.on('moveend', () => { if (map.getZoom() < 7) return; const c = map.getCenter();   // v2.19: zona mirada en celdas de 5° (no la posición de nadie)
-  gcEv('zona/' + (Math.floor(c.lat / 5) * 5) + '_' + (Math.floor(c.lng / 5) * 5), 'Zona del mapa', true); });
+// v3.30 (Rafael 2026-12-10 08:19, punto 9b): ZONA DEL MAPA que se mira, más concreta: celdas de 0,25° (~25 km) en vez de 5°. Es el CENTRO
+// DE LA VISTA DEL MAPA, nunca la posición GPS de nadie. Solo si el mapa está acercado (zoom ≥ 9) y quieto 3 s, cada celda una vez por visita
+// y como mucho ZONA_MAX celdas por visita (para no llenar las estadísticas). Antes (v2.19): «zona/» en celdas de 5° con zoom ≥ 7.
+const ZONA_MAX = 6; let ZONA_T = null;
+map.on('movestart', () => clearTimeout(ZONA_T));
+map.on('moveend', () => { clearTimeout(ZONA_T); if (map.getZoom() < 9) return; ZONA_T = setTimeout(() => { try {
+  const c = map.getCenter(), q = v => (Math.floor(v * 4) / 4).toFixed(2).replace(/\.?0+$/, ''), r = 'zona2/' + q(c.lat) + '_' + q(c.lng);
+  let n = 0; try { n = +sessionStorage.getItem('gc_zonas') || 0; } catch (e) {}
+  if (n >= ZONA_MAX) return; try { if (sessionStorage.getItem('gc1_' + r)) return; sessionStorage.setItem('gc_zonas', String(n + 1)); } catch (e) {}
+  gcEv(r, 'Zona del mapa', true); } catch (e) {} }, 3000); });
+// v3.30 (punto 9a): QUÉ ACTIVIDADES TIENE ENCENDIDAS la gente: una vez por persona y día, un evento ligero «activa/<casilla>» por cada
+// actividad o capa encendida (t-b = Barrancos, act-s = Escalada, cap-a = Agua…). Sin datos personales; el panel hace el ranking.
+setTimeout(() => { try { if (!window.GC || !GC.activo || !GC.diario) return;
+  document.querySelectorAll('#side input.t:checked, #side input.act:checked, #side input.cap:checked, #side input.cy:checked').forEach(e => {
+    const k = (e.className.split(' ')[0]) + '-' + e.value; GC.diario('activa-' + k, () => GC.evento('activa/' + k, 'Actividad encendida')); }); } catch (e) {} }, 8000);
 document.addEventListener('click', ev => { const el = ev.target && ev.target.closest && ev.target.closest('#cafeA,#cafeB,#cafeH,#cafeDA'); if (el) gcEv('cafe/' + el.id, 'Café'); }, true);   // v2.19
 
 // ---------- ubicación ----------
@@ -1641,6 +2006,7 @@ function yoBien(pos) {
   // mientras el círculo de búsqueda seguía en el centro. Ahora no mueve el mapa ni quita la búsqueda hasta tener una buena (≤ 3 km)
   // o hasta 25 s (entonces se usa la que haya).
   if (!YO_N && acc > 3000 && Date.now() - YO_T0 < 25000) { YO_ULT = {ll, acc, t: Date.now()}; return; }
+  try { valCerca(c.latitude, c.longitude, acc); } catch (e) {}   // v3.33: «¿Fuiste?» al pasar cerca (solo en el móvil)
   const pri = !YO_N++; yoBuscaFuera();
   yoPinta(ll, acc);
   if (pri) { estado(''); if ($('app').classList.contains('m-filtros')) ponModo('normal', false);
@@ -1804,8 +2170,8 @@ ponModo('mapa', false);   // v2.36: al abrir, siempre solo el mapa
 // PUEBLO (municipios sacados de la columna «zona» de los propios datos, sin servicios externos: funciona sin cobertura), centra el
 // mapa allí y enseña lo cercano con «Buscar alrededor» (25 km). Agua y vaciados entran solo si su capa está encendida.
 const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim();
-const BICO = {b: '🏞', f: '🧗', c: '🕳', p: '🚐', r: '🏠', a: '💧', v: '🚽', l: '📍', m: '⛰', y: '🛖', h: '🚿', z: '🧗'};
-const BNOM = {b: 'Barranco', f: 'Ferrata', c: 'Cueva', p: 'Pernocta', r: 'Refugio', a: 'Agua', v: 'Vaciado', l: 'Pueblo / lugar'};
+const BICO = {b: '🏞', f: '🧗', c: '🕳', p: '🚐', r: '🏠', n: '🎿', a: '💧', v: '🚽', l: '📍', m: '⛰', y: '🛖', h: '🚿', z: '🧗'};
+const BNOM = {b: 'Barranco', f: 'Ferrata', c: 'Cueva', p: 'Pernocta', r: 'Refugio', n: 'Esquí nórdico', a: 'Agua', v: 'Vaciado', l: 'Pueblo / lugar'};
 let BI = [], BL = [];   // BI: índice de actividades; BL: lugares (municipios) con su centro
 function muniDe(z) { const s = String(z || '').split(/\s*[,(]\s*/)[0].trim(); return s.length >= 3 ? s : ''; }
 function indiceBusca() {
@@ -1851,7 +2217,7 @@ function puntoPal(t, ws) { let best = 0;
 // Palabras vacías (no cuentan si hay otras) y palabras de TIPO («barranco vero», «cueva valporquero»): filtran por tipo, no por nombre.
 const BVAC = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'y', 'd', 'l', 'en', 'a', 'al', 'o']);
 const BTIPO = {barranco: 'b', barrancos: 'b', canon: 'b', canones: 'b', barranc: 'b', cueva: 'c', cuevas: 'c', sima: 'c', simas: 'c', torca: 'c', cavidad: 'c', cova: 'c', grotte: 'c',
-  ferrata: 'f', ferratas: 'f', via: 'f', camping: 'p', area: 'p', autocaravanas: 'p', pernocta: 'p', furgo: 'p', refugio: 'r', refugios: 'r', refuge: 'r', fuente: 'a', agua: 'a', vaciado: 'v', ducha: 'h', duchas: 'h', escalada: 'z', escuela: 'z', escalar: 'z', sector: 'z', boulder: 'z', bloque: 'z'};   // v1.84: h duchas, z escalada
+  ferrata: 'f', ferratas: 'f', via: 'f', camping: 'p', area: 'p', autocaravanas: 'p', pernocta: 'p', furgo: 'p', refugio: 'r', refugios: 'r', refuge: 'r', fuente: 'a', agua: 'a', vaciado: 'v', ducha: 'h', duchas: 'h', escalada: 'z', escuela: 'z', escalar: 'z', sector: 'z', boulder: 'z', bloque: 'z', nordico: 'n', fondo: 'n', nordique: 'n', nordic: 'n'};   // v3.42: n esquí nórdico   // v1.84: h duchas, z escalada
 function busca(qr, lim = 12) {
   const q = fold(qr), t0 = q.split(' ').filter(Boolean); if (!t0.length || q.length < 2) return [];
   const ts = t0.filter(t => !BVAC.has(t)).length ? t0.filter(t => !BVAC.has(t)) : t0;
@@ -1873,7 +2239,8 @@ function busca(qr, lim = 12) {
     let s = 0; for (const t of nom) { const v = puntoPal(t, n.split(' ')); if (!v) return; s += v; } out.push({s: s - 1, k: 'x', j}); });
   const YS = vals('cy');   // E-101: montaña y refugios libres, solo si su capa está encendida
   const OCB = euOn() && vals('t').has('b');   // E-114b
-  if ((YS.size || OCB) && Y.length) Y.forEach((y, j) => { if (!y.n || (y.y === 'b' ? !OCB : !YS.has(y.y === 'n' ? 'm' : y.y)) || (y.y === 'z' && y.oc && !($('escSin') && $('escSin').checked))) return; const n = fold(y.n + ' ' + (y.ma || '') + (y.y === 'b' ? ' ' + y.cc : '') + (y.y === 'z' ? ' ' + (y.zn || '') : ''));
+  const ZF2 = zFil();   // v3.43: el buscador respeta los filtros de escalada
+  if ((YS.size || OCB) && Y.length) Y.forEach((y, j) => { if (!y.n || (y.y === 'b' ? !OCB : !YS.has(y.y === 'n' ? 'm' : y.y)) || (y.y === 'z' && y.oc && !($('escSin') && $('escSin').checked)) || (y.y === 'z' && ZF2 && !zPasa(y, ZF2))) return; const n = fold(y.n + ' ' + (y.ma || '') + (y.y === 'b' ? ' ' + y.cc : '') + (y.y === 'z' ? ' ' + (y.zn || '') + ' ' + (y.ne || '') : ''));
     if (!sinTipo && tip.some(t => !((y.y === 'r' && BTIPO[t] === 'r') || (y.y === 'b' && BTIPO[t] === 'b') || (y.y === 'z' && BTIPO[t] === 'z')))) return;
     let s = 0; for (const t of nom) { const v = puntoPal(t, n.split(' ')); if (!v) return; s += v; } out.push({s: s - 1, k: 'y', j}); });
   if (YEUN && YS.size && !GS) for (const e of YEUN) {   // E-115 F1b-2: montaña y refugios de fuera de España aún sin bajar
@@ -1904,7 +2271,7 @@ function filaBusca(r, idx) {
   let ico, col, tit, sub;
   if (r.k === 'p') { const p = P[r.i]; ico = BICO[p.t]; col = color(p); tit = p.n || '(sin nombre)'; sub = BNOM[p.t] + ' · ' + (p.z || p.pr); }
   else if (r.k === 'l') { ico = BICO.l; col = '#e53935'; tit = r.l.m; sub = ({c: 'Ciudad', t: 'Pueblo', v: 'Pueblo'}[r.l.osm] || 'Lugar') + ' · ' + provCerca(r.l) + ' · ver lo cercano'; }
-  else if (r.k === 'y' && Y[r.j].y === 'z') { const y = Y[r.j]; ico = BICO.z; col = y.oc ? '#9e9e9e' : YCOL[y.c]; tit = y.n; sub = 'Zona de escalada (OpenStreetMap)' + (y.zn ? ' · ' + y.zn : '') + ' · ' + y.pr; }   // v1.84
+  else if (r.k === 'y' && Y[r.j].y === 'z') { const y = Y[r.j]; ico = BICO.z; col = y.oc ? '#9e9e9e' : YCOL[y.c]; tit = y.n; sub = (y.mmg ? 'Zona de escalada' : y.c2c ? 'Escuela de escalada (Camptocamp)' : 'Zona de escalada (OpenStreetMap)') + (y.zn ? ' · ' + y.zn : '') + ' · ' + y.pr + zRegLista(y); }   // v3.38: aviso de regulación en la lista   // v1.84
   else if (r.k === 'y' && Y[r.j].y === 'n') { const y = Y[r.j]; ico = BICO.m; col = YCOL[y.c]; tit = y.n; sub = y.tp[0].toUpperCase() + y.tp.slice(1) + ' (OpenStreetMap) · ' + y.pr; }   // v1.86
   else if (r.k === 'y') { const y = Y[r.j]; ico = BICO[y.y === 'm' ? 'm' : 'y']; col = y.y === 'm' ? YCOL[y.c] : '#ad1457'; tit = y.n; sub = (y.y === 'm' ? [...y.gg].map(g => YGN[g]).join(' / ') : 'Refugio libre') + ' · ' + y.pr; }
   else if (r.k === 'e') { const t = r.r[3]; ico = BICO[EUB[t] === 'm' ? 'm' : EUB[t]]; col = t === 'c' ? CUEVA : t === 'r' || t === 'l' ? REFU : t === 'v' ? XK.v.c : t === 'k' ? PCOL.cam : t === 'a' ? PCOL.ac : COL.gris;
@@ -1917,13 +2284,16 @@ function filaBusca(r, idx) {
 }
 function pintaBusca() {
   const q = $('bq').value, box = $('bres');
+  if (q.trim() && extraFalta()) extraCarga().then(ok => { if (ok && $('bq').value) pintaBusca(); });   // v3.36: con las ocultas a la vista, el buscador las espera
   Bsel.res = busca(q); if (Bsel.act >= Bsel.res.length) Bsel.act = -1;
   $('bx').hidden = !q;
   if (!q.trim() || fold(q).length < 2) { box.hidden = true; box.innerHTML = ''; return; }
   box.innerHTML = Bsel.res.length ? Bsel.res.map(filaBusca).join('') : '<div class="bnada"><small>Nada con ese nombre. Prueba con el pueblo, el río o la sierra.</small></div>';
+  clearTimeout(BUSCA_SIN_T); if (!Bsel.res.length && fold(q).length >= 3) BUSCA_SIN_T = setTimeout(() => { if (!Bsel.res.length) gcEv('buscar/sin-resultados', 'Búsqueda sin resultados', true); }, 2500);   // v3.30: solo que no hubo resultados, nunca el texto
   box.hidden = false; map.getContainer().classList.add('busca-on');
 }
 new MutationObserver(() => { if ($('bres').hidden) map.getContainer().classList.remove('busca-on'); }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['hidden']});
+var BUSCA_SIN_T = null;
 function eligeBusca(n) {
   const r = Bsel.res[n]; if (!r) return;
   try { if (window.GC) { if (r.k === 'l') GC.busca('lugar', r.l.m); else if (r.k === 'p') GC.busca(BNOM[P[r.i].t] || P[r.i].t, P[r.i].n); else if (r.k === 'y') GC.busca('capa', Y[r.j].n); else if (r.k === 'e') GC.busca('europa', r.r[0]); else if (r.k === 'ye') GC.busca('capa', r.r[0]); else GC.busca('agua-servicios', X[r.j].n); } } catch (e) {}   // E-102: lo elegido, no lo escrito
@@ -1964,7 +2334,7 @@ let promptInst;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInst = e; try { if (!$('guardD').hidden) abreGuardar(); } catch (x) {} });   // E-113: si la hoja está abierta, se rehace con «Instalar»   // E-112: el botón y la hoja «Guardar el mapa» lo usan
 // E-114 v1.92 (orden 21:47): ACTUALIZACIÓN de la app instalada. Se busca versión nueva al abrir, al volver a la app y cada 30 min; cuando el
 // service worker nuevo toma el mando avisa con su versión y, si no es la de esta página, sale la franja «Hay una versión nueva — Actualizar».
-const APP_V = 'v3.27f';
+const APP_V = 'v3.65e';
 // Actualiza solo después de que el nuevo worker controle esta página. La copia offline nunca se borra aquí.
 function esperaControl(sw, candidato) {
   if (sw.controller === candidato) return Promise.resolve(true);
@@ -1985,7 +2355,7 @@ function esperaControl(sw, candidato) {
   });
 }
 try { const inst = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]pruebas\b/.test(location.search) || localStorage.getItem('e114-pruebas');
-  const b = $('btnAct'); if (b && inst) { b.hidden = false; b.onclick = async () => {
+  const b = $('btnAct'); if (b) { if (inst) b.hidden = false; b.onclick = async () => {
     if (navigator.onLine === false) { estado('Sin conexión: conservamos la versión guardada.'); return; }
     const icono = b.textContent;
     b.disabled = true; b.textContent = '⏳'; estado('Buscando una versión nueva…');
@@ -2015,7 +2385,7 @@ if ('serviceWorker' in navigator && !/\.translate\.goog$/.test(location.hostname
 addEventListener('offline', () => { estado('Sin conexión: se usa lo guardado.'); eligeBase(); });
 addEventListener('online', () => { estado(''); eligeBase(); euPronto();
   if (!GEO.L) geoInicio().catch(e => console.warn('GEO', e));
-  else if (!GEO.idx.T) geoIdx('T').then(i => { if (i) { geoP(); if (GS) aplicar(); } }); });
+  else if (!GEO.idx.T && !geoPorFila()) geoIdx('T').then(i => { if (i) { geoP(); if (GS) aplicar(); } }); });
 
 cargar();
 
@@ -2211,7 +2581,7 @@ pintaMisProps();
 const BIEN_KEY = 'e110-bienvenida-v2';   // E-110: clave nueva → la bienvenida nueva sale una vez también a quien ya vio la anterior
 function pintaVisitas() {   // E-114 v1.82: número de visitas (GoatCounter); si no se puede leer, el último leído en este navegador
   const el = $('visitas'); if (!el) return;
-  const pon = (u, viejo) => { if (!u || !u.n) return; el.textContent = 'Visitas: ' + u.n + (viejo && u.f ? ' (dato del ' + u.f + ')' : ''); el.hidden = false; };
+  const pon = (u, viejo) => { if (!u || !u.n) return; el.textContent = 'Visitas desde el inicio: ' + u.n + (viejo && u.f ? ' (dato del ' + u.f + ')' : '');   /* v3.29: solo páginas, con su periodo */ el.hidden = false; };
   try { if (!window.GC || !GC.activo) return; pon(GC.ultimo(), true);
     GC.total().then(n => { if (n) pon({n}, false); }).catch(() => {}); } catch (e) {}
 }
@@ -2246,9 +2616,13 @@ function idiomaActual() { try { return new URLSearchParams(location.search).get(
 function urlIdioma(tl) {
   const u = new URL(location.href);
   for (const k of [...u.searchParams.keys()]) if (k.startsWith('_x_tr_')) u.searchParams.delete(k);
-  if (tl === 'es') { u.hostname = ORIG_HOST; u.protocol = 'https:'; u.port = ''; return u.toString(); }
+  if (tl === 'es') { u.hostname = ORIG_HOST; u.protocol = 'https:'; u.port = ''; return conSel(u); }
   u.hostname = TR_HOST; u.protocol = 'https:'; u.port = '';
   u.searchParams.set('_x_tr_sl', 'es'); u.searchParams.set('_x_tr_tl', tl); u.searchParams.set('_x_tr_hl', tl); u.searchParams.set('_x_tr_pto', 'wapp');
+  return conSel(u);
+}
+function conSel(u) {   // v3.29: la selección de capas y filtros viaja al otro sitio (traducción ↔ original) en el «#»
+  try { selGuarda(); const t = localStorage.getItem(SEL_K); if (t && t.length < 6000) u.hash = 'sel=' + mudB64(t); } catch (e) {}
   return u.toString();
 }
 function irIdioma(tl) {
@@ -2310,7 +2684,10 @@ function abreGuardar() {
     + '<button type="button" class="ginst" id="gOrig">Abrir el mapa original</button>';
   else if (pl === 'instalable') h = '<p>Se guarda como una app: icono en la pantalla de inicio (o en el escritorio), se abre a pantalla completa y funciona sin cobertura.</p>'
     + '<button type="button" class="ginst" id="gInst">📲 Instalar el mapa</button>';
-  else if (pl === 'iphone') h = '<p>En iPhone o iPad, en ' + (G_IOS_OTRO ? 'este navegador' : 'Safari') + ':</p><ol><li>Toca el botón <b>Compartir</b> <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg> (el cuadrado con la flecha hacia arriba' + (G_IOS_OTRO ? ', arriba a la derecha' : ', abajo') + ').</li>'
+  else if (pl === 'iphone') h = '<p>En iPhone o iPad, en ' + (G_IOS_OTRO ? 'este navegador' : 'Safari') + ':</p><ol><li>' + (G_IOS_OTRO
+      ? 'Toca el botón <b>Compartir</b> <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg> (el cuadrado con la flecha hacia arriba, arriba a la derecha).'
+      : 'Toca <b>···</b> (los tres puntos de la barra de Safari) y después <b>Compartir</b> <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>. <small>En Safari antiguo o en iPad no hay «···»: el botón Compartir (el cuadrado con la flecha hacia arriba) está directamente en la barra.</small>')   // v3.29: Safari nuevo con «···»
+    + '</li>'
     + '<li>Baja y elige <b>«Añadir a pantalla de inicio»</b>.</li><li>Pulsa <b>«Añadir»</b>. Ya tienes el icono «CanterMaps».</li></ol>'
     + (G_IOS_OTRO ? '<p class="actu">Si no te sale esa opción, abre el enlace en Safari y hazlo allí.</p>' : '');
   else if (pl === 'dentro-de-app') h = '<p>Lo estás viendo dentro de otra app (WhatsApp, Instagram, Telegram…) y desde ahí no se puede guardar.</p>'
@@ -2394,6 +2771,42 @@ $('btnTopInst').onclick = async () => { gEvento('boton-instalar'); const pr = pr
   promptInst = null; try { pr.prompt(); const r = await pr.userChoice; gEvento(r && r.outcome === 'accepted' ? 'acepta' : 'rechaza'); if (r && r.outcome === 'accepted') guardado(); } catch (e) {} pintaInst(); };
 addEventListener('appinstalled', pintaInst); pintaInst();
 $('btnShare').onclick = () => { try { window.GC && GC.compartir('mapa'); } catch (e) {} comparte('Mapa de actividades', INVITA, MAPA_URL); };
+// ---------- v3.62 (2026-12-11, chat CanterMaps menú; encargo de Rafael 11:09): MENÚ ☰ ----------
+// La barra de arriba queda en buscador + ☰. Los botones de antes siguen en el DOM (ocultos en #topOld) y cada opción
+// del menú los pulsa, así se reutilizan sus manejadores (también el delegado de edicion.js para «➕»).
+(() => {
+  const D = $('menuD'), B = $('btnMenu'); if (!D || !B) return;
+  let push = false, tras = null;
+  const items = () => [...D.querySelectorAll('[role=menuitem]')].filter(x => !x.hidden);
+  const pinta = () => { const ti = $('btnTopInst'); D.querySelector('[data-mn=inst]').hidden = !!(ti && ti.hidden); };
+  function abre() { pinta(); D.hidden = false; B.setAttribute('aria-expanded', 'true');
+    try { history.pushState({cmMenu: 1}, ''); push = true; } catch (e) { push = false; }
+    setTimeout(() => { const i = items()[0]; if (i) i.focus(); }, 30); }
+  function fin() { D.hidden = true; B.setAttribute('aria-expanded', 'false'); const f = tras; tras = null; if (f) setTimeout(f, 0); else B.focus(); }
+  function cierra(f) { if (D.hidden) return; tras = f || null; if (push) { push = false; history.back(); } else fin(); }
+  addEventListener('popstate', () => { if (!D.hidden) { push = false; fin(); } });
+  B.onclick = abre; $('menuX').onclick = () => cierra();
+  D.addEventListener('click', e => { if (e.target === D) cierra(); });
+  D.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); cierra(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const l = items(), k = l.indexOf(document.activeElement); e.preventDefault();
+      const n = l[(k + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length]; if (n) n.focus(); }
+    if (e.key === 'Tab') { const l = [$('menuX'), ...items()], k = l.indexOf(document.activeElement);
+      if (e.shiftKey && k <= 0) { e.preventDefault(); l[l.length - 1].focus(); } else if (!e.shiftKey && k === l.length - 1) { e.preventDefault(); l[0].focus(); } } });
+  const ACC = {
+    act: () => $('btnAct').click(), prop: () => $('btnAnadir').click(), share: () => $('btnShare').click(), inst: () => $('btnTopInst').click(),
+    info: () => $('btnInfo').click(), lang: () => $('btnLang').click(),
+    nieve: () => { if (window.cmAludes && cmAludes.abre) cmAludes.abre(); else location.hash = '#aludes-meteo'; },
+    aviso: () => { if (window.cmAvisosMaterial) cmAvisosMaterial(); else location.hash = '#avisos-material'; } };
+  D.querySelectorAll('[data-mn]').forEach(b => { b.onclick = () => { const f = ACC[b.dataset.mn]; try { gEvento('menu-' + b.dataset.mn); } catch (e) {} cierra(f); }; });
+  // Avisos de material de los últimos 6 meses (misma regla que avisos-material.js): número en la opción y punto en ☰
+  const h6 = (() => { const d = new Date(); d.setMonth(d.getMonth() - 6); return d.toISOString().slice(0, 10); })();
+  fetch('avisos-material.json').then(r => r.json()).then(j => {
+    const n = (j.avisos || []).filter(a => !!a.fecha && (a.fecha.length === 7 ? a.fecha + '-31' : a.fecha) >= h6).length;
+    if (!n) return; const s = $('menuAvN'); s.textContent = n; s.title = n + (n === 1 ? ' aviso' : ' avisos') + ' de los últimos 6 meses'; s.hidden = false;
+    $('menuPto').hidden = false; B.setAttribute('aria-label', B.getAttribute('aria-label') + ' (' + n + (n === 1 ? ' aviso' : ' avisos') + ' de material recientes)');
+  }).catch(() => {});
+})();
 // v2.23: origen de un punto que no es de la tabla de España: x = agua/servicios/duchas, y<capa> = capas (escalada, montaña…), eu = fuera de España
 function origenLL(la, lo) {
   if (X.some(x => x.la === la && x.lo === lo)) return 'x';
@@ -2438,10 +2851,11 @@ function abreDesdeEnlace() {
     const s = q2.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}   // al recargar, mapa normal
   if ($('app').classList.contains('m-filtros')) ponModo('normal', false);
   if (id) {
+    const abre = p => { if (!p) { estado('El enlace apunta a un punto que ya no está en el mapa.'); return; }
+      fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); };
     const p = P.find(x => x.id === id);
-    if (!p) { estado('El enlace apunta a un punto que ya no está en el mapa.'); return; }
-    fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120);
-    return;
+    if (!p && extraHay()) { extraCarga().then(() => abre(P.find(x => x.id === id))); return; }   // v3.36: puede ser una cueva oculta aún sin bajar
+    abre(p); return;
   }
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(ll.trim());
   if (!m) return;
@@ -2456,7 +2870,9 @@ function abreDesdeEnlace() {
 async function abreLL(c, k, o) {
   const cerca = (la, lo) => distKm(c[0], c[1], la, lo) < 0.015, mejor = (arr, f) => { let b = null, bd = 1e9; for (const e of arr) { const [la, lo] = f(e); const d = distKm(c[0], c[1], la, lo); if (d < bd) { bd = d; b = e; } } return bd < 0.015 ? b : null; };
   const ir = (ll, html) => { abreFicha(html, ll, null); setTimeout(() => { map.invalidateSize(); map.setView(ll, Math.max(map.getZoom(), 15)); }, 120); return true; };
-  if (!k) { const p = mejor(P.filter(p => p.la != null && cerca(p.la, p.lo)), p => [p.la, p.lo]); if (p) { fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); return true; } }
+  if (!k) { let p = mejor(P.filter(p => p.la != null && cerca(p.la, p.lo)), p => [p.la, p.lo]);
+    if (!p && extraHay() && await extraCarga()) p = mejor(P.filter(p => p.x && cerca(p.la, p.lo)), p => [p.la, p.lo]);   // v3.36
+    if (p) { fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); return true; } }
   if (k === 'x') { if (await cargaCapas()) { const x = mejor(X, x => [x.la, x.lo]); if (x) return ir([x.la, x.lo], fichaX(x)); } return false; }
   if (k[0] === 'y' && k.length > 1) { if ((await Promise.all((k === 'yz' ? ['z', 'k'] : [k.slice(1)]).map(cargaY))).some(Boolean)) { const y = mejor(Y.filter(y => y.y === k.slice(1)), y => [y.la, y.lo]); if (y) return ir([y.la, y.lo], fichaY(y)); } return false; }
   if (!EUI && !(await euIndice())) return false;
@@ -2483,7 +2899,7 @@ function actSync() {
   [['z', A.has('s')], ['m', A.size > 0]].forEach(([v, on]) => { const e = document.querySelector('#yInt .cy[value=' + v + ']'); if (e && e.checked !== on) { e.checked = on; e.dispatchEvent(new Event('change')); } });
 }
 document.querySelectorAll('.act').forEach(e => e.addEventListener('change', actSync));
-if ($('leyIco2')) $('leyIco2').innerHTML = [['B', COL.azul, 'barranco (descensor en ocho)'], ['K', CUEVA, 'cueva (casco con frontal)'], ['Q', REFU, 'refugio'],
+if ($('leyIco2')) $('leyIco2').innerHTML = [['B', COL.azul, 'barranco (descensor en ocho)'], ['K', CUEVA, 'cueva (casco con frontal)'], ['Q', REFU, 'refugio'], ['N', NORD, 'esquí nórdico (estación o circuitos de fondo)'],
   ['T', COL.verde, 'camping'], ['G', XK.f.c, 'agua (grifo)'], ['V', XK.v.c, 'vaciado'], ['D', DU_AZ, 'ducha (consta que se puede usar)'], ['D', XK.h.c, 'ducha (sin constancia; lo normal es que sí)']]
   .map(([k, c, t]) => '<span style="white-space:nowrap">' + actSvg(k, c, 16) + ' ' + t + '</span>').join(' · ');   // v1.90
 if ($('leyIco')) $('leyIco').innerHTML = [['s', 'escalada (mosquetón)'], ['e', 'esquí de travesía'], ['r', 'raquetas'], ['a', 'alpinismo (crampón)'], ['c', 'crestas'], ['h', 'hielo y mixto'], ['f', 'vía ferrata (escalera)']]
@@ -2505,23 +2921,48 @@ function selGeoNombres() {   // v2.63: {ps: [ISO], rs: [[ISO, región]], ms: [[I
   if (!GS) return null; const iso = r => L0.paises[L0.regiones[r][0]][0];
   return {ps: [...GSEL.p].map(i => L0.paises[i][0]), rs: [...GSEL.r].map(r => [iso(r), L0.regiones[r][1]]), ms: [...GSEL.m].map(m => { const r = L0.municipios[m][0]; return [iso(r), L0.regiones[r][1], L0.municipios[m][1]]; })};
 }
-function selGuarda() {
+// v3.29 (lote de comentarios de los probadores: «las casillas de barrancos/cuevas/ferratas vuelven a marcarse aunque las desmarque»).
+// Causas encontradas y arreglos:
+//  · Lo que se tocaba ANTES de cargar los datos no se guardaba (SEL_LISTO falso) y después selRestaura / filActiva (1.ª vez) lo pisaban
+//    con lo guardado o con «todo encendido» → ahora se apunta qué casillas tocó la persona (SEL_TOCADAS) y la restauración no las toca.
+//  · selGuarda escribía en CADA aplicar() (se llama desde 35 sitios: capas que terminan de bajar, lugar…), así que otra pestaña o la app
+//    instalada abierta en segundo plano con la selección vieja volvía a escribir la suya y deshacía el cambio → ahora solo se escribe si la
+//    selección de ESTA página ha cambiado desde lo último que leyó o escribió (SEL_ULT), y se escucha «storage» para seguir a las demás.
+//  · Se guarda también al cambiar cualquier casilla (aunque falle aplicar) y al salir (pagehide / pestaña oculta).
+//  · Al cambiar de idioma (Google Traductor = otro sitio con otro almacén) la selección viaja en el enlace (#sel=…) y se recoge al llegar.
+//  · Se pide almacenamiento persistente (navigator.storage.persist) para que el navegador no lo borre por falta de espacio.
+//  Siguen pudiendo «volver» (no es fallo del código): Safari borra los datos de una web que no se abre en 7 días (salvo instalada en la
+//  pantalla de inicio), cantermaps.com y canterigeno.github.io guardan aparte, y el reinicio de capas cada FIL_DIAS días (orden de Rafael).
+let SEL_ULT = null;
+const SEL_TOCADAS = new Set();
+function selTexto() { const o = {v: 1, c: {}}; selCampos().forEach(e => { o.c[selClave(e)] = e.type === 'checkbox' ? (e.checked ? 1 : 0) : e.value; });
+  const g = selGeoNombres(); if (g) o.g = g; return JSON.stringify(o); }
+function selGuarda(forzar) {
   if (!SEL_LISTO || SEL_FUERA) return;
-  const o = {v: 1, c: {}}; selCampos().forEach(e => { o.c[selClave(e)] = e.type === 'checkbox' ? (e.checked ? 1 : 0) : e.value; });
-  const g = selGeoNombres(); if (g) o.g = g;
-  try { localStorage.setItem(SEL_K, JSON.stringify(o)); } catch (e) {}
+  let t; try { t = selTexto(); } catch (e) { return; }
+  if (!forzar && t === SEL_ULT) return;   // nada cambió en esta página: no pisar lo que otra pestaña haya guardado
+  SEL_ULT = t; try { localStorage.setItem(SEL_K, t); } catch (e) {}
 }
 function selRestaura() {   // una vez, con los datos ya cargados y antes del primer aplicar()
   if (SEL_LISTO) return; const v = selLee(); selMigra(v && v.c);
-  if (v && v.c) selCampos().forEach(e => { const k = selClave(e); if (!(k in v.c)) return;
+  if (v && v.c) selCampos().forEach(e => { const k = selClave(e); if (!(k in v.c) || SEL_TOCADAS.has(e)) return;
     if (e.type === 'checkbox') { const on = !!v.c[k]; if (e.checked === on) return; e.checked = on;
       if (e.classList.contains('cap') || e.classList.contains('cy') || e.classList.contains('act')) e.dispatchEvent(new Event('change')); }   // sin burbuja: solo baja la capa; aplicar() va después
     else if (!e.options) { if (typeof v.c[k] === 'string' && /^\d{0,3}$/.test(v.c[k])) e.value = v.c[k]; }   // v2.32: rápel desde/hasta
     else if ([...e.options].some(o => o.value === v.c[k])) e.value = v.c[k]; });
   if (FIL_TOCA) filActiva();   // v2.16
   SEL_LISTO = true; try { estadoGratis(); } catch (e) {}
-  if (FIL_TOCA) { selGuarda(); if (FIL_TOCA === 2) setTimeout(filAbre, 600); }
+  try { SEL_ULT = localStorage.getItem(SEL_K); } catch (e) {}
+  if (FIL_TOCA || SEL_TOCADAS.size) selGuarda(true);
+  if (FIL_TOCA === 2) setTimeout(filAbre, 600);
 }
+// v3.29: guardar al cambiar (y apuntar lo tocado antes de cargar), al salir, y seguir lo que guarden otras pestañas
+$('side').addEventListener('change', ev => { const e = ev.target; if (!e || !e.matches || !e.matches('input,select')) return;
+  if (!SEL_LISTO) SEL_TOCADAS.add(e); else selGuarda(); }, true);
+addEventListener('pagehide', () => selGuarda());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') selGuarda(); });
+addEventListener('storage', ev => { if (ev.key === SEL_K) SEL_ULT = ev.newValue; });   // la otra pestaña manda: esta no la pisa si no cambia nada
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); } catch (e) {}
 function selGeoIni() {   // lugar guardado (formato v2.63 o el antiguo {p, r, m, px}), en cuanto está lugares-admin.json
   const v = selLee(), g = v && v.g, L0 = GEO.L; if (!g || !L0 || GS) return;
   const ip = c => L0.paises.findIndex(p => p[0] === c && p[2]), ir = (c, n) => { const p = ip(c); return L0.regiones.findIndex(r => r[0] === p && r[1] === n && r[2]); };
@@ -2537,6 +2978,14 @@ function selGeoIni() {   // lugar guardado (formato v2.63 o el antiguo {p, r, m,
 }
 if ($('selReset')) $('selReset').onclick = () => { SEL_FUERA = true; try { localStorage.removeItem(SEL_K); } catch (e) {} location.reload(); };
 
+// v3.29: al cambiar de idioma (Google Traductor es otro sitio y otro almacén) la selección llega en «#sel=…»: se guarda aquí antes de nada
+// (y cuenta como visita ya hecha, para que no salte el «todo encendido» de la primera vez).
+(() => { try { const h = location.hash || ''; if (!h.startsWith('#sel=')) return;
+  const t = mudDeB64(h.slice(5)); const o = JSON.parse(t);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (!o || o.v !== 1 || typeof o.c !== 'object') return;
+  localStorage.setItem(SEL_K, t); if (localStorage.getItem('e114-filtros-reinicio') === null) localStorage.setItem('e114-filtros-reinicio', String(Date.now()));
+} catch (e) {} })();
 // ---------- E-114 v2.16 (ORDEN de Rafael 2026-12-05 09:46): CADA FIL_DIAS DÍAS SE VUELVEN A MOSTRAR TODAS LAS CAPAS ----------
 // Para que nadie se olvide de las duchas, el agua, la pernocta… La primera vez (sin selección guardada) se encienden todas sin aviso.
 // Después, cuando pasan FIL_DIAS días desde el último reinicio: se guarda la selección anterior (e114-filtros-anteriores), se vuelve a la de
@@ -2584,7 +3033,7 @@ let VMAP_MIA = VMAP_INI !== 'enlace';
     try { localStorage.setItem(VMAP_K, JSON.stringify({la: +c.lat.toFixed(5), lo: +c.lng.toFixed(5), z: map.getZoom()})); } catch (e) {} }, 400); }); }
 function filHoy() { try { return localStorage.getItem(FIL_AVISO) === valDia(Date.now()); } catch (e) { return false; } }
 function filActiva() {   // dentro de selRestaura, antes del primer aplicar()
-  selCampos().filter(e => e.type === 'checkbox' && e.matches(FIL_CAPAS) && !e.checked).forEach(e => {
+  selCampos().filter(e => e.type === 'checkbox' && e.matches(FIL_CAPAS) && !e.checked && !SEL_TOCADAS.has(e)).forEach(e => {   // v3.29: lo que la persona ya tocó, se respeta
     e.checked = true; if (!e.classList.contains('t')) e.dispatchEvent(new Event('change')); });
 }
 function filAbre() {
@@ -2682,7 +3131,7 @@ function novTexto(n, hoy) {
 }
 function novFuera(f) {   // v2.07: lo que hay fuera de España (la línea de siempre solo cuenta la tabla de España)
   if (!f) return '';
-  const p = [[f.barrancos, 'barrancos'], [f.ferratas, 'ferratas'], [f.cuevas, 'cuevas'], [f.escalada, 'zonas de escalada'], [f.montana, 'rutas de montaña'], [f.refugios, 'refugios'], [f.pernocta, 'pernocta']]
+  const p = [[f.barrancos, 'barrancos'], [f.ferratas, 'ferratas'], [f.cuevas, 'cuevas'], [f.escalada, 'zonas de escalada'], [f.montana, 'rutas de montaña'], [f.refugios, 'refugios'], [f.pernocta, 'pernocta'], [f.nordico, 'estaciones de esquí nórdico']]
     .filter(x => x[0] > 0).map(x => novMiles(x[0]) + ' ' + x[1]);
   return p.length ? 'Fuera de España: ' + p.join(' · ') : '';
 }
@@ -2722,7 +3171,7 @@ fetch('validaciones.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null
 //  · peso de cada móvil según su historial ACTUAL (el primer voto gana peso cuando luego vota en más sitios): 1 de base; +0,1 por sitio
 //    distinto (hasta +2); +1 si sus sitios están a más de 50 km entre sí (+0,5 si a más de 10 km); con 5 o más sitios todos en menos
 //    de 5 km (solo su zona) pesa la mitad; +0,5 a los votos con foto. Un voto nuevo cuenta siempre.
-function notasCalcula(filas) {   // v3.27f seguridad: tablas sin prototipo e ids peligrosos fuera (__proto__…)
+function notasCalcula(filas) {   // v3.31 seguridad: tablas sin prototipo e ids peligrosos fuera (__proto__…)
   const MALO = /^(__proto__|constructor|prototype)$/, ult = Object.create(null), hist = Object.create(null);
   for (const f of filas || []) { const d = String(f.d || ''); if (!d || MALO.test(d) || !Array.isArray(f.items)) continue;
     for (const it of f.items) { const id = String(it && it.id || ''); if (!id || MALO.test(id)) continue; const h = hist[d] || (hist[d] = Object.create(null));
@@ -2743,38 +3192,149 @@ addEventListener('load', () => setTimeout(() => { try { const u = window.CM_EDIC
     const filas = [].concat(a && a.ok && Array.isArray(a.filas) ? a.filas : [], b && b.ok && Array.isArray(b.filas) ? b.filas : []);
     if (!filas.length && !(a && a.ok)) return;
     filas.sort((x, y) => String(x.f).localeCompare(String(y.f)));
-    const M = notasCalcula(filas); for (const id in M) if (!/^(__proto__|constructor|prototype)$/.test(id)) VAL[id] = Object.assign(VAL[id] || {}, {st: M[id]}); window.NOTAS_FECHA = (b && b.fecha) || (a && a.fecha) || ''; }); } catch (e) {} }, 1500));
+    const M = notasCalcula(filas); for (const id in M) if (!/^(__proto__|constructor|prototype)$/.test(id)) VAL[id] = Object.assign(VAL[id] || {}, {st: M[id]}); window.NOTAS_FECHA = (b && b.fecha) || (a && a.fecha) || ''; try { comCarga(b && b.ok && Array.isArray(b.filas) ? b.filas : []); } catch (e) {} try { estCarga(b && b.ok && Array.isArray(b.filas) ? b.filas : []); } catch (e) {} }); } catch (e) {} }, 1500));
+// ---------- v3.32 (Rafael 2026-12-10 09:13): COMENTARIOS de usuarios en la ficha + «Denunciar» ----------
+// Salen los comentarios de «¿Fuiste?» que da el servidor (?a=leer&t=validacion) y SOLO los que traen «cid»: el servidor v5.3 se lo pone a los
+// que han pasado su filtro (sin teléfonos, correos ni enlaces; los que llevan insultos o tienen 2 denuncias no salen hasta que Rafael los
+// revise en el panel). Con un servidor más antiguo no sale ninguno. «Denunciar»: una vez por dispositivo y comentario (el servidor lo comprueba).
+let COMS = Object.create(null), COM_T0 = 0;
+const COM_DEN_K = 'cm-denunciados-v1', COM_MAX_FICHA = 8;
+function comDenLee() { try { const a = JSON.parse(localStorage.getItem(COM_DEN_K) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+function comCarga(filas) {
+  const M = Object.create(null), MALO = /^(__proto__|constructor|prototype)$/;
+  for (const f of filas || []) { if (!f || !Array.isArray(f.items)) continue;
+    for (const it of f.items) { if (!it || typeof it.com !== 'string' || !it.com.trim() || typeof it.cid !== 'string' || !/^G\d{12,20}:(\d{1,3}|t)$/.test(it.cid)) continue;
+      const id = String(it.id || ''); if (!id || MALO.test(id)) continue;
+      (M[id] || (M[id] = [])).push({c: it.com.trim().slice(0, 500), f: String(f.f || '').slice(0, 10), cid: it.cid, n: +it.nota >= 1 && +it.nota <= 5 ? Math.round(+it.nota) : 0}); } }
+  for (const id in M) M[id].sort((x, y) => y.f.localeCompare(x.f));   // lo más reciente arriba
+  COMS = M; comPinta();
+}
+function comPinta() {   // pone (o quita) el bloque de comentarios en la ficha abierta, si es la del último valCand
+  const cuerpo = $('fichaC0'); if (!cuerpo || $('ficha').hidden) return;
+  const viejo = cuerpo.querySelector('.ucom'); if (viejo) viejo.remove();
+  if (!VALCAND || !FICHA_LL) return;
+  if (Math.abs(FICHA_LL[0] - VALCAND.la) > 1e-6 || Math.abs(FICHA_LL[1] - VALCAND.lo) > 1e-6) { if (!FICHA || FICHA.la !== VALCAND.la || FICHA.lo !== VALCAND.lo) return; }
+  const L = COMS[VALCAND.a[0]]; if (!L || !L.length) return;
+  const den = comDenLee(), caja = document.createElement('div'); caja.className = 'ucom'; caja.dataset.id = VALCAND.a[0];
+  const t = document.createElement('b'); t.textContent = '💬 Comentarios de usuarios'; caja.appendChild(t);
+  for (const c of L.slice(0, COM_MAX_FICHA)) { const d = document.createElement('div'); d.className = 'uc1';
+    const p = document.createElement('span'); p.className = 'uct'; p.textContent = c.c; d.appendChild(p);
+    const m = document.createElement('small'); m.textContent = (c.n ? '★'.repeat(c.n) + ' · ' : '') + valFecha(c.f); d.appendChild(m);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ucden'; b.dataset.cid = c.cid; b.title = 'Avisar de que este comentario no debería estar aquí';
+    if (den.indexOf(c.cid) >= 0) { b.textContent = 'Denunciado ✓'; b.disabled = true; } else b.textContent = '⚑ Denunciar';
+    d.appendChild(b); caja.appendChild(d); }
+  const pie = document.createElement('small'); pie.className = 'ucpie'; pie.textContent = 'Opiniones de otros usuarios. Si alguna no debería estar aquí, pulsa «Denunciar» y la revisamos.'; caja.appendChild(pie);
+  const buz = cuerpo.querySelector('.fbuz'); if (buz) cuerpo.insertBefore(caja, buz); else cuerpo.appendChild(caja);
+  COM_T0 = Date.now();
+}
+async function comDenuncia(b) {
+  const cid = b.dataset.cid, srv = window.CM_EDICION && window.CM_EDICION.srv; if (!cid || !srv || b.disabled) return;
+  if (!confirm('¿Denunciar este comentario?\n\nÚsalo si es ofensivo, publicidad, lleva datos personales o no tiene que ver con el sitio. Lo revisaremos.')) return;
+  b.disabled = true; const antes = b.textContent; b.textContent = 'Enviando…';
+  let j = null;
+  try { j = await (await (window.CM_FETCH || fetch)(srv, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify({a: 'denunciar', cid, t: 'validacion', disp: dispositivo(), abierto_ms: Math.max(Date.now() - COM_T0, 1500), trampa: ''})})).json(); } catch (e) {}
+  if (j && j.ok) { const L = comDenLee(); if (L.indexOf(cid) < 0) L.push(cid); try { localStorage.setItem(COM_DEN_K, JSON.stringify(L.slice(-300))); } catch (e) {}
+    b.textContent = 'Denunciado ✓'; aviso('Gracias: revisaremos ese comentario.', 3500); return; }
+  b.disabled = false; b.textContent = antes;
+  aviso(j && j.error === 'limite' ? 'Has llegado al máximo de denuncias por hoy.' : j && j.error === 'cid' ? 'Ese comentario ya no está publicado.' : j && j.error === 'accion' ? 'Todavía no se puede denunciar desde aquí.' : 'No se ha podido enviar la denuncia. Inténtalo más tarde.', 4000);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.ucden'); if (b) comDenuncia(b); });
 function valDia(t) { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function valFecha(s) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
 function valIdX(x) { return x.osm || (x.k + '@' + x.la + ',' + x.lo); }
 function valIdEU(f) { return f[4] || (f[2] + '@' + f[0] + ',' + f[1]); }
 function valLee() { try { return JSON.parse(localStorage.getItem(VAL_VISTOS) || '{}') || {}; } catch (e) { return {}; } }
 function valGuarda(V) { try { localStorage.setItem(VAL_VISTOS, JSON.stringify(V)); } catch (e) {} }
-function valMira(id, k, n, tp, la, lo) {
-  if (!id || valNunca().has(id)) return; const V = valLee(), ahora = Date.now();   // v2.33: «nunca más» por ese punto
+// v3.33 (Rafael 2026-12-10 11:25): m = motivo por el que se arma: llegar («Cómo llegar»), cerca (pasó a < 300 m con su ubicación ya
+// encendida), coord (copió las coordenadas), comp (compartió la ficha), dias (abrió la ficha en 2 o más días), aqui («Estuve aquí»).
+// Los automáticos (cerca, coord, comp, dias) NO mueven un aviso que ya está esperando (ni su repregunta): un sitio, un aviso.
+const VAL_MOT = {llegar: 'pulsaste «Cómo llegar»', cerca: 'pasaste cerca', coord: 'copiaste sus coordenadas', comp: 'compartiste el sitio', dias: 'abriste su ficha varios días', aqui: 'pulsaste «Estuve aquí»'};
+function valMotivo(v) { return VAL_MOT[v && v.m] || VAL_MOT.llegar; }
+function valMira(id, k, n, tp, la, lo, m) {
+  m = VAL_MOT[m] ? m : 'llegar';
+  if (!id) return; if (valNunca().has(id)) { if (m !== 'aqui') return; try { localStorage.setItem(VAL_NUNCA, JSON.stringify([...valNunca()].filter(x => x !== id))); } catch (e) {} }   // v2.33: «nunca más» por ese punto (salvo «Estuve aquí»)
+  const V = valLee(), ahora = Date.now();
   for (const [i, v] of Object.entries(V)) if (!valViva(v, ahora)) delete V[i];   // se olvida lo viejo (salvo repregunta pendiente)
-  V[id] = Object.assign(V[id] || {}, {k, n: n || '', tp: tp || '', la, lo, t: ahora});
+  const o = V[id]; if (o && m !== 'llegar' && m !== 'aqui' && (o.ra || (o.t && o.rt !== o.t && ahora - o.t < VAL_DIAS * 864e5))) return false;
+  V[id] = Object.assign(V[id] || {}, {k, n: n || '', tp: tp || '', la, lo, t: ahora, m}); if (m === 'aqui') delete V[id].ra;
   const ks = Object.keys(V); if (ks.length > 200) ks.sort((a, b) => V[a].t - V[b].t).slice(0, ks.length - 200).forEach(i => delete V[i]);
-  valGuarda(V);
+  valGuarda(V); return true;
 }
 // v2.53 (Rafael 2026-12-08 00:40): el «¿Fuiste?» ya NO se arma al abrir la ficha, sino al pulsar «Cómo llegar» (a ese sitio o a uno de sus
 // parkings) dentro de la ficha; sale a las VAL_HORAS (48 h). La ficha abierta deja su candidato; el clic lo confirma si sigue siendo esa ficha.
 let VALCAND = null;
-function valCand(id, k, n, tp, la, lo) { VALCAND = {a: [id, k, n, tp, la, lo], la, lo}; }
+function valCand(id, k, n, tp, la, lo) { VALCAND = {a: [id, k, n, tp, la, lo], la, lo}; setTimeout(() => { try { comPinta(); } catch (e) {} try { valFichaBotones(); } catch (e) {} try { estPinta(); } catch (e) {} }, 0);   /* v3.32: comentarios de la ficha; v3.33: «Estuve aquí» */
+  try { valDias(id, VALCAND.a); } catch (e) {} }
+// ---------- v3.33 (Rafael 2026-12-10 11:25): más formas de armar el «¿Fuiste?» (misma espera de 48 h, una vez al día, repregunta a 15 días) ----------
+const VAL_FD = 'cm-ficha-dias-v1', VAL_CERCA_KM = 0.3;
+function valDias(id, a) {   // (3) ficha del mismo sitio abierta en 2 o más días distintos (solo en este móvil)
+  let M = {}; try { M = JSON.parse(localStorage.getItem(VAL_FD) || '{}') || {}; } catch (e) {}
+  if (/^(__proto__|constructor|prototype)$/.test(id)) return; const d = valDia(Date.now()), L = (Array.isArray(M[id]) ? M[id] : []).filter(x => x !== d); L.push(d); M[id] = L.slice(-5);
+  const ks = Object.keys(M); if (ks.length > 400) ks.sort((x, y) => String(M[x].slice(-1)).localeCompare(String(M[y].slice(-1)))).slice(0, ks.length - 400).forEach(k => delete M[k]);
+  try { localStorage.setItem(VAL_FD, JSON.stringify(M)); } catch (e) {}
+  if (M[id].length >= 2) valMira(...a, 'dias');
+}
+let VAL_CERCA_T = 0, VAL_CERCA_LL = null;
+function valCerca(la, lo, acc) {   // (1) con la ubicación YA encendida por el usuario: a menos de 300 m de un sitio. La posición no sale del móvil.
+  if (!(acc <= 300) || !isFinite(la) || typeof P === 'undefined' || !P.length) return; const ahora = Date.now();
+  if (VAL_CERCA_LL && ahora - VAL_CERCA_T < 20000 && distKm(la, lo, VAL_CERCA_LL[0], VAL_CERCA_LL[1]) < 0.1) return;
+  VAL_CERCA_T = ahora; VAL_CERCA_LL = [la, lo];
+  const dla = VAL_CERCA_KM / 111 * 1.2, dlo = dla / Math.max(0.2, Math.cos(la * Math.PI / 180));
+  for (const p of P) { if (!p.id || !VQ[p.t] || p.la == null || Math.abs(p.la - la) > dla || Math.abs(p.lo - lo) > dlo) continue;
+    if (distKm(la, lo, p.la, p.lo) <= VAL_CERCA_KM) valMira(p.id, 'P' + p.t, p.n, VQ_T[p.t], p.la, p.lo, 'cerca'); }
+}
+function valCandOk() {   // ¿la ficha abierta es la del último valCand? (también con uno de sus parkings abierto)
+  if (!VALCAND || !FICHA_LL || !$('ficha') || $('ficha').hidden) return false;
+  if (Math.abs(FICHA_LL[0] - VALCAND.la) > 1e-6 || Math.abs(FICHA_LL[1] - VALCAND.lo) > 1e-6) return !!(FICHA && FICHA.la === VALCAND.la && FICHA.lo === VALCAND.lo);
+  return true;
+}
+function valFichaBotones() {   // (4) «Estuve aquí» y (2) «Copiar coordenadas» en la ficha
+  const cuerpo = $('fichaC0'); if (!cuerpo) return; const vie = cuerpo.querySelector('.vaqui'); if (vie) vie.remove(); if (!valCandOk()) return;
+  const d = document.createElement('p'); d.className = 'vaqui';
+  d.innerHTML = '<button type="button" data-vaqui="1" title="Contestar ya las preguntas de este sitio">📍 Estuve aquí</button><button type="button" data-vcoord="1" title="Copiar la latitud y la longitud">📋 Copiar coordenadas</button>';
+  const buz = cuerpo.querySelector('.ucom') || cuerpo.querySelector('.fbuz'); if (buz) cuerpo.insertBefore(d, buz); else cuerpo.appendChild(d);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-vaqui],[data-vcoord]'); if (!b || !valCandOk()) return; const a = VALCAND.a;
+  if (b.dataset.vcoord) { const ll = FICHA_LL || [VALCAND.la, VALCAND.lo], t = (+ll[0]).toFixed(6) + ', ' + (+ll[1]).toFixed(6);
+    const ok = await copia(t); aviso(ok ? 'Coordenadas copiadas: ' + t : 'Coordenadas: ' + t, ok ? 2600 : 9000); valMira(...a, 'coord'); return; }
+  valMira(...a, 'aqui'); const V = valLee(); if (V[a[0]]) valAbre([[a[0], V[a[0]]]], true);
+});
+document.addEventListener('copy', () => { try { const s = getSelection(); if (s && s.anchorNode && $('ficha').contains(s.anchorNode) && String(s).trim() && valCandOk()) valMira(...VALCAND.a, 'coord'); } catch (e) {} });
+if ($('fichaSh')) $('fichaSh').addEventListener('click', () => { try { if (valCandOk()) valMira(...VALCAND.a, 'comp'); } catch (e) {} }, true);   // (2) compartir desde la ficha
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="google.com/maps/dir"]'); if (!a || !a.closest('#ficha') || !VALCAND) return;
   const ll = FICHA_LL; if (!ll || Math.abs(ll[0] - VALCAND.la) > 1e-6 || Math.abs(ll[1] - VALCAND.lo) > 1e-6) { if (!FICHA || FICHA.la !== VALCAND.la || FICHA.lo !== VALCAND.lo) return; }
-  valMira(...VALCAND.a); }, true);
+  valMira(...VALCAND.a, 'llegar'); }, true);
 const VAL_MINV = 3;   // ESTABLE: 3 votos (en la web de PRUEBAS, 1; Rafael 14:39) — NO copiar este valor al pasar a cantermaps.com
 // v2.39 preguntas cortas (tabla generada desde E-114-FUI2\preguntas.py): {tipo: [[código, pregunta, [respuestas]]]}
-const VQ = {"b": [["avance", "¿Se avanza bien?", ["Sin problema", "Algo de maleza", "Cuesta mucho", "Zarzal infernal"]], ["agua", "¿Llevaba agua?", ["Seco", "Charcos", "Poca", "Mucha"]], ["equipo", "Equipamiento", ["Bien", "Regular", "Mal"]], ["recom", "¿Lo recomiendas?", ["Sí", "No"]]], "c": [["aguac", "¿Agua dentro?", ["Seco", "Charcos", "Hay que mojarse", "Sifones"]], ["estrechos", "Pasos estrechos", ["Ninguno", "Alguno", "Muchos"]], ["instal", "Instalaciones o equipamiento", ["Bien", "Regular", "Mal", "No hay"]], ["acceso", "¿Acceso abierto?", ["Libre", "Cerrado", "Con permiso"]]], "f": [["cable", "Estado del cable", ["Bien", "Regular", "Mal"]], ["gente", "Gente", ["Tranquilo", "Normal", "Masificado"]], ["recom", "¿Lo recomiendas?", ["Sí", "No"]]], "p": [["cobertura", "Cobertura móvil", ["Buena", "Regular", "Sin cobertura"]], ["servicios", "Bares o servicios cerca", ["Al lado", "A menos de 1 km", "Lejos"]], ["aguap", "Punto de agua", ["Potable", "No potable", "No hay"]], ["grises", "Descarga de grises", ["Sí", "No"]], ["dormir", "¿Se pudo dormir?", ["Sí, tranquilo", "Con ruido", "Nos echaron", "Prohibido"]], ["llano", "Llano", ["Plano", "Algo inclinado", "Muy inclinado"]], ["limpieza", "Limpieza", ["Limpio", "Normal", "Sucio"]], ["gentep", "Gente", ["Solos", "Algunos", "Lleno"]]]};
+// v3.50: en barrancos, «avance», «agua» y «equipo» pasan a la ENCUESTA de barrancos (acceso, salida, agua, mojarse, caudal, instalaciones, con fecha)
+const VQ = {"b": [["recom", "¿Lo recomiendas?", ["Sí", "No"]]], "c": [["aguac", "¿Agua dentro?", ["Seco", "Charcos", "Hay que mojarse", "Sifones"]], ["estrechos", "Pasos estrechos", ["Ninguno", "Alguno", "Muchos"]], ["instal", "Instalaciones o equipamiento", ["Bien", "Regular", "Mal", "No hay"]], ["acceso", "¿Acceso abierto?", ["Libre", "Cerrado", "Con permiso"]]], "f": [["cable", "Estado del cable", ["Bien", "Regular", "Mal"]], ["gente", "Gente", ["Tranquilo", "Normal", "Masificado"]], ["recom", "¿Lo recomiendas?", ["Sí", "No"]]], "p": [["cobertura", "Cobertura móvil", ["Buena", "Regular", "Sin cobertura"]], ["servicios", "Bares o servicios cerca", ["Al lado", "A menos de 1 km", "Lejos"]], ["aguap", "Punto de agua", ["Potable", "No potable", "No hay"]], ["grises", "Descarga de grises", ["Sí", "No"]], ["dormir", "¿Se pudo dormir?", ["Sí, tranquilo", "Con ruido", "Nos echaron", "Prohibido"]], ["llano", "Llano", ["Plano", "Algo inclinado", "Muy inclinado"]], ["limpieza", "Limpieza", ["Limpio", "Normal", "Sucio"]], ["gentep", "Gente", ["Solos", "Algunos", "Lleno"]]]};
+// v3.33 (Rafael 2026-12-10 11:15 y 11:20): qué significa cada pregunta corta (se despliega con «ⓘ» junto a la pregunta y en «Más información»)
+const VQ_EXP = {avance: 'Si se avanza con facilidad por el cauce y la aproximación, o si la maleza, las zarzas o los bloques frenan mucho.',
+  agua: 'Cuánta agua bajaba por el barranco el día que fuiste (el caudal).', equipo: 'Estado de las instalaciones fijas: anclajes, reuniones y pasamanos.',
+  recom: 'Si se lo aconsejarías a otras personas que buscan una actividad así.',
+  aguac: 'Si dentro hay agua: charcos, tramos en los que hay que mojarse o sifones (pasos inundados que cortan el paso).',
+  estrechos: 'Gateras o pasos estrechos por los que hay que arrastrarse o pasar muy justo.',
+  instal: 'Lo instalado para avanzar: anclajes, cuerdas fijas, escalas, pasamanos (en cuevas turísticas, pasarelas y luz). «No hay» si no tiene nada.',
+  acceso: 'Si la entrada estaba libre para cualquiera, cerrada (verja, candado) o hay que pedir permiso.',
+  cable: 'Estado de la línea de vida (el cable), las grapas y los peldaños.', gente: 'Cuánta gente había en la vía.',
+  cobertura: 'Si había señal en el móvil para llamar o usar datos.', servicios: 'Si hay bares, tiendas o restaurantes cerca del sitio.',
+  aguap: 'Si hay un sitio para coger agua y si se puede beber.',
+  grises: 'Si hay un sitio para vaciar las aguas grises (las del fregadero y la ducha) de la furgoneta o autocaravana.',
+  dormir: 'Si se pudo pasar la noche sin problemas, con ruido, si os echaron o si hay señal de prohibido pernoctar.',
+  llano: 'Si el suelo es plano para aparcar y dormir sin calzos.', limpieza: 'Cómo estaba de limpio el sitio (basura, restos).', gentep: 'Cuántos vehículos o personas había.'};
 const VQ_T = {"b": "Barranco", "c": "Cueva", "f": "Vía ferrata", "p": "Pernocta"};
 function vqPinta(el) {   // una pregunta cada vez; el._q = respuestas; el._i = pregunta actual
   const L = VQ[el.dataset.t] || [], i = el._i || 0;
   if (i >= L.length) { const n = Object.keys(el._q || {}).length; el.innerHTML = `<div class="vqf">${n ? '✅ ¡Gracias! ' + n + ' respuesta' + (n === 1 ? '' : 's') + '. Pulsa «Enviar».' : 'Sin respuestas: no pasa nada. Pulsa «Enviar».'}</div>`; return; }
   const [c, t, o] = L[i];
-  el.innerHTML = `<small class="vqn">${i + 1}/${L.length}</small><b>${esc(t)}</b><div class="vqo">${o.map(r => `<button type="button" data-vq="${esc(c)}" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div><button type="button" class="vqs" data-vqs="1">Saltar</button>`;
+  const ex = VQ_EXP[c] || '';
+  el.innerHTML = `<small class="vqn">${i + 1}/${L.length}</small><b>${esc(t)}${ex ? ` <button type="button" class="vqi" data-vqi="1" aria-expanded="false" aria-label="Qué significa" title="Qué significa">ⓘ</button>` : ''}</b>${ex ? `<small class="vqe" hidden>${esc(ex)}</small>` : ''}<div class="vqo">${o.map(r => `<button type="button" data-vq="${esc(c)}" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div><button type="button" class="vqs" data-vqs="1">Saltar</button>`;
 }
 function vqClick(e) {
+  const bi = e.target.closest && e.target.closest('[data-vqi]');   // v3.33: «ⓘ» de la pregunta: despliega qué significa, sin pasar de pregunta
+  if (bi) { const x = bi.closest('.vq').querySelector('.vqe'); if (x) { x.hidden = !x.hidden; bi.setAttribute('aria-expanded', String(!x.hidden)); } return; }
   const b = e.target.closest && e.target.closest('[data-vq],[data-vqs]'); if (!b) return; const el = b.closest('.vq'); if (!el) return;
   if (b.dataset.vq) { el._q = el._q || {}; el._q[b.dataset.vq] = b.dataset.r; }
   el._i = (el._i || 0) + 1; vqPinta(el);
@@ -2810,7 +3370,7 @@ async function valManda() {   // v3.24: devuelve true si salió todo; lo que fal
     if (!x.uid) x.uid = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     let hecho = false;
     if (v5) { try {
-      const r = await fetch(srv, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a: 'guardar', t: 'validacion', uid: x.uid, disp: x.disp, abierto_ms: 60000,
+      const r = await (window.CM_FETCH || fetch)(srv, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a: 'guardar', t: 'validacion', uid: x.uid, disp: x.disp, abierto_ms: 60000,
         datos: {items: x.items, app: x.app, fecha: x.fecha, v: x.v, tipo: x.tipo}})});
       const j = await r.json(); if (j && j.ok && j.id) hecho = true;
       else if (j && ['campos', 'tipo', 'uid', 'disp'].indexOf(j.error) < 0) { quedan.push(x); continue; }   // límite, mantenimiento…: se reintenta
@@ -2818,36 +3378,216 @@ async function valManda() {   // v3.24: devuelve true si salió todo; lo que fal
     if (!hecho) { try { await fetch(FORM_URL, {method: 'POST', mode: 'no-cors', body: new URLSearchParams({[FORM_CAMPO]: JSON.stringify(x)})}); } catch (e) { quedan.push(x); } }
   }
   try { localStorage.setItem(VAL_COLA, JSON.stringify(quedan)); } catch (e) {}
+  if (quedan.length) { clearTimeout(VAL_MANDA_T); VAL_MANDA_T = setTimeout(valManda, 120000); }   // v3.29: la cola se reintenta sola cada 2 min (uid: sin duplicados)
   return !quedan.length;
 }
+var VAL_MANDA_T = null;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && valColaLee().length) valManda(); });
 let SRV_V5 = null;
 async function srvV5(u) { if (SRV_V5 !== null) return SRV_V5;
-  try { const j = await (await fetch(u + '?a=ping', {cache: 'no-cache'})).json(); SRV_V5 = !!(j && j.ok && j.v >= 5); } catch (e) { return false; }
+  try { const j = await (await (window.CM_FETCH || fetch)(u + '?a=ping', {cache: 'no-cache'})).json(); SRV_V5 = !!(j && j.ok && j.v >= 5); } catch (e) { return false; }
   return SRV_V5; }
-addEventListener('online', valManda);
-function valAbre(L) {
-  const d = $('validD'); if (!d || !L.length) return false;
-  $('validL').innerHTML = L.map(([id, v]) => `<div class="vit" data-id="${esc(id)}"><b>${esc(v.n || v.tp || 'Servicio')}</b><small>${esc(v.tp || '')} · lo miraste el ${esc(valFecha(valDia(v.t)))}${v.ra ? ' · te lo preguntamos otra vez (la última)' : ''}</small>
+addEventListener('online', valManda);   // v3.64: sin envío de croquis
+function valAbre(L, manual) {   // v3.33: manual = «Estuve aquí» (no gasta el aviso del día)
+  const d = $('validD'); if (!d || !L.length) return false; valVolverQuita();
+  $('validL').innerHTML = L.map(([id, v]) => `<div class="vit" data-id="${esc(id)}"><b>${esc(v.n || v.tp || 'Servicio')}</b><small>${esc(v.tp || '')} · ${esc(valMotivo(v))} el ${esc(valFecha(valDia(v.t)))}${v.ra ? ' · te lo preguntamos otra vez (la última)' : ''}</small>
+    <button type="button" class="vinf" data-vinf="1" aria-expanded="false">ⓘ Más información</button><div class="vinfc" hidden>${valInfo(id, v)}</div>
     <div class="vbt" data-q="fue"><button type="button" data-v="si">Sí</button><button type="button" data-v="no">No fui</button><button type="button" data-v="td">Todavía no</button></div>
-    <div class="vest" hidden>${/^P/.test(v.k) ? '' : `<small>¿Cómo estaba?</small><div class="vbt" data-q="est"><button type="button" data-v="bien">Bien</button><button type="button" data-v="regular">Regular</button><button type="button" data-v="cerrado">Cerrado o no existe</button><button type="button" data-v="precio">Precio distinto</button></div>`}
+    <div class="vest" hidden>${valAct(v.k) ? '' : `<small>¿Cómo estaba?</small><div class="vbt" data-q="est"><button type="button" data-v="bien">Bien</button><button type="button" data-v="regular">Regular</button><button type="button" data-v="cerrado">Cerrado o no existe</button><button type="button" data-v="precio">Precio distinto</button></div>`}
     <small>¿Qué nota le das? (opcional)</small><div class="vbt vnota" data-q="nota">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}" aria-label="${n} de 5">${'★'.repeat(n)}</button>`).join('')}</div>
     ${/^P/.test(v.k) && VQ[v.k.slice(1)] ? `<div class="vq" data-t="${esc(v.k.slice(1))}"></div>` : ''}
-    <input class="vcom" type="text" maxlength="200" placeholder="Comentario (opcional): precio, horario, estado…" aria-label="Comentario"></div></div>`).join('');
+    ${encHtml(id, v)}<input class="vcom" type="text" maxlength="200" placeholder="Comentario (opcional): precio, horario, estado…" aria-label="Comentario"></div></div>`).join('');   // v3.50: encuesta de escalada / barrancos
   $('validL').querySelectorAll('.vq').forEach(el => { el._i = 0; el._q = {}; vqPinta(el); });   // v2.39
   $('validL').querySelectorAll('.vbt button').forEach(b => b.onclick = () => {
     const g = b.parentNode; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     if (g.dataset.q === 'fue') g.parentNode.querySelector('.vest').hidden = b.dataset.v !== 'si';
   });
-  d.hidden = false; try { localStorage.setItem(VAL_DIA, valDia(Date.now())); } catch (e) {}   // una vez al día, aunque se cierre sin contestar
+  if (manual) $('validL').querySelectorAll('[data-q=fue] [data-v=si]').forEach(b => b.click());   // v3.50: «Estuve aquí» ya es «Sí» y abre la encuesta
+  d.hidden = false; if (!manual) try { localStorage.setItem(VAL_DIA, valDia(Date.now())); } catch (e) {}   // una vez al día, aunque se cierre sin contestar
   return true;
 }
-function valCierra() { if ($('validD')) $('validD').hidden = true; }
+function valCierra() { if ($('validD')) $('validD').hidden = true; valVolverQuita(); }
+// ---------- v3.50 (Rafael 2026-12-10 23:01 y 23:25): ENCUESTAS de ESCALADA y BARRANCOS dentro del «¿Fuiste?» ----------
+// Salen al contestar «Sí» (o con «📍 Estuve aquí», que ya marca «Sí»). Todo opcional, desplegables con «No lo sé» y «ⓘ» en cada pregunta.
+// · Escalada: SOLO lo que falta en la ficha o está marcado como estimado. Son DATOS: van como propuesta (enc.d) y no cambian el mapa solos.
+// · Barrancos: ESTADO con fecha (acceso, salida, agua, mojarse, caudal, instalaciones; enc.e) + datos que falten (parkings, combinación,
+//   tiempos). El estado sale en la ficha como «Último estado reportado — según usuarios», aparte de los datos de la fuente.
+// Viajan dentro del «¿Fuiste?» (tipo validacion del servidor: items JSON, ya admitido). v3.64: ya NO se pide ni se guarda enlace a croquis
+// (decisión de Rafael 2026-12-11 13:12); el tipo «encuesta» del servidor ya no hace falta.
+// Nada de lo que se escribe va a la analítica (solo «encuesta/z» o «encuesta/b»).
+const ENC_NS = 'No lo sé';
+const ENC_G = ['3', '4', '4+', '5', '5+', '6a', '6a+', '6b', '6b+', '6c', '6c+', '7a', '7a+', '7b', '7b+', '7c', '7c+', '8a', '8a+', '8b', '8b+', '8c', '8c+', '9a', '9a+'];
+const ENC_MIN = [['5', '< 5 min'], ['15', '5–15 min'], ['30', '15–30 min'], ['60', '30 min–1 h'], ['120', '1–2 h'], ['180', 'más de 2 h']];
+// [código, pregunta, [[valor, texto]…], explicación, ¿estado con fecha?]
+const ENC_Q = {
+  z: [['es', 'Tipo de escalada', [['d', 'Deportiva'], ['c', 'Clásica / autoprotección'], ['l', 'Varios largos'], ['b', 'Bloque (boulder)'], ['x', 'Mixta (deportiva y clásica)'], ['w', 'Psicobloc']], 'La escalada que se hace allí. Si hay de varios tipos, elige la principal.'],
+    ['ro', 'Roca', [['caliza', 'Caliza'], ['granito', 'Granito'], ['arenisca', 'Arenisca'], ['conglomerado', 'Conglomerado'], ['cuarcita', 'Cuarcita'], ['gneis', 'Gneis'], ['volcánica', 'Volcánica'], ['otra', 'Otra']], 'El tipo de roca de las paredes.'],
+    ['ori', 'Orientación', [['N', 'Norte (sombra)'], ['NE', 'Noreste'], ['E', 'Este (sol de mañana)'], ['SE', 'Sureste'], ['S', 'Sur (sol)'], ['SO', 'Suroeste'], ['O', 'Oeste (sol de tarde)'], ['NO', 'Noroeste'], ['var', 'Varias orientaciones']], 'Hacia dónde mira la pared: dice cuándo da el sol.'],
+    ['nv', 'Nº de vías (aproximado)', [['5', 'Menos de 10'], ['20', '10 a 30'], ['60', '30 a 100'], ['200', '100 a 300'], ['400', 'Más de 300']], 'Cuántas vías o problemas hay, a ojo.'],
+    ['gmin', 'Grado más fácil', ENC_G.map(g => [g, g]), 'La vía más fácil que viste (grado francés).'],
+    ['gmax', 'Grado más difícil', ENC_G.map(g => [g, g]), 'La vía más difícil que viste (grado francés).'],
+    ['lm', 'Altura o largos', [['10', 'Menos de 15 m'], ['20', '15 a 25 m'], ['35', '25 a 40 m'], ['50', 'Más de 40 m (un largo)'], ['L', 'Varios largos']], 'Lo que miden las vías: metros de un largo, o si son de varios largos.'],
+    ['eq', '¿Está equipada?', [['bien', 'Sí, bien equipada'], ['parcial', 'En parte o con seguros viejos'], ['no', 'No (autoprotección)']], 'Si las vías tienen chapas y reuniones fijas, y en qué estado.'],
+    ['ap', 'Aproximación', ENC_MIN, 'Lo que se tarda andando desde el coche hasta el pie de vía.'],
+    ['reg', 'Restricciones o cierres', [['no', 'No vi ninguna'], ['fechas', 'Sí, por fechas (aves, nidificación)'], ['prohib', 'Sí, prohibido o cerrado'], ['permiso', 'Hace falta permiso']], 'Carteles o normas que limiten escalar o acceder (aves, propiedad privada, espacio protegido).']],
+  b: [['acc', 'Acceso (aproximación)', [['limpio', 'Fácil y limpio'], ['veg', 'Algo de vegetación'], ['matorral', 'Mucho matorral («jabalinada»)'], ['machete', 'Hace falta machete o tijera'], ['perdido', 'Camino perdido']], 'Cómo está el camino desde el parking hasta la entrada del barranco.', 1],
+    ['sal', 'Salida (retorno)', [['limpio', 'Fácil y limpio'], ['veg', 'Algo de vegetación'], ['matorral', 'Mucho matorral («jabalinada»)'], ['machete', 'Hace falta machete o tijera'], ['perdido', 'Camino perdido']], 'Cómo está el camino de vuelta desde el final del barranco hasta el coche.', 1],
+    ['agua', 'Agua', [['seco', 'Seco del todo'], ['pozas', 'Pozas sueltas'], ['poca', 'Poca agua'], ['corriente', 'Agua corriente'], ['mucha', 'Mucha agua']], 'Cuánta agua había en el cauce el día que fuiste.', 1],
+    ['moj', '¿Hay que mojarse?', [['no', 'No'], ['evitable', 'Se puede evitar'], ['si', 'Sí, obligatorio (nado o caminar por el agua)']], 'Si hay pozas o tramos en los que no queda más remedio que meterse en el agua.', 1],
+    ['cau', 'Nivel del caudal', [['seco', 'Seco'], ['bajo', 'Bajo'], ['medio', 'Medio'], ['alto', 'Alto'], ['peligro', 'Peligroso']], 'La fuerza del agua: con caudal alto o peligroso los rápeles y saltos se complican mucho.', 1],
+    ['ins', 'Instalaciones', [['bien', 'Bien'], ['dudosa', 'Alguna dudosa'], ['mal', 'Mal, hay que reequipar']], 'Estado de los anclajes, reuniones y pasamanos.', 1],
+    ['comb', '¿Hace falta combinación de coches?', [['s', 'Sí'], ['n', 'No (se vuelve andando)']], 'Si hay que dejar un coche abajo, en la salida, porque la vuelta a pie es larga o no existe.'],
+    ['ta', 'Tiempo de aproximación', ENC_MIN, 'Desde el parking de arriba hasta la entrada.'],
+    ['td', 'Tiempo de descenso', [['60', 'Menos de 1 h'], ['120', '1–2 h'], ['180', '2–3 h'], ['300', '3–5 h'], ['400', 'Más de 5 h']], 'Lo que se tarda en bajar el barranco, de la entrada a la salida.'],
+    ['tr', 'Tiempo de retorno', ENC_MIN, 'Desde la salida del barranco hasta el coche.']]
+};
+const ENC_EST = {acc: 1, sal: 1, agua: 1, moj: 1, cau: 1, ins: 1};
+const ENC_PEND = 'cm-enc-pend-v1', ENC_MIOS = 'cm-enc-mios-v1';
+function encTipo(k) { return k === 'Z' ? 'z' : k === 'Pb' || k === 'Yb' ? 'b' : ''; }
+function valAct(k) { return /^P/.test(k) || k === 'Z' || k === 'Yb'; }   // actividades: sin «¿cómo estaba?» de servicio
+function zVid(y) { return 'Z:' + (y.c2c ? 'c2c-' : '') + (y.osm || (y.la + ',' + y.lo)); }
+function encZona(id) { return typeof Y !== 'undefined' ? Y.find(y => y.y === 'z' && zVid(y) === id) || null : null; }
+function encEstim(y, c) {   // ¿el dato está marcado como estimado? (otra tarea de 2026-12-10 añade roca y orientación estimadas)
+  const x = y.x || {}, e = x.est || x.estim || y.est || '';
+  const L = typeof e === 'string' ? e.split(/[\s,;]+/) : Array.isArray(e) ? e.map(String) : Object.keys(e || {});
+  if ((c === 'ro' && y.roe) || (c === 'ori' && y.ore)) return true;   // v3.51: roe / ore = roca / orientación estimadas (IGME, MDT IGN)
+  return L.includes(c) || !!(x[c + 'E'] || x[c + '_est'] || y[c + 'E']) || /estimad|≈|\?$/.test(String(y[c] || ''));
+}
+function encFaltan(t, id, k) {   // qué preguntas de datos hacen falta en ESA ficha (el estado de barranco se pregunta siempre)
+  const Q = ENC_Q[t] || [];
+  if (t === 'z') { const y = encZona(id); if (!y) return Q.map(q => q[0]);
+    const d = zDat(y), x = y.x || {}, f = {es: !y.es, ro: !y.ro, ori: !y.ori, nv: !y.nv || !!y.nva, gmin: !y.gmin || !!y.gap, gmax: !y.gmax || !!y.gap, lm: !y.lm, eq: !x.eq, ap: !d.ap && !y.ac, reg: !d.reg};
+    return Q.map(q => q[0]).filter(c => f[c] || (c === 'ro' || c === 'ori') && encEstim(y, c)); }
+  const p = /^P/.test(k) && typeof P !== 'undefined' ? P.find(x => x.id === id) : null, yb = k === 'Yb' && typeof Y !== 'undefined' ? Y.find(y => y.y === 'b' && 'OC' + y.id === id) : null, o = p || yb || {};
+  return Q.map(q => q[0]).filter(c => ENC_EST[c] || (c === 'comb' ? !o.comb : (c === 'ta' || c === 'td' || c === 'tr') ? o[c] == null || o[c] === '' : true));
+}
+function encPkFalta(t, id, k) {   // [arriba, abajo] o [parking] que falta
+  if (t === 'z') { const y = encZona(id); return y && zDat(y).pk ? [] : ['z']; }
+  const p = /^P/.test(k) && typeof P !== 'undefined' ? P.find(x => x.id === id) : null, yb = k === 'Yb' && typeof Y !== 'undefined' ? Y.find(y => y.y === 'b' && 'OC' + y.id === id) : null;
+  if (p) return [!p.ps ? 's' : '', !p.pi && !String(p.comb || '').startsWith('n') ? 'i' : ''].filter(Boolean);
+  if (yb) return [!yb.ps ? 's' : '', !yb.pi ? 'i' : ''].filter(Boolean);
+  return ['s', 'i'];
+}
+function encHtml(id, v) {
+  const t = encTipo(v.k); if (!t) return '';
+  const fal = new Set(encFaltan(t, id, v.k)), Q = ENC_Q[t].filter(q => fal.has(q[0])), pk = encPkFalta(t, id, v.k), hoy = valDia(Date.now());
+  const fila = ([c, l, o, ex]) => `<div class="encf"><label><span>${esc(l)} <button type="button" class="vqi" data-enci="1" aria-expanded="false" aria-label="Más información" title="Más información">ⓘ</button></span>
+    <select data-enc="${esc(c)}"><option value="">—</option>${o.map(([a, b]) => `<option value="${esc(a)}">${esc(b)}</option>`).join('')}<option value="ns">${ENC_NS}</option></select></label><small class="vqe" hidden>${esc(ex)}</small></div>`;
+  const est = Q.filter(q => q[4]), dat = Q.filter(q => !q[4]);
+  const pkN = {s: t === 'b' ? '🅿️↑ Parking de arriba' : '', i: '🅿️↓ Parking de abajo', z: '🅿️ Parking'};
+  const pkB = pk.length ? `<div class="encpk"><small>¿Sabes dónde se aparca? (opcional)</small>${pk.map(x => `<button type="button" data-encpk="${x}">${pkN[x]}: 📍 Marcar</button>`).join('')}<small class="encpkok" hidden></small></div>` : '';
+  if (!Q.length && !pk.length) return '';   // v3.64: sin el campo de croquis, la zona sin preguntas no saca caja vacía
+  return `<div class="enc" data-t="${t}"><b class="enct">${t === 'b' ? '🌊 ¿Cómo estaba el barranco?' : '🧗 Ayúdanos con lo que falta de esta zona'}</b>
+    <small class="encs">${t === 'b' ? 'Todo opcional. El estado sale en la ficha con su fecha («según usuarios»); los datos los revisamos antes de ponerlos.' : 'Todo opcional. Solo preguntamos lo que no tenemos o es estimado; lo revisamos antes de ponerlo en el mapa.'}</small>
+    ${est.length ? `<div class="encg">${est.map(fila).join('')}</div><label class="encfd">Fecha en que fuiste <input type="date" data-encfd="1" max="${hoy}" value="${esc(valDia(v.t))}"></label>` : ''}
+    ${dat.length ? `<div class="encg">${dat.map(fila).join('')}</div>` : ''}${pkB}
+    </div>`;
+}
+function encLee(el) {   // → {t, fd?, e?, d?} o null si no contestó nada
+  const box = el.querySelector('.enc'); if (!box) return null; const t = box.dataset.t, e = {}, d = {};
+  box.querySelectorAll('select[data-enc]').forEach(s => { const v = s.value, c = s.dataset.enc; if (!v || v === 'ns') return; const ok = (ENC_Q[t].find(q => q[0] === c) || [, , []])[2].some(o => o[0] === v); if (!ok) return; (ENC_EST[c] && t === 'b' ? e : d)[c] = v; });
+  if (box._pk) for (const k in box._pk) d['pk_' + k] = box._pk[k];
+  const out = {t}; if (Object.keys(e).length) { out.e = e; const fd = (box.querySelector('[data-encfd]') || {}).value || ''; out.fd = /^\d{4}-\d\d-\d\d$/.test(fd) && fd <= valDia(Date.now()) ? fd : valDia(Date.now()); }
+  if (Object.keys(d).length) out.d = d;
+  return out.e || out.d ? out : null;   // v3.64: ya no se recoge enlace a croquis
+}
+// Parking desde la encuesta: barrancos de la tabla → el «📍 Marcar parking» de siempre (se esconde el «¿Fuiste?» con «↩ Volver»);
+// escalada y OpenCanyon → la posición GPS del móvil en ese momento, solo si la pide (la ubicación va como propuesta de parking, nada más).
+function encPk(b) {
+  const it = b.closest('.vit'), box = b.closest('.enc'), id = it.dataset.id, v = valLee()[id], k = b.dataset.encpk; if (!v) return;
+  if (/^P/.test(v.k) && typeof marcaParking === 'function' && P.find(x => x.id === id)) { const e = encLee(it); try { sessionStorage.setItem('cm-enc-borr', JSON.stringify({id, e})); } catch (x) {}
+    $('validD').hidden = true; let vb = $('validVolver');
+    if (!vb) { vb = document.createElement('button'); vb.id = 'validVolver'; vb.type = 'button'; vb.textContent = '↩ Volver a «¿Fuiste?»'; vb.onclick = () => { valVolverQuita(); $('validD').hidden = false; }; document.body.appendChild(vb); }
+    vb.hidden = false; marcaParking(id, k); return; }
+  const ok = box.querySelector('.encpkok'); if (!navigator.geolocation) { ok.hidden = false; ok.textContent = 'Este móvil no da la ubicación.'; return; }
+  ok.hidden = false; ok.textContent = '📡 Buscando tu GPS… (ponte en el parking)';
+  navigator.geolocation.getCurrentPosition(pos => { const {latitude: la, longitude: lo, accuracy: ac} = pos.coords, dk = distKm(la, lo, v.la, v.lo);
+    if (dk > 10) { ok.textContent = '⛔ Estás a ' + dk.toFixed(1) + ' km del sitio: no parece su parking. No se guarda.'; return; }
+    box._pk = Object.assign(box._pk || {}, {[k]: [+la.toFixed(5), +lo.toFixed(5), Math.round(ac)]}); ok.textContent = '✅ Parking apuntado (±' + Math.round(ac) + ' m). Se envía con «Enviar».'; },
+    () => { ok.textContent = 'No se ha podido leer tu GPS.'; }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
+}
+function encClick(e) {
+  const i = e.target.closest && e.target.closest('[data-enci]'); if (i) { const f = i.closest('.encf'), x = f && (f.querySelector('.vqe') || (f.nextElementSibling && f.nextElementSibling.classList.contains('vqe') ? f.nextElementSibling : null)); if (x) { x.hidden = !x.hidden; i.setAttribute('aria-expanded', String(!x.hidden)); } e.preventDefault(); return; }
+  const b = e.target.closest && e.target.closest('[data-encpk]'); if (b) encPk(b);
+}
+// v3.64 (Rafael 2026-12-11 13:12): CanterMaps NO guarda croquis («no es para eso la web»). Se quita el campo «Enlace a un croquis» de la
+// encuesta de escalada y la cola local cm-enc-pend-v1 (lo que hubiera guardado en el móvil se borra sin enviarlo). A futuro: que los
+// croquis los guarden las webs externas y CanterMaps enlace a ellas.
+function encPendBorra() { try { localStorage.removeItem(ENC_PEND); } catch (e) {} }
+// «Último estado reportado» en la ficha del barranco: lo de los usuarios (servidor + lo que mandó este móvil), separado de la fuente
+let ESTS = Object.create(null);
+const ENC_TX = {}; for (const t in ENC_Q) for (const [c, , o] of ENC_Q[t]) ENC_TX[c] = Object.fromEntries(o);
+function estCarga(filas) {
+  const M = Object.create(null), MALO = /^(__proto__|constructor|prototype)$/;
+  for (const f of filas || []) { if (!f || !Array.isArray(f.items)) continue;
+    for (const it of f.items) { const en = it && it.enc; if (!en || en.t !== 'b' || !en.e || typeof en.e !== 'object') continue; const id = String(it.id || ''); if (!id || MALO.test(id)) continue;
+      const e = {}; for (const c in ENC_EST) if (ENC_TX[c][en.e[c]]) e[c] = en.e[c]; if (!Object.keys(e).length) continue;
+      const fd = /^\d{4}-\d\d-\d\d$/.test(en.fd || '') ? en.fd : String(f.f || '').slice(0, 10);
+      (M[id] || (M[id] = [])).push({fd, e, cid: typeof it.ecid === 'string' && /^G\d{12,20}:(\d{1,3}|e\d{1,3})$/.test(it.ecid) ? it.ecid : ''}); } }
+  ESTS = M; estPinta();
+}
+function estMios(id) { try { const M = JSON.parse(localStorage.getItem(ENC_MIOS) || '{}') || {}; return Array.isArray(M[id]) ? M[id] : []; } catch (e) { return []; } }
+function estPinta() {
+  const cuerpo = $('fichaC0'); if (!cuerpo || $('ficha').hidden) return; const viejo = cuerpo.querySelector('.uest'); if (viejo) viejo.remove();
+  if (!valCandOk() || encTipo(VALCAND.a[1]) !== 'b') return; const id = VALCAND.a[0];
+  const L = (ESTS[id] || []).concat(estMios(id).map(x => Object.assign({mio: 1}, x))).sort((a, b) => b.fd.localeCompare(a.fd)); if (!L.length) return;
+  const txt = e => Object.keys(ENC_EST).filter(c => e[c]).map(c => ({acc: 'Acceso', sal: 'Salida', agua: 'Agua', moj: 'Mojarse', cau: 'Caudal', ins: 'Instalaciones'})[c] + ': ' + ENC_TX[c][e[c]]).join(' · ');
+  const ult = L.filter(x => valDia(Date.now()) >= x.fd).slice(0, 3);
+  const choca = ult.length > 1 && ['acc', 'sal', 'agua', 'cau'].some(c => new Set(ult.map(x => x.e[c]).filter(Boolean)).size > 1);
+  const mostrar = choca ? ult : ult.slice(0, 1), caja = document.createElement('div'); caja.className = 'uest';
+  const h = document.createElement('b'); h.textContent = '🌊 Último estado reportado'; caja.appendChild(h);
+  const s = document.createElement('small'); s.className = 'uestsub'; s.textContent = 'Según usuarios, no según la fuente. Cambia con el tiempo y la lluvia: compruébalo antes de ir.' + (choca ? ' Hay reportes distintos: salen los últimos con su fecha.' : ''); caja.appendChild(s);
+  for (const x of mostrar) { const d = document.createElement('div'); d.className = 'ue1'; const f = document.createElement('b'); f.textContent = 'Según usuarios, ' + valFecha(x.fd) + (x.mio ? ' (tu reporte)' : '') + ': '; d.appendChild(f);
+    d.appendChild(document.createTextNode(txt(x.e)));
+    if (x.cid) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ucden'; b.dataset.cid = x.cid; b.textContent = comDenLee().indexOf(x.cid) >= 0 ? 'Denunciado ✓' : '⚑ Denunciar'; b.disabled = comDenLee().indexOf(x.cid) >= 0; d.appendChild(document.createTextNode(' ')); d.appendChild(b); }
+    caja.appendChild(d); }
+  const ref = cuerpo.querySelector('.ucom') || cuerpo.querySelector('.vaqui') || cuerpo.querySelector('.fbuz'); if (ref) cuerpo.insertBefore(caja, ref); else cuerpo.appendChild(caja);
+}
+// v3.33 (Rafael 2026-12-10 11:15 y 11:20): «ⓘ Más información» en cada sitio del «¿Fuiste?»: qué tipo de sitio es, nombre, municipio/zona,
+// cuándo se pulsó «Cómo llegar», coordenadas, enlace a la fuente, qué significa cada pregunta y «Ver en el mapa» (abre su ficha; el diálogo
+// se esconde sin perder lo contestado y un botón «↩ Volver a ¿Fuiste?» lo trae de vuelta).
+const VAL_PT = {ac: 'Área de autocaravanas', cam: 'Camping', nat: 'Zona natural / acampada'};
+function valPunto(id, v) { return /^P/.test(v.k) && typeof P !== 'undefined' ? P.find(x => x.id === id) || null : null; }
+function valInfo(id, v) {
+  const p = valPunto(id, v), F = [];
+  const tipo = p ? (BNOM[p.t] || v.tp || '') + (p.t === 'p' && VAL_PT[p.pt] ? ' · ' + VAL_PT[p.pt] : '') : (v.tp || '');
+  F.push(['Qué es', (tipo ? tipo + ' · ' : '') + (v.n || (p && p.n) || '(sin nombre)')]);
+  if (p) { const mu = p.g != null && GEO.L ? geoTexto(p.g) : ''; if (p.z) F.push(['Zona', p.z]); if (mu) F.push(['Municipio', mu]);
+    if (p.pr && !String(p.z || '').includes(p.pr)) F.push(['Provincia', p.pr + (p.cc ? ' (' + p.cc + ')' : '')]); }
+  const d = new Date(v.t); F.push(['Por qué te lo preguntamos', valMotivo(v).replace(/^./, c => c.toUpperCase()) + ' el ' + valFecha(valDia(v.t)) + ' a las ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')]);
+  if (v.ra) F.push(['Contestaste «No fui» o «Todavía no»', valFecha(valDia(v.ra))]);
+  const ll = isFinite(v.la) && isFinite(v.lo) ? (+v.la).toFixed(5) + ', ' + (+v.lo).toFixed(5) : '';
+  if (ll) F.push(['Coordenadas', ll]);
+  let fu = []; try { if (p) fu = enlacesFuente(p).slice(0, 3).map(x => [x.u, x.n]); } catch (e) {}
+  const osm = /^([nwr])(\d+)$/.exec(id); if (!fu.length && osm) fu = [['https://www.openstreetmap.org/' + {n: 'node', w: 'way', r: 'relation'}[osm[1]] + '/' + osm[2], 'OpenStreetMap']];
+  const Q = /^P/.test(v.k) ? VQ[v.k.slice(1)] || [] : [];
+  return `<table>${F.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`
+    + (fu.length ? `<div class="vinff">Fuente: ${fu.map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</div>` : '')
+    + (Q.length ? `<details class="vinfq"><summary>Qué significa cada pregunta</summary><dl>${Q.map(([c, t]) => `<dt>${esc(t)}</dt><dd>${esc(VQ_EXP[c] || '')}</dd>`).join('')}</dl></details>` : '')
+    + (ll ? `<button type="button" class="vinfm" data-vmapa="${esc(id)}">🗺️ Ver en el mapa</button>` : '');
+}
+function valVolverQuita() { const b = $('validVolver'); if (b) b.hidden = true; }
+function valVerMapa(id) {
+  const v = valLee()[id]; if (!v || !isFinite(v.la)) return;
+  $('validD').hidden = true;   // se esconde sin borrar lo contestado
+  let b = $('validVolver');
+  if (!b) { b = document.createElement('button'); b.id = 'validVolver'; b.type = 'button'; b.textContent = '↩ Volver a «¿Fuiste?»';
+    b.onclick = () => { valVolverQuita(); $('validD').hidden = false; }; document.body.appendChild(b); }
+  b.hidden = false;
+  try { if ($('app').classList.contains('m-filtros')) ponModo('normal', false); } catch (e) {}
+  const c = [+v.la, +v.lo], p = valPunto(id, v);
+  if (p) { fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); return; }
+  const marca = () => { FICHA_LL = c; selMk.setLatLng(c); if (!map.hasLayer(selMk)) selMk.addTo(map); setTimeout(() => { map.invalidateSize(); map.setView(c, 16); }, 120); };
+  const osm = /^[nwr]\d+$/.test(id) ? id : '';
+  Promise.resolve(/^P/.test(v.k) ? false : abreLL(c, 'x', osm)).then(ok => ok || abreLL(c, '', osm)).then(ok => { if (!ok) marca(); }).catch(marca);
+}
 function valEnvia() {
   const V = valLee(), items = [];
   $('validL').querySelectorAll('.vit').forEach(el => {
     const id = el.dataset.id, v = V[id]; if (!v) return;
     const fue = (el.querySelector('[data-q=fue] .on') || {}).dataset?.v, est = (el.querySelector('[data-q=est] .on') || {}).dataset?.v;
-    const act = /^P/.test(v.k);   // v2.39: actividad o pernocta (sin «¿cómo estaba?» de servicio)
+    const act = valAct(v.k);   // v3.50: también escalada (Z) y barrancos de OpenCanyon (Yb)
+    const en = fue === 'si' ? encLee(el) : null;   // v3.50: encuesta   // v2.39: actividad o pernocta (sin «¿cómo estaba?» de servicio)
     if (!fue || (fue === 'si' && !est && !act)) return;   // sin contestar: se puede volver a preguntar otro día
     v.rt = v.t;   // contestado: no se repite esta visita
     if (fue === 'si') delete v.ra;
@@ -2856,7 +3596,9 @@ function valEnvia() {
     gcEv('fuiste/' + fue + (est ? '-' + est : ''), '¿Fuiste? ' + fue);   // v2.19
     const nota = +((el.querySelector('[data-q=nota] .on') || {}).dataset?.v || 0);   // v2.35: estrellas 1–5 (opcional)
     const vq = el.querySelector('.vq'), q = vq && vq._q && Object.keys(vq._q).length ? vq._q : null;   // v2.39
-    if (fue === 'si') items.push(Object.assign({id, k: v.k, n: v.n, la: v.la, lo: v.lo, visto: valDia(v.t), est: est || (act ? 'fui' : ''), com: (el.querySelector('.vcom').value || '').trim().slice(0, 200)}, nota >= 1 && nota <= 5 ? {nota} : {}, q ? {q} : {}));
+    if (fue === 'si') items.push(Object.assign({id, k: v.k, n: v.n, la: v.la, lo: v.lo, visto: valDia(v.t), est: est || (act ? 'fui' : ''), com: (el.querySelector('.vcom').value || '').trim().slice(0, 200)}, nota >= 1 && nota <= 5 ? {nota} : {}, q ? {q} : {}, en && (en.e || en.d) ? {enc: Object.assign({t: en.t}, en.e ? {e: en.e, fd: en.fd} : {}, en.d ? {d: en.d} : {})} : {}));
+    if (en) { gcEv('encuesta/' + en.t, 'Encuesta ' + (en.t === 'b' ? 'barranco' : 'escalada'));   // sin nada de lo escrito
+      if (en.e) { try { const M = JSON.parse(localStorage.getItem(ENC_MIOS) || '{}') || {}; M[id] = [{fd: en.fd, e: en.e}].concat(Array.isArray(M[id]) ? M[id] : []).slice(0, 3); localStorage.setItem(ENC_MIOS, JSON.stringify(M)); } catch (e) {} } }
   });
   valGuarda(V);
   if (items.length) {
@@ -2872,10 +3614,14 @@ if ($('validD')) {
   // v3.24 (Rafael 2026-12-08 18:09, informe Dot): SOLO «Enviar» envía. La ✕, «Ahora no», tocar fuera o Escape cierran SIN enviar
   // (lo no enviado se puede volver a preguntar otro día). Antes (v2.39) cerrar también enviaba lo contestado.
   $('validOk').onclick = valEnvia; $('validX').onclick = valCierra; $('validNo').onclick = valCierra;
-  $('validL').addEventListener('click', vqClick);   // v2.39: burbuja de preguntas
+  $('validL').addEventListener('click', vqClick);
+  $('validL').addEventListener('click', encClick);   // v3.50: «ⓘ» y parking de la encuesta   // v2.39: burbuja de preguntas
+  $('validL').addEventListener('click', e => {   // v3.33: «ⓘ Más información» y «Ver en el mapa»
+    const i = e.target.closest && e.target.closest('[data-vinf]'); if (i) { const c = i.nextElementSibling; c.hidden = !c.hidden; i.setAttribute('aria-expanded', String(!c.hidden)); return; }
+    const m = e.target.closest && e.target.closest('[data-vmapa]'); if (m) valVerMapa(m.dataset.vmapa); });
   $('validD').addEventListener('click', e => { if (e.target === $('validD')) valCierra(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('validD').hidden) valCierra(); });
-  setTimeout(valManda, 5000);
+  setTimeout(valManda, 5000); encPendBorra();   // v3.64: sin croquis; se borra la cola vieja de croquis del móvil
   let intentos = 0;
   const valMira0 = () => {
     if (filHoy()) return;   // v2.16: el día del reinicio de filtros no se pregunta
@@ -3048,17 +3794,29 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
 // iOS no tiene botón de instalar: se hace en Safari con Compartir → «Añadir a pantalla de inicio» → «Añadir». Esta pantalla lo explica con dos
 // pasos grandes y una animación en bucle (6 fotogramas de 1,7 s, SVG + CSS, sin vídeo ni red) sincronizada con el paso resaltado.
 const IOS_IPAD = /iPad/.test(UAg) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let IOS_T = null, IOS_F = 1;
+// v3.29 (lote de comentarios de los probadores): en el Safari NUEVO del iPhone (iOS 26) «Compartir» está dentro del menú «···» (tres puntos)
+// de la barra: pasos «···» → Compartir → «Añadir a pantalla de inicio», con un fotograma más en la animación (el menú, data-f='m').
+// Es lo que sale por defecto en el iPhone con Safari; «¿No ves los tres puntos? Pasos de Safari antiguo» vuelve a la guía anterior
+// (Compartir directamente en la barra), que sigue siendo la de iPad y la de Chrome/Firefox/Edge de iPhone.
+let IOS_T = null, IOS_F = 1, IOS_NVO = false;
+const iosSec = () => IOS_NVO ? [1, 2, 'm', 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
 function iosPinta() {
   const s = $('iosAnim'); if (!s) return; s.setAttribute('data-f', String(IOS_F));
-  $('iosP1').classList.toggle('on', IOS_F <= 2); $('iosP2').classList.toggle('on', IOS_F === 3 || IOS_F === 4); $('iosP3').classList.toggle('on', IOS_F >= 5);
+  $('iosP1').classList.toggle('on', IOS_F === 'm' || IOS_F <= 2); $('iosP2').classList.toggle('on', IOS_F === 3 || IOS_F === 4); $('iosP3').classList.toggle('on', IOS_F >= 5);
 }
 function iosPara() { if (IOS_T) clearInterval(IOS_T); IOS_T = null; $('iosPausa').textContent = '▶ Seguir'; }
-function iosSigue() { if (IOS_T) clearInterval(IOS_T); IOS_T = setInterval(() => { IOS_F = IOS_F % 6 + 1; iosPinta(); }, 1700); $('iosPausa').textContent = '⏸ Pausa'; }
-function abreIOS() {
-  const otro = /CriOS|FxiOS|EdgiOS/.test(UAg), arriba = IOS_IPAD || otro;
-  $('iosAnim').setAttribute('class', arriba ? 'ipd' : 'iph');
+function iosSigue() { if (IOS_T) clearInterval(IOS_T); IOS_T = setInterval(() => { const q = iosSec(); IOS_F = q[(q.indexOf(IOS_F) + 1) % q.length]; iosPinta(); }, 1700); $('iosPausa').textContent = '⏸ Pausa'; }
+function iosModo(nvo) {
+  const otro = /CriOS|FxiOS|EdgiOS/.test(UAg), arriba = IOS_IPAD || otro; IOS_NVO = !!nvo && !arriba;
+  $('iosAnim').setAttribute('class', (arriba ? 'ipd' : 'iph') + (IOS_NVO ? ' nvo' : ''));
+  $('iosD').classList.toggle('viejo', !IOS_NVO);
   $('iosDonde').textContent = otro ? 'arriba a la derecha, junto a la dirección' : IOS_IPAD ? 'arriba, en la barra de Safari' : 'abajo, en la barra de Safari';
+  const b = $('iosModo'); b.hidden = arriba;
+  b.textContent = IOS_NVO ? '¿No ves los tres puntos ···? Pasos de Safari antiguo' : '¿Tu Safari tiene los tres puntos ··· en la barra? Pasos de Safari nuevo';
+}
+function abreIOS() {
+  const otro = /CriOS|FxiOS|EdgiOS/.test(UAg);
+  iosModo(!otro && !IOS_IPAD);
   $('iosApp').hidden = !G_APP;
   IOS_F = 1; iosPinta(); $('iosD').hidden = false; iosSigue();
   gEvento('abre-ios' + (G_APP ? '-app' : otro ? '-otro' : IOS_IPAD ? '-ipad' : ''));
@@ -3068,6 +3826,7 @@ function cierraIOS() { iosPara(); $('iosD').hidden = true; }
 $('iosX').addEventListener('click', cierraIOS);
 $('iosPausa').addEventListener('click', () => { if (IOS_T) iosPara(); else iosSigue(); });
 $('iosRep').addEventListener('click', () => { IOS_F = 1; iosPinta(); iosSigue(); });
+$('iosModo').addEventListener('click', () => { iosModo(!IOS_NVO); IOS_F = 1; iosPinta(); iosSigue(); });
 $('iosCopia').addEventListener('click', async () => { let ok = false; try { await navigator.clipboard.writeText(urlMapa()); ok = true; } catch (e) {}
   aviso(ok ? 'Enlace copiado: pégalo en Safari' : 'Copia este enlace: ' + urlMapa(), ok ? 2600 : 9000); gEvento('copia-ios'); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('iosD').hidden) cierraIOS(); });
@@ -3093,6 +3852,17 @@ function faGrupo(e) {
   const d = e.closest('details'); if (d) { const s = d.querySelector(':scope>summary'); if (s) return s.textContent.replace(/\s+/g, ' ').trim(); }
   return 'Otros filtros';
 }
+// v3.29 (lote de comentarios de los probadores): la línea saltaba al DESMARCAR una actividad (barrancos, cuevas…) o una capa, y eso no
+// es un filtro: no oculta nada de lo que se está mirando. Ahora solo avisa de lo que RESTRINGE (dificultad, K, tipo, precio, lugar, texto,
+// números, «Ocultar…», «Solo…»). Casillas: marcada de fábrica y quitada = restringe, salvo las que AMPLÍAN al quitarlas; desmarcada de
+// fábrica y puesta = amplía (enseña más), salvo las que RESTRINGEN al marcarlas.
+const FA_AMPLIA_QUITAR = new Set(['soloDep', 'ydup', 'verP']);
+const FA_RESTRINGE_MARCAR = new Set(['rSin', 'sinComb', 'conComb', 'soloTopo', 'cprS', 'cdeS', 'cpzS', 'ccuS', 'cagS', 'cpeS', 'ctoS', 'ctvS']);
+function faRestringe(e, v0, v) {
+  if (e.matches(FIL_CAPAS)) return false;   // actividades y capas (Barrancos, Cuevas, Ferratas, Escalada, Agua…): encender/apagar no es filtrar
+  if (v0 && !v) return !FA_AMPLIA_QUITAR.has(e.id);
+  return FA_RESTRINGE_MARCAR.has(e.id);
+}
 function faLista() {   // [{g, items: [texto], quita()}]
   const G = new Map(), add = (g, t, f) => { if (!G.has(g)) G.set(g, {g, items: [], fs: []}); const o = G.get(g); o.items.push(t); o.fs.push(f); };
   try { if (GS) add('📍 Lugar', geoNombres() || 'el lugar elegido', () => $('geoX').click()); } catch (e) {}
@@ -3100,6 +3870,7 @@ function faLista() {   // [{g, items: [texto], quita()}]
   const q = $('q'); if (q && q.value.trim()) add('🔤 Texto', '«' + q.value.trim() + '»', () => { q.value = ''; q.dispatchEvent(new Event('input')); });
   FA_FAB.forEach((v0, e) => {
     if (!e.isConnected) return; const v = e.type === 'checkbox' ? e.checked : e.value; if (v === v0) return;
+    if (e.type === 'checkbox' && !faRestringe(e, v0, v)) return;   // v3.29: solo lo que RESTRINGE (no actividades ni capas desmarcadas)
     let t; if (e.type === 'checkbox') t = (v ? '' : 'sin ') + faTxt(e);
     else if (e.options) { const o = e.options[e.selectedIndex]; t = faTxt(e) + ': ' + (o ? o.textContent.trim() : v); }
     else t = faTxt(e) + ' ' + (v === '' ? '(vacío)' : v + ' m');
@@ -3186,19 +3957,58 @@ const SAT_PT = 'Ortofotos 2021 © <a href="https://www.dgterritorio.gov.pt/dados
 const SAT_CH = '© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>', SAT_AT = 'Datenquelle: <a href="https://www.basemap.at" target="_blank" rel="noopener">basemap.at</a>';
 const SAT_ES = 'PNOA cedido por © <a href="https://www.ign.es" target="_blank" rel="noopener">Instituto Geográfico Nacional</a>', SAT_FR = 'Orthophotos © <a href="https://geoservices.ign.fr" target="_blank" rel="noopener">IGN France</a> (Licence Ouverte Etalab 2.0)';
 function satOn() { try { return localStorage.getItem(SAT_K) === '1'; } catch (e) { return false; } }
-function satCapa(maxZoom) { const mz = maxZoom || 19; return L.layerGroup([
+// v3.59 (Rafael 2026-12-11 00:25, «No se ve bien el mapa» en el Pirineo): fuera de su país el PNOA y el IGN francés NO dejan hueco,
+// devuelven una tesela de relleno borrosa que tapaba la ortofoto del vecino. Ahora cada ortofoto nacional se pinta SOLO dentro del
+// contorno de su país (geo/contornos-sat.json: Natural Earth 1:10m, dominio público, simplificado y ensanchado ~350 m —herramientas/
+// contornos_satelite.py—). Teselas enteras dentro: imagen normal; enteras fuera: ni se piden; en la frontera: canvas recortado.
+let SAT_CONT = null, SAT_CONT_P = null;
+function satCont() { return SAT_CONT_P || (SAT_CONT_P = fetch('geo/contornos-sat.json').then(r => r.ok ? r.json() : null).then(j => (SAT_CONT = j || {})).catch(() => (SAT_CONT = {}))); }
+const SAT_PROY = {};   // contorno proyectado a píxeles por país y zoom (anillos con su caja)
+function satAnillos(k, z) { const c = SAT_PROY[k] || (SAT_PROY[k] = {}); if (c[z]) return c[z];
+  return (c[z] = (SAT_CONT[k] || []).map(r => { const p = r.map(q => L.CRS.EPSG3857.latLngToPoint(L.latLng(q[0], q[1]), z)); let a = 1e12, b = 1e12, d = -1e12, e = -1e12;
+    p.forEach(q => { if (q.x < a) a = q.x; if (q.y < b) b = q.y; if (q.x > d) d = q.x; if (q.y > e) e = q.y; }); return {p, a, b, d, e}; })); }
+function satClase(k, z, x0, y0, t) {   // 'dentro' | 'fuera' | 'borde' de la tesela [x0, y0, x0+t, y0+t] respecto al contorno k
+  const R = satAnillos(k, z), x1 = x0 + t, y1 = y0 + t, cx = x0 + t / 2, cy = y0 + t / 2; let den = false;
+  for (const r of R) { if (r.d < x0 || r.a > x1 || r.e < y0 || r.b > y1) continue; const p = r.p, n = p.length;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const A = p[i], B = p[j];
+      if (Math.max(A.x, B.x) >= x0 && Math.min(A.x, B.x) <= x1 && Math.max(A.y, B.y) >= y0 && Math.min(A.y, B.y) <= y1) return 'borde';
+      if ((A.y > cy) !== (B.y > cy) && cx < (B.x - A.x) * (cy - A.y) / (B.y - A.y) + A.x) den = !den; } }
+  return den ? 'dentro' : 'fuera'; }
+const SatRecorte = {
+  createTile(coords, done) {
+    const k = this.options.pais, base = L.TileLayer.prototype.createTile, t = this.getTileSize().x, x0 = coords.x * t, y0 = coords.y * t;
+    if (!k || (SAT_CONT && !SAT_CONT[k])) return base.call(this, coords, done);   // sin contorno (no se pudo leer): como antes
+    let c = SAT_CONT && satClase(k, coords.z, x0, y0, t);
+    if (c === 'dentro') return base.call(this, coords, done);   // lo normal: imagen tal cual, sin canvas
+    const el = document.createElement('canvas'); el.width = el.height = t;
+    const pinta = () => { if (!this._map) return; c = c || satClase(k, coords.z, x0, y0, t);
+      if (c === 'fuera') return done(null, el);   // ni se pide: queda debajo EOX
+      const img = new Image(); if (this.options.referrerPolicy) img.referrerPolicy = this.options.referrerPolicy;
+      img.onload = () => { img.onload = img.onerror = null; el._img = null; const g = el.getContext('2d');
+        if (c === 'borde') { g.beginPath(); satAnillos(k, coords.z).forEach(r => { if (r.d < x0 || r.a > x0 + t || r.e < y0 || r.b > y0 + t) return;
+          r.p.forEach((q, i) => i ? g.lineTo(q.x - x0, q.y - y0) : g.moveTo(q.x - x0, q.y - y0)); g.closePath(); }); g.clip(); }
+        g.drawImage(img, 0, 0, t, t); done(null, el); };
+      img.onerror = e => { img.onload = img.onerror = null; el._img = null; done(e, el); }; el._img = img; img.src = this.getTileUrl(coords); };
+    if (c === 'fuera') setTimeout(() => done(null, el), 0); else if (c) pinta(); else satCont().then(() => SAT_CONT[k] ? pinta() : done(null, el));
+    return el; },
+  _abortLoading() { for (const i in this._tiles) { const tl = this._tiles[i]; if (tl.coords.z === this._tileZoom) continue; const el = tl.el; let fuera = false;
+    if (el.tagName === 'IMG') { el.onload = el.onerror = L.Util.falseFn; if (!el.complete) { el.src = L.Util.emptyImageUrl; fuera = true; } }
+    else if (el._img) { el._img.onload = el._img.onerror = null; el._img.src = L.Util.emptyImageUrl; el._img = null; fuera = true; }
+    if (fuera) { L.DomUtil.remove(el); delete this._tiles[i]; this.fire('tileabort', {tile: el, coords: tl.coords}); } } } };
+const SatTesela = L.TileLayer.extend(SatRecorte), SatWms = L.TileLayer.WMS.extend(SatRecorte);
+function satCapa(maxZoom) { const mz = maxZoom || 19; satCont(); return L.layerGroup([
   L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg', {maxZoom: mz, maxNativeZoom: 14}),
-  L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
-    {maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[41.3, -5.2], [51.15, 9.6]]}),
-  L.tileLayer('https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
-    {maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[35.9, -9.4], [43.85, 4.4]]}),
-  L.tileLayer('https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
-    {maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[27.6, -18.2], [29.5, -13.3]]}),   // Canarias
+  new SatTesela('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
+    {pais: 'fr', maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[41.3, -5.2], [51.15, 9.6]]}),
+  new SatTesela('https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
+    {pais: 'es', maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[35.1, -9.4], [43.85, 4.4]]}),
+  new SatTesela('https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
+    {pais: 'ic', maxZoom: mz, maxNativeZoom: 19, minZoom: 6, bounds: [[27.6, -18.2], [29.5, -13.3]]}),   // Canarias
   // v3.09: Suiza (swisstopo SWISSIMAGE, OGD: uso libre también comercial citando la fuente) y Austria (basemap.at Orthofoto, CC BY 4.0)
-  L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', {maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[45.8, 5.95], [47.81, 10.5]]}),
-  L.tileLayer('https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg', {maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[46.37, 9.53], [49.02, 17.17]]}),
+  new SatTesela('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', {pais: 'ch', maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[45.8, 5.95], [47.81, 10.5]]}),
+  new SatTesela('https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg', {pais: 'at', maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[46.37, 9.53], [49.02, 17.17]]}),
   // v3.12: Portugal continental — ortofotos 2021 de la DGT (datos abiertos, CC BY 4.0), por WMS en Web Mercator (solo PNG)
-  L.tileLayer.wms('https://cartografia.dgterritorio.gov.pt/ortos2021/service', {layers: 'Ortos2021-RGB', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[36.9, -9.6], [42.2, -6.15]]})]); }
+  new SatWms('https://cartografia.dgterritorio.gov.pt/ortos2021/service', {pais: 'pt', layers: 'Ortos2021-RGB', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: mz, maxNativeZoom: 19, minZoom: 8, bounds: [[36.9, -9.6], [42.2, -6.15]]})]); }
 function capaBase(maxZoom) {   // capa de fondo para un mapa pequeño según la preferencia (con su crédito, también en los pequeños)
   if (!satOn()) return L.tileLayer(TILE, {maxZoom: maxZoom || 18, attribution: '© OpenStreetMap'});
   const g = satCapa(maxZoom); g.getLayers()[0].options.attribution = 'Satélite: ' + SAT_EOX.replace('Sentinel-2 cloudless - https://s2maps.eu', 'Sentinel-2 cloudless') + ' · ' + SAT_ES + ' · ' + SAT_FR + ' · ' + SAT_CH + ' · ' + SAT_AT + ' · ' + SAT_PT; return g; }
@@ -3225,7 +4035,8 @@ function satBtn(m, fondo) {   // fondo(): capa actual de ese mapa; se sustituye 
   const ac = map.attributionControl; if (!ac) return;
   const fija = () => { [SAT_EOX, SAT_FR, SAT_ES, SAT_CH, SAT_AT, SAT_PT].forEach(t => ac.removeAttribution(t)); if (!satOn() || !map.getContainer().querySelector('img[src*="eox.at"],img[src*="geopf.fr"],img[src*="ign.es"]') && !satOn()) return;
     const v = map.getBounds(), z = map.getZoom(); ac.addAttribution(SAT_EOX);
-    if (z >= 6 && v.intersects(B.fr) && !B.es.contains(v)) ac.addAttribution(SAT_FR); if (z >= 6 && (v.intersects(B.es) || v.intersects(B.ca))) ac.addAttribution(SAT_ES);
+    if (z >= 6 && v.intersects(B.fr)) ac.addAttribution(SAT_FR);   // v3.59: también en la frontera (antes se omitía si la vista caía en el rectángulo de España)
+    if (z >= 6 && (v.intersects(B.es) || v.intersects(B.ca))) ac.addAttribution(SAT_ES);   // v3.65: esta línea había quedado dentro del comentario de arriba y no se citaba el PNOA (CC BY 4.0)
     if (z >= 8 && v.intersects(B.ch)) ac.addAttribution(SAT_CH); if (z >= 8 && v.intersects(B.at)) ac.addAttribution(SAT_AT); if (z >= 8 && v.intersects(B.pt)) ac.addAttribution(SAT_PT); };
   map.eachLayer(l => { if (l.getAttribution && /s2maps|IGN France|PNOA/.test(l.getAttribution() || '')) ac.removeAttribution(l.getAttribution()); });
   map.on('moveend zoomend layeradd', () => setTimeout(fija, 0)); fija(); })();
@@ -3233,7 +4044,94 @@ function satBtn(m, fondo) {   // fondo(): capa actual de ese mapa; se sustituye 
 // ---------- E-114 v3.10 (Rafael 2026-12-08): ALPINISMO, CRESTAS Y HIELO POR SEPARADO + «NO SEAS ANSIOSO» ----------
 // Las rutas de alpinismo se reparten con la misma regla que ya decide su icono (yKind): hielo/mixto por el grado, crestas por el nombre.
 // Actividades todavía por rellenar: al marcarlas sale un aviso con guasa (Rafael: «No seas ansioso, esto todavía está por desarrollar y rellenar»).
+function regY(x) { return x && x.reg ? `<div class="alud"><b>⚠ Regulación</b><br>${esc(x.reg)}${x.ru ? ` <a href="${esc(x.ru)}" target="_blank" rel="noopener">Norma / fuente oficial</a>` : ''}</div>` : ''; }   // v3.50: aviso de regulación en rutas de invierno y montaña
 function alpPasa(y) { const A = vals('act'); if (y.ak == null) y.ak = ACT_RE_H.test(y.gr || '') ? 'h' : ACT_RE_C.test(y.n || '') ? 'c' : 'a'; return A.has(y.ak); }
+// ---------- v3.60 (2026-12-11, chat CanterMaps nieve filtros): FILTROS PROPIOS DE NIEVE (raquetas, esquí de travesía, hielo y mixto, alpinismo, crestas y esquí nórdico) ----------
+// Propuesta y criterio en propuestas/filtros-nieve.md. Se leen los datos que ya traen las capas: Camptocamp (gr «esquí 4.1, Labande PD, raquetas R2, global AD,
+// hielo 4, mixto M5, compromiso III, exposición E2», dn, am, or, du), OSM/Data ES/fuentes locales de invierno.json (dif, x.dn, x.km, x.du, x.or, x.gr y los
+// campos nuevos r, topo, global, wi, m, am, circ…) y el texto de servicios de las estaciones de nórdico (C). Sin el dato: sale salvo que se desmarque «Incluir…».
+const NV_G = ['F', 'PD', 'AD', 'D', 'TD', 'ED'], NV_ROM = {I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6};
+function nvDat(y) {
+  if (y._nd) return y._nd;
+  const x = y.x || {}, g = String(y.gr || '') + ' ' + String(x.gr || ''), d = String(y.dif || ''), f = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
+  let m, o = {};
+  o.topo = f(x.topo) ?? ((m = g.match(/esquí (\d\.\d)/)) ? +m[1] : null);
+  o.lab = (m = g.match(/Labande (F|PD|AD|D|TD|ED)/)) ? NV_G.indexOf(m[1]) : null;
+  o.glob = x.global ? NV_G.indexOf(String(x.global).toUpperCase().replace(/[^A-Z]/g, '')) : (m = g.match(/global (F|PD|AD|D|TD|ED)/) || (y.y === 'n' ? g.match(/\b(F|PD|AD|D|TD|ED)\b(?! ?\d)/) : null)) ? NV_G.indexOf(m[1]) : null;
+  if (o.glob === -1) o.glob = null;
+  o.r = x.r ? f(String(x.r).replace(/\D/g, '')) : (m = g.match(/raquetas R(\d)/) || d.match(/\bR(\d)\b/)) ? +m[1] : null;
+  o.wi = f(x.wi) ?? ((m = g.match(/hielo (\d)/) || g.match(/WI ?(\d)/i) || g.match(/hielo hasta (\d)/)) ? +m[1] : null);
+  o.m = x.m ? f(String(x.m).replace(/[^\d.]/g, '')) : (m = g.match(/\bM(\d{1,2})/)) ? +m[1] : null;
+  o.co = (m = g.match(/compromiso (VI|IV|V|I{1,3})\b/)) ? NV_ROM[m[1]] : null;
+  o.ex = (m = g.match(/exposición E(\d)/)) ? +m[1] : null;
+  o.dn = f(y.dn) || f(x.dn) || null; o.am = f(y.am) || f(x.am) || f(x.alt_max) || null; o.km = f(x.km) || null;
+  const dus = String(x.du || '').match(/\d+(?:[.,]\d+)?/g); o.du = dus ? Math.max(...dus.map(v => parseFloat(v.replace(',', '.')))) : null;
+  o.d1 = y.y === 'm' ? (y.du === '1' ? true : y.du ? false : null) : o.du != null ? o.du <= 14 : null;
+  o.or = zOris(y.or || x.or);
+  o.ci = x.circ === true || x.circular === true || /\b(circular|boucle|circuit|circuito|bucle|vuelta|anillo|tour)\b/i.test(y.n) ? true : x.circ === false || x.circular === false ? false : null;
+  o.reg = !!x.reg;
+  const tx = (d + ' ' + g).toLowerCase();
+  o.tx = /muy dif|extrem|freeride|expert/.test(tx) ? 3 : /difícil|dificil|alta|advanced|rojo|negro/.test(tx) ? 2 : /intermedi|media|moderad|azul/.test(tx) ? 1 : /principiante|fácil|facil|inicia|novice|easy|verde|baja/.test(tx) ? 0 : null;
+  const t = (String(y.tp || '') + ' ' + y.n).toLowerCase();
+  o.htp = /goulotte|corredor|couloir|canal|gully|canaleta/.test(t) ? 'g' : /cascada|cascade|chorrera|cascata|wasserfall|icefall|chorro/.test(t) ? 'c' : null;
+  return (y._nd = o); }
+function nvNivE(o) { if (o.topo != null) return o.topo < 2.2 ? 0 : o.topo < 3.3 ? 1 : o.topo < 4.4 ? 2 : 3; if (o.lab != null) return [0, 1, 1, 2, 3, 3][o.lab]; return o.tx; }
+function nvNivR(o) { if (o.r != null) return o.r <= 2 ? 0 : o.r === 3 ? 1 : 2; return o.tx == null ? null : Math.min(o.tx, 2); }
+function nvFil() {
+  if (!$('nve_inc')) return null; const v = id => $(id) ? $(id).value : '', n = id => { const a = num(v(id)); return a > 0 ? a : null; }, sv = id => v(id) === '' ? null : +v(id), F = {};
+  const base = k => ({dn1: n('nv' + k + '_d1'), dn2: n('nv' + k + '_d2'), am: n('nv' + k + '_am'), or: vals('nv' + k + 'or'), ex: sv('nv' + k + '_ex'), co: sv('nv' + k + '_co'), d1: !!($('nv' + k + '_1d') && $('nv' + k + '_1d').checked), rg: v('nv' + k + '_rg'), inc: $('nv' + k + '_inc').checked});
+  const act = o => Object.entries(o).some(([k, x]) => k !== 'inc' && (x instanceof Set ? x.size : x != null && x !== false && x !== ''));
+  for (const k of ['e', 'r', 'a', 'c', 'h']) { const o = base(k);
+    if (k === 'e') Object.assign(o, {niv: vals('nvEniv'), t1: num(v('nve_t1')), t2: num(v('nve_t2'))});
+    if (k === 'r') Object.assign(o, {niv: vals('nvRniv'), fam: $('nvr_fam').checked, km: n('nvr_km'), du: n('nvr_du'), ci: $('nvr_ci').checked});
+    if (k === 'a' || k === 'c' || k === 'h') Object.assign(o, {g1: sv('nv' + k + '_g1'), g2: sv('nv' + k + '_g2')});
+    if (k === 'h') Object.assign(o, {w1: sv('nvh_w1'), w2: sv('nvh_w2'), mm: sv('nvh_m'), tp: vals('nvHtp')});
+    if (act(o)) F[k] = o; }
+  return Object.keys(F).length ? F : null; }
+const nvSig = F => F ? JSON.stringify(F, (k, v) => v instanceof Set ? [...v] : v) : '';
+function nvPasaK(y, f, k) {
+  const o = nvDat(y), ok = (hay, c) => hay ? c : f.inc;
+  if (f.dn1 != null && !ok(o.dn != null, o.dn >= f.dn1)) return false;
+  if (f.dn2 != null && !ok(o.dn != null, o.dn <= f.dn2)) return false;
+  if (f.am != null && !ok(o.am != null, o.am >= f.am)) return false;
+  if (f.or.size && !ok(o.or, [...(o.or || [])].some(x => f.or.has(x)))) return false;
+  if (f.ex != null && !ok(o.ex != null, o.ex <= f.ex)) return false;
+  if (f.co != null && !ok(o.co != null, o.co <= f.co)) return false;
+  if (f.d1 && !ok(o.d1 != null, o.d1)) return false;
+  if (f.rg && (f.rg === 'sin' ? o.reg : !o.reg)) return false;
+  if (f.g1 != null || f.g2 != null) { if (!ok(o.glob != null, (f.g1 == null || o.glob >= f.g1) && (f.g2 == null || o.glob <= f.g2))) return false; }
+  if (k === 'e') { const nv = nvNivE(o); if (f.niv.size && !ok(nv != null, f.niv.has(String(nv)))) return false;
+    if ((f.t1 != null || f.t2 != null) && !ok(o.topo != null, (f.t1 == null || o.topo >= f.t1) && (f.t2 == null || o.topo <= f.t2))) return false; }
+  if (k === 'r') { const nv = nvNivR(o); if (f.niv.size && !ok(nv != null, f.niv.has(String(nv)))) return false;
+    if (f.fam && !ok(nv != null && (nv > 0 || o.dn != null), nv === 0 && o.dn <= 400)) return false;
+    if (f.km != null && !ok(o.km != null, o.km <= f.km)) return false;
+    if (f.du != null && !ok(o.du != null, o.du <= f.du)) return false;
+    if (f.ci && !ok(o.ci != null, o.ci)) return false; }
+  if (k === 'h') { if ((f.w1 != null || f.w2 != null) && !ok(o.wi != null, (f.w1 == null || o.wi >= f.w1) && (f.w2 == null || o.wi <= f.w2))) return false;
+    if (f.mm != null && !ok(o.m != null, o.m <= f.mm)) return false;
+    if (f.tp.size && !ok(o.htp, f.tp.has(o.htp))) return false; }
+  return true; }
+function nvPasa(y, F) {   // pasa si cumple los filtros de ALGUNA de sus actividades encendidas (una ruta «esquí + alpinismo» vale por cualquiera)
+  const A = vals('act'), ks = [...new Set([...(y.gg || '')].map(g => g === 'a' ? (alpPasa(y), y.ak) : g))].filter(k => A.has(k));
+  if (!ks.length) return true; return ks.some(k => !F[k] || nvPasaK(y, F[k], k)); }
+// Esquí nórdico (tabla, tipo n): km (V), altitud (A) y servicios leídos del texto C («alquiler: sí / sin dato», «raquetas: sí», «escuela…», «forfait: … €» o «gratis»).
+const NN_RE = {alq: /alquiler|location/i, raq: /raquet/i, esc: /escuela|clases|monitor/i, ska: /skating|patinador/i, ilu: /ilumin/i, gra: /gratu|gratis|sin forfait|forfait|€/i};
+function nnSv(p, k) {
+  if (!p._nn) p._nn = {}; if (k in p._nn) return p._nn[k];
+  const segs = String(p.C || '').split(/\s*[·;]\s*/).filter(s => NN_RE[k].test(s)); let r = null;
+  for (const s of segs) { if (/sin dato/i.test(s) && !(k === 'raq' && /\d+ ?km/.test(s))) continue;
+    if (k === 'gra') { r = /gratu|gratis|sin forfait/i.test(s) ? true : /\d ?€|forfait: ?\d/i.test(s) ? false : r; continue; }
+    r = /:\s*no\b|\bno hay\b|\bsin (alquiler|escuela)/i.test(s) ? false : true; if (r) break; }
+  return (p._nn[k] = r); }
+function nnFil() {
+  if (!$('nvn_inc')) return null; const km = num($('nvn_km').value), al = num($('nvn_al').value), sv = vals('nvNsv');
+  return km > 0 || al > 0 || sv.size ? {km: km > 0 ? km : null, al: al > 0 ? al : null, sv, inc: $('nvn_inc').checked} : null; }
+function nnPasa(p, f) {
+  const ok = (hay, c) => hay ? c : f.inc;
+  if (f.km != null && !ok(p.V != null && p.V !== '', +p.V >= f.km)) return false;
+  if (f.al != null && !ok(p.A != null && p.A !== '', +p.A >= f.al)) return false;
+  for (const k of f.sv) { const v = nnSv(p, k); if (!ok(v != null, v)) return false; }
+  return true; }
 const ANSIA = {a: 'el alpinismo', c: 'las crestas', h: 'el hielo', s: 'la escalada', r: 'las raquetas', e: 'el esquí de travesía'};
 // v3.26 (Rafael 2026-12-08 19:10): el aviso «en pañales» ya no es un mensaje que salta; va DENTRO de «Filtros ▾» de cada una de estas actividades (index.html, .panal).
 

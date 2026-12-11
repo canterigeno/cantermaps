@@ -1,5 +1,160 @@
-// Service worker — CanterMaps v3.27f (cachés cm-app-v250/datos-v86; seguridad: «¿Fuiste?»/estrellas ya no pueden ensuciar Object.prototype con ids como __proto__).
-// Service worker — CanterMaps v3.27e (cachés cm-app-v245/datos-v86; avisos de Urbasa: Gezurra movida a la calzada romana, Los Fusiles con nombre dudoso).
+// Service worker — CanterMaps v3.65e ESTABLE (2026-12-11, chat paso a estable; OK de Rafael 13:08): todo lo de pruebas v3.28–v3.65 (commit e4c2b3d4) en cantermaps.com; SHELL cm-app-v283
+// Service worker — CanterMaps v3.65 (2026-12-11 13:55, chat paso a estable): crédito del PNOA en satélite (app.js); SHELL = 'cm-app-v281' → +1 (sin cambio de datos)
+// Service worker — CanterMaps v3.64 (2026-12-11 13:30, chat paso a estable v3.64): encuesta sin campo de croquis (app.js); SHELL = 'cm-app-v280' → +1 (sin cambio de datos)
+// Service worker — CanterMaps v3.63 (2026-12-11 12:22, chat arreglos revisión Codex (autorizado por Rafael 12:14)): guardaTrozos baja primero base y detalle y solo si TODO ha ido bien guarda el índice; índice y trozos en la caché fija cm-trozos-v1 (la misma que app.js), el índice no se guarda al pasar por la red; SHELL = 'cm-app-v279' → +1 (sin cambio de datos)
+// Service worker — CanterMaps v3.62 (2026-12-11 11:40, chat CanterMaps menú): barra de arriba = buscador + menú ☰ con todas las opciones (index.html, app.js); SHELL = 'cm-app-v278' → +1 (sin cambio de datos)
+// Service worker — CanterMaps v3.61 (2026-12-11 11:05, chat CanterMaps fotos reales avisos): FOTO REAL del modelo afectado (y del lote/nº de serie) en los avisos de material: 77 fotos de CPSC y Safety Gate en img/material/avisos/*.webp (fuera del shell, se cargan al abrir el aviso) y fotos incrustadas de los comunicados de los fabricantes (avisos-material.js en el shell; avisos-material.json, datos: primero la red); SHELL = 'cm-app-v277' → +1, DATOS = 'datos-v222' → +1
+// Service worker — CanterMaps v3.60 (2026-12-11 02:24, chat CanterMaps nieve filtros): filtros propios de nieve (app.js, index.html); +8 rutas de invierno (invierno.json) y servicios de 13 estaciones de nórdico (datos.json); SHELL = 'cm-app-v276' → +1, DATOS = 'datos-v221' → +1
+// Service worker — CanterMaps v3.59 (2026-12-11 01:44, chat CanterMaps arreglo satélite): ortofotos nacionales recortadas por el contorno de su país (geo/contornos-sat.json en el shell, para usar sin conexión) y aviso de fallo sin duplicados (fallo.js); SHELL = 'cm-app-v275' → +1
+// Service worker — CanterMaps v3.58 (2026-12-11 01:20, chat CanterMaps botón nieve): botón fijo ❄️ de aludes y meteo en el mapa (aludes-meteo.js en el shell); SHELL = 'cm-app-v274' → +1
+// Service worker — CanterMaps v3.57 (2026-12-11 01:30, chat CanterMaps fotos avisos): imagen orientativa en cada aviso de material (img/material/*.svg en el shell; avisos-material.json, datos: primero la red); SHELL = 'cm-app-v273' → +1, DATOS = 'datos-v220' → +1
+// Service worker — CanterMaps v3.56 (2026-12-11 00:40, chat CanterMaps estado barrancos): estado de las fuentes y caudal orientativo en la ficha del barranco (estado-barrancos.js en el shell; estado-barrancos.json y caudal/*.json, datos: primero la red); SHELL → cm-app-v273, DATOS +1
+// Service worker — CanterMaps v3.55 (2026-12-11 00:08, chat CanterMaps aludes y meteo): «❄️ Aludes y meteo» (aludes-meteo.js en el shell; aludes-zonas.json, datos: primero la red); SHELL = 'cm-app-v273' → +1
+// Service worker — CanterMaps v3.54 (2026-12-10 23:53, chat CanterMaps avisos de material): sección «⚠️ Avisos de material» (avisos-material.js en el shell; avisos-material.json, datos: primero la red); SHELL = 'cm-app-v273' → +1
+// Service worker — CanterMaps v3.53 (2026-12-10 23:50, chat CanterMaps bienvenida y guías): bienvenida nueva y guías en papel (guias-papel.json, datos: primero la red); SHELL = 'cm-app-v273' → +1, DATOS = 'datos-v219' → +1
+// Service worker — CanterMaps v3.52 (2026-12-10 23:55, chat CanterMaps encuesta): encuestas de escalada y barrancos; SHELL = 'cm-app-v270' → +1
+// Service worker — CanterMaps v3.51 (2026-12-10, chat CanterMaps estimaciones): roca y orientación estimadas en escalada de España; SHELL cm-app-v269, caché datos-v218
+// Service worker — CanterMaps v3.50 (2026-12-10 23:36, CanterMaps invierno — deportista local): rutas de invierno de otras fuentes y aviso de regulación; SHELL cm-app-v268, caché datos-v217 (+82 rutas de invierno, regulación en 154 de Camptocamp)
+// Service worker — datos (agente-deportista, 2026-12-10 23:07): caché datos-v216; Ragua: provincia corregida
+// Service worker — datos (agente-deportista, 2026-12-10 23:05): caché datos-v215; esquí nórdico: Puerto de la Ragua
+// Service worker — CanterMaps v3.49 (2026-12-10, chat CanterMaps continuación): origen del punto de blogs de escalada; SHELL = 'cm-app-v266' → +1
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 20:20): caché datos-v214; escalada: My Maps #LetsGuide cruzado entero y enlaces/croquis de La Zona Sucia
+// Service worker — escalada integración (2026-12-10): caché datos-v212; escalada: bloque sin datos de escuela
+// Service worker — escalada integración (2026-12-10): caché datos-v211; CanterMaps v3.48: SHELL subido (en el commit anterior no cambió: duplicados de escalada)
+// Service worker — escalada integración (2026-12-10): caché datos-v210; CanterMaps v3.48: duplicados de escalada unidos (ocultos, reversibles)
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 18:30): caché datos-v209; 7 parkings de Aragón marcados como posibles (deducidos)
+// Service worker — CanterMaps v3.47 (2026-12-10 18:30, chat CanterMaps jueves): posible parking (deducido) en naranja; SHELL = 'cm-app-v265' → +1
+// Service worker — escalada integración (2026-12-10): caché datos-v208; escalada: nº de vías de ClimbingAway aproximado
+// Service worker — escalada integración (2026-12-10): caché datos-v207; CanterMaps v3.46: ClimbingAway completo (solo campos vacíos), nº de vías aproximado
+// Service worker — escalada integración (2026-12-10): caché datos-v206; propuestas de escalada aplicadas
+// Service worker — datos (agente-deportista, 2026-12-10 14:21): caché datos-v205; Galicia (deportista local gal) — campings de Cíes y Ons: autorización del Parque Nacional das Illas Atlánticas en temporada alta (cupos diarios)
+// Service worker — datos (agente-deportista, 2026-12-10 14:19): caché datos-v204; Asturias (deportista local gal) — Monumentos Naturales kársticos de Picos de Europa (Torca de Urriellu, Sistema del Jitu, Red de Toneyu, Sistema del Trave): entrada a la cavidad solo con autorización expresa (PRUG, Anexo XX)
+// Service worker — CanterMaps v3.45 (2026-12-10 14:17, chat CanterMaps jueves): aviso de parking de abajo que falta en barrancos con combinación; SHELL = 'cm-app-v263' → +1
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 14:17): caché datos-v203; parkings de barrancos con combinación: combinación marcada en 14 barrancos (navette de Descente-Canyon) y 5 fichas de Descente-Canyon enlazadas
+// Service worker — datos (agente-deportista, 2026-12-10 14:14): caché datos-v202; Noroeste (deportista local gal) — sin cambios en la tabla: faltan-gal.json, propuestas de escalada que ya están en el mapa (añadidas después por otros agentes) marcadas «YA ESTÁ EN EL MAPA» para quitarlas tras comprobar
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 14:13): caché datos-v201; parkings de barrancos de Aragón
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 14:12): caché datos-v200; parkings de barrancos de Aragón
+// Service worker — datos (agente-deportista, 2026-12-10 14:12): caché datos-v199; Galicia (deportista local gal) — normas del reglamento municipal en la Vía Ferrata do Santo (Cedeira)
+// Service worker — datos (agente-deportista, 2026-12-10 14:10): caché datos-v198; Noroeste (deportista local gal) — tamaño de Grottocenter (CC BY-SA) en 102 cuevas que no tenían datos (Valporquero, Torca de la Nava, Padiorna, Rescaño, Hoyón/Torca de Caballos, Regato Calero, Bustalveinte…): 67 salen de «sin interés deportivo» (68 copiadas de datos-extra con el mismo id); 11 parejas dudosas por nombre no se tocan
+// Service worker — datos (agente-deportista, 2026-12-10 14:08): caché datos-v197; Noroeste (deportista local gal) — cuevas CON datos deportivos de Grottocenter (CC BY-SA) que faltaban: 103 cavidades de Asturias, Cantabria, León y Lugo con desarrollo ≥50 m o desnivel ≥20 m (Pozu del Xitu, Torca del Cerro del Cuevón/Saxifragas, Torca Urriellu, Sistema Verdilluenga, Pozo Madejuno, Cueva del Agua de Tresviso…; 31 dentro del Parque Nacional con el aviso del PRUG) y 2.ª fuente con tamaño en 8 que ya estaban; 17 posibles duplicados no se añaden
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 14:08): caché datos-v196; parkings de barrancos de Aragón
+// Service worker — datos (agente-deportista, 2026-12-10 14:04): caché datos-v195; Asturias (deportista local gal) — III PRUG del Parque Natural de Somiedo (Decreto 87/2000, BOPA): aviso en 33 cuevas (el subsuelo y las redes kársticas son Zona de Reserva Ecológica sin acceso público; 2 copiadas de datos-extra), acampada libre no permitida (1 punto de pernocta) y escalada libre en alta montaña sin campamentos (1 zona)
+// Service worker — datos (chat CanterMaps jueves, 2026-12-10 14:04): caché datos-v194; parkings de barrancos de Aragón
+// Service worker — datos (agente-deportista, 2026-12-10 14:01): caché datos-v193; Galicia (deportista local gal) — PRUX del Parque Natural da Serra da Enciña da Lastra (Decreto 101/2019): escalada y espeleología solo con autorización y prohibidas en la zona de reserva (2 zonas de escalada, 2 cuevas copiadas de datos-extra), acampada libre prohibida (1 refugio)
+// Service worker — escalada integración (2026-12-10): caché datos-v192; escalada: ClimbingAway solo rellena lo vacío
+// Service worker — escalada integración (2026-12-10): caché datos-v191; propuestas de escalada aplicadas
+// Service worker — datos (agente-parkings-cne, 2026-12-10 13:58): caché datos-v190; parkings de barrancos sin parking (Cataluña, Navarra, País Vasco, La Rioja)
+// Service worker — datos (agente-deportista, 2026-12-10 13:57): caché datos-v189; Galicia (deportista local gal) — PRUX del Parque Natural Fragas do Eume (Decreto 21/2023): barranquismo prohibido en todo el parque (2 barrancos en su límite), vivac/acampada y pernocta en vehículos prohibidos (1 refugio)
+// Service worker — datos (agente-parkings-cne, 2026-12-10 13:55): caché datos-v188; parkings de barrancos sin parking (Cataluña, Navarra, País Vasco, La Rioja)
+// Service worker — datos (agente-deportista, 2026-12-10 13:55): caché datos-v187; Noroeste (deportista local gal) — datos mal según OpenStreetMap de hoy: 1 chozo en ruinas (Valcabe), 4 campings en desuso o abandonados (Aldea Madeira en Camariñas, Cáritas, El Ancla, Peña Gullón) y 2 de acceso privado (Mediavilla solo grupos, Autocamper Compostela)
+// Service worker — datos (agente-parkings2, 2026-12-10 13:53): caché datos-v186; parkings de barrancos sin parking
+// Service worker — datos (agente-deportista, 2026-12-10 13:50): caché datos-v185; esquí nórdico: datos oficiales y 2 estaciones
+// Service worker — datos (agente-parkings2, 2026-12-10 13:50): caché datos-v184; parkings de barrancos sin parking
+// Service worker — datos (agente-deportista, 2026-12-10 13:50): caché datos-v183; Asturias (deportista local gal) — dato mal/incompleto, bien aplicado: R-IGN-0037 «Refugio Cabaña de Pastores» es el Refugio de la Vega de Enol (OSM: albergue municipal de 16 plazas, marcado como cerrado)
+// Service worker — datos (agente-deportista, 2026-12-10 13:49): caché datos-v182; Asturias (deportista local gal) — dato mal/incompleto: el «Refugio Cabaña de Pastores» del IGN (R-IGN-0037) es el Refugio de la Vega de Enol, albergue municipal de 16 plazas que OpenStreetMap marca como cerrado
+// Service worker — datos (agente-deportista, 2026-12-10 13:43): caché datos-v181; esquí nórdico
+// Service worker v3.44 (2026-12-10 13:43): cm-app-v263; tipo nuevo ESQUÍ NÓRDICO (t = n): casilla «🎿 Esquí nórdico» en Actividades, icono propio (fondista, turquesa), leyenda, contador de la cabecera, buscador (nórdico/fondo) y ficha con km de circuitos, altitud y servicios; 14 estaciones de España y Andorra (OpenStreetMap, ODbL) y 166 domaines nordiques de Francia (Data ES, Licence Ouverte 2.0)
+// Service worker — datos (agente-deportista, 2026-12-10 13:42): caché datos-v180; Tejeda (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:41): caché datos-v179; Guadarrama barrancos (deportista local es)
+// Service worker — escalada integración (2026-12-10): caché datos-v178; CanterMaps v3.43: filtros de escalada
+// Service worker — datos (agente-deportista, 2026-12-10 13:38): caché datos-v177; áreas de pernocta CV (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:36): caché datos-v176; faltan-es (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:31): caché datos-v175; Noroeste (deportista local gal) — sin cambios en la tabla: propuestas/faltan-gal.json + 28 zonas de escalada del directorio zonasdeescalada.com y 1 de boulder (madboulder) que faltan
+// Service worker — datos (agente-deportista, 2026-12-10 13:30): caché datos-v174; Castril y Chíllar (deportista local es)
+// Service worker — escalada integración (2026-12-10): caché datos-v173; CanterMaps v3.42: grados de 27crags marcados aproximados; propuestas de escalada (cen v2, cat v6) aplicadas
+// Service worker — escalada integración (2026-12-10): caché datos-v172; CanterMaps v3.41: escalada, posición de theCrag/27crags en la ficha; propuestas aplicadas
+// Service worker — datos (agente-deportista, 2026-12-10 13:27): caché datos-v171; nombres (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:27): caché datos-v170; duplicados (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:26): caché datos-v169; Cazorla (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:25): caché datos-v168; Cantabria (deportista local gal) — dato mal (repetido porque la anterior no llegó a la fila, que estaba en datos-extra): «Museo Nacional y Centro de Investigación de Altamira» (C-WD-2957) no es una cueva
+// Service worker — datos (agente-deportista, 2026-12-10 13:25): caché datos-v167; Cantabria (deportista local gal) — dato mal: la fila de Wikidata «Museo Nacional y Centro de Investigación de Altamira» (C-WD-2957) no es una cueva (es el museo con la réplica): aviso en vez del de la tanda anterior
+// Service worker — datos (agente-deportista, 2026-12-10 13:25): caché datos-v166; Cimbarra escalada (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:24): caché datos-v165; Sierra Nevada barrancos (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:23): caché datos-v164; Cantabria (deportista local gal) — aviso de autorización obligatoria (Ley 11/1998 de Patrimonio Cultural de Cantabria, art. 77 ter) en las cuevas declaradas Bien de Interés Cultural por el Gobierno de Cantabria: 34 cuevas BIC con pareja en el mapa (26 copiadas de datos-extra con el mismo id); 12 sin pareja a propuestas/faltan-gal.json
+// Service worker — datos (agente-deportista, 2026-12-10 13:19): caché datos-v163; Picos de Europa (deportista local gal) — sin cambios en la tabla: el aviso del PRUG pasa al campo de regulación en 6 zonas de escalada.json y 2 escuelas de Camptocamp (Garganta del Cares, Valle de las Moñetas) para que salga en la ficha y en el marcador
+// Service worker — datos (agente-deportista, 2026-12-10 13:18): caché datos-v162; Sierra de las Nieves (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:17): caché datos-v161; Cantabria (deportista local gal) — capas oficiales del Gobierno de Cantabria (Ocio, deportes y turismo) como 2.ª fuente: 14 vías ferratas, 50 campings y 9 cuevas visitables (8 copiadas de datos-extra con el mismo id); no faltaba ninguna
+// Service worker — escalada integración (2026-12-10): caché datos-v160; CanterMaps v3.40: aviso de regulación de escalada (rojo / naranja / neutro) en ficha, marcador y lista; propuestas de escaladores locales aplicadas
+// Service worker — datos (agente-deportista, 2026-12-10 13:16): caché datos-v159; PN Sierra de Grazalema (BOJA 137/2025) (deportista local es)
+// Service worker — datos (agente-deportista, 2026-12-10 13:12): caché datos-v158; Galicia y Asturias (deportista local gal) — normativa de parques naturales: Baixa Limia-Serra do Xurés (PRUX, Decreto 24/2022: barranquismo solo autorizable en la Corga da Fecha; acampada libre prohibida) en 3 barrancos y 2 refugios; Redes (Decreto 7/2020, BOPA: barranquismo prohibido en sus ríos) en 1 barranco
+// Service worker — CanterMaps v3.39 (2026-12-10 13:15; caché cm-app-v258; la FUENTE de la tabla se parte: las cuevas ocultas por defecto viven en datos-extra/<PREF>.json —herramientas/recoloca.py, LEEME-DATOS.md— y los trozos llevan el municipio de cada fila, así que geo/T.json ya no se guarda al instalar).
+// Service worker — datos (agente-deportista, 2026-12-10 13:11): caché datos-v157; deportista local cat: campings ICGC
+// Service worker — datos (agente-deportista, 2026-12-10 13:08): caché datos-v156; deportista local cat: país/provincia de la raya
+// Service worker — datos (agente-deportista, 2026-12-10 13:03): caché datos-v155; Picos de Europa (deportista local gal) — PRUG del Parque Nacional (BOCyL 15-12-2025, mismo texto en Asturias y Cantabria): aviso de espeleología en 1010 cuevas del Parque (4 del Anexo VII marcadas como autorizables), datos oficiales de 13 refugios y refugios-vivac del Anexo X (Vegabaño pasa a León), aviso en 16 cabañas y 9 puntos de pernocta
+// Service worker — datos (agente-deportista, 2026-12-10 13:03): caché datos-v154; deportista local cat: Wikidata refugios + FEEC
+// Service worker — escalada integración (2026-12-10): caché cm-app-v257, datos-v153; ficha de escalador v3.38 y propuestas de escalada aplicadas
+// Service worker — datos (agente-deportista, 2026-12-10 13:01): caché datos-v152; provincias corregidas en 201 filas (deportista local es)
+// Service worker — CanterMaps v3.37 (2026-12-10 12:58; caché cm-app-v256, datos-v151): «🛖 Refugios libres» enseña también los refugios libres de la tabla (OSM, Observatorio…) sin repetidos con Refuges.info (fallo de usuario en la Selva de Oza: Refugio la Cantina y Guarrinza); fichas de la Cantina, Guarrinza, Saburcal y La Mina.
+// Service worker — datos (agente-deportista, 2026-12-10 12:50): caché datos-v150; normativa BOJA en barrancos y Tajo del Molino
+// Service worker — datos (agente-deportista, 2026-12-10 12:50): caché datos-v149; deportista local del noroeste — Asturias: 3 refugios y 1 camping
+// Service worker — datos (agente-deportista, 2026-12-10 12:48): caché datos-v148; regulación BOCM 2025 en La Pedriza
+// Service worker — datos (agente-deportista, 2026-12-10 12:46): caché datos-v147; deportista local cat — Fontsolei unido; propuestas/faltan-cat.json
+// Service worker — datos (agente-deportista, 2026-12-10 12:46): caché datos-v146; sectores de escalada regulados de Andalucía (BOJA)
+// Service worker — datos (agente-deportista, 2026-12-10 12:43): caché datos-v145; deportista local frpy — Camptocamp: 23 refugios/cabañas/abrigos y 3 cuevas nuevos del Pirineo francés (CC BY-SA 3.0)
+// Service worker — datos (agente-deportista, 2026-12-10 12:43): caché datos-v144; deportista local eus: 2.ª fuente PIG Euskadi
+// Service worker — CanterMaps v3.36 (2026-12-10; caché cm-app-v255; cuevas ocultas por defecto —sin interés deportivo / sin información— en trozos aparte trozos/xNN que no se bajan al arrancar ni al instalar, solo al pedirlas; luego quedan guardadas sin conexión).
+// Service worker — datos (agente-deportista, 2026-12-10 12:41): caché datos-v143; deportista local fral — refugios y cuevas de Camptocamp
+// Service worker — datos (agente-deportista, 2026-12-10 12:41): caché datos-v142; deportista local frpy — BDCavité (BRGM/Géorisques): 1200 cavidades naturales nuevas en Occitania y Pirineos Atlánticos y 2.ª fuente en las que ya estaban (corrige 5f99cfd9, que lo anunciaba sin llevarlo)
+// Service worker — datos (agente-deportista, 2026-12-10 12:40): caché datos-v141; deportista local eus: provincia Gipuzkoa unificada
+// Service worker — datos (agente-deportista, 2026-12-10 12:40): caché datos-v140; deportista local eus: provincias corregidas
+// Service worker — datos (agente-deportista, 2026-12-10 12:40): caché datos-v139; deportista local frpy — BDCavité (BRGM/Géorisques): 1200 cavidades naturales nuevas en Occitania y Pirineos Atlánticos (solo nombre y posición, tras «Solo interés deportivo»; sin dolinas ni hundimientos) y 2.ª fuente en las que ya estaban; Hérault Tourisme: 17 áreas de autocaravanas nuevas (12 de pernocta, 5 solo servicios ocultas); propuestas/faltan-frpy.json
+// Service worker — datos (agente-deportista, 2026-12-10 12:39): caché datos-v138; deportista local fral — PDESI de Isère
+// Service worker — datos (agente-deportista, 2026-12-10 12:39): caché datos-v137; deportista local eus: provincias corregidas en refugios de la raya
+// Service worker — datos (agente-deportista, 2026-12-10 12:38): caché datos-v136; regulación Argantín, Ifach y Montanejos
+// Service worker — datos (agente-deportista, 2026-12-10 12:38): caché datos-v135; deportista local eus: zonas corregidas en otras fuentes de escalada
+// Service worker — datos (agente-deportista, 2026-12-10 12:37): caché datos-v134; deportista local cat — OSM Andorra/Cataluña y limpieza ICGC
+// Service worker — datos (agente-deportista, 2026-12-10 12:36): caché datos-v133; deportista local eus: refugios BTA5 y licencias
+// Service worker — datos (agente-deportista, 2026-12-10 12:35): caché datos-v132; deportista local fral — cavidades BRGM BDCavité
+// Service worker — datos (agente-deportista, 2026-12-10 12:33): caché datos-v131; deportista local eus: cuevas de la BTA5 de Euskadi
+// Service worker — datos (agente-deportista, 2026-12-10 12:32): caché datos-v130; deportista local eus: cuevas de Bizkaia (cartografía DFB)
+// Service worker — datos (agente-deportista, 2026-12-10 12:32): caché datos-v129; cuevas PNM y refugios ICV
+// Service worker — datos (agente-deportista, 2026-12-10 12:30): caché datos-v128; deportista local del noroeste — Asturias: 24 zonas de escalada con su regulación por nidificación (Principado, CC BY 4.0)
+// Service worker — datos (agente-deportista, 2026-12-10 12:30): caché datos-v127; deportista local eus: refugios de Gipuzkoa (b5m)
+// Service worker — datos (agente-deportista, 2026-12-10 12:29): caché datos-v126; deportista local fral — Écrins (Geotrek)
+// Service worker — datos (agente-deportista, 2026-12-10 12:29): caché datos-v125; deportista local eus: zona corregida de las ferratas de Sobrón
+// Service worker — datos (agente-deportista, 2026-12-10 12:28): caché datos-v124; deportista local del noroeste — OSM: 45 refugios, 8 cuevas, 8 zonas de escalada
+// Service worker — datos (agente-deportista, 2026-12-10 12:27): caché datos-v123; deportista local fral — cuevas de Wikidata
+// Service worker — datos (agente-deportista, 2026-12-10 12:26): caché datos-v122; deportista local fral — cuevas BD TOPO del IGN
+// Service worker — datos (agente-deportista, 2026-12-10 12:25): caché datos-v121; refugios y zonas de acampada GVA y REDIAM
+// Service worker — datos (agente-deportista, 2026-12-10 12:25): caché datos-v120; deportista local fral — cuevas de Grottocenter (Alpes, Jura, Provenza, Macizo Central)
+// Service worker — datos (agente-deportista, 2026-12-10 12:23): caché datos-v119; deportista local eus: ferrata del Leitzaran y refugios del censo de Euskadi
+// Service worker — datos (agente-deportista, 2026-12-10 12:23): caché datos-v118; deportista local cat — ICGC Noms geogràfics: 309 cuevas y 99 refugios nuevos
+// Service worker — datos (agente-deportista, 2026-12-10 12:21): caché datos-v117; cuevas del Nomenclátor Geográfico de Aragón (IGEAR)
+// Service worker — datos (agente-deportista, 2026-12-10 12:20): caché datos-v116; deportista local fral — BD TOPO del IGN (ferratas, refugios, escalada) y enlaces de viaferrata-fr.net
+// Service worker — datos (agente-deportista, 2026-12-10 12:19): caché datos-v115; deportista local frpy — Grottocenter: 13716 cavidades nuevas de Occitania y Pirineos Atlánticos (Grottocenter, CC BY-SA; solo nombre, posición, desarrollo/desnivel y enlace; 10686 pequeñas o sin tamaño tras «Solo interés deportivo») y 2.ª fuente Grottocenter en 1270 que ya estaban
+// Service worker — datos (agente-deportista, 2026-12-10 12:17): caché datos-v114; cuevas del Nomenclàtor Toponímic Valencià (ICV)
+// Service worker — datos (agente-deportista, 2026-12-10 12:15): caché datos-v113; deportista local eus: cuevas de Gipuzkoa (Aranzadi/b5m)
+// Service worker — datos (agente-deportista, 2026-12-10 12:02): caché datos-v112; cuevas del NGA (IECA)
+// Service worker — datos (agente-deportista, 2026-12-10 11:59): caché datos-v111; cuevas del Tresviso Caves Project
+// Service worker — datos (agente-deportista, 2026-12-10 11:57): caché datos-v110; refugios de Camptocamp
+// Service worker — datos (agente-deportista, 2026-12-10 11:54): caché datos-v109; cuevas IELIG (IGME) y georrecursos (REDIAM)
+// Service worker — CanterMaps v3.35 (2026-12-10 11:55; cachés cm-app-v254/datos-v108; datos por trozos de la rama partir-datos metidos en PRUEBAS, Rafael 11:51).
+// Service worker — datos (agente-deportista, 2026-12-10 11:50): caché datos-v107; refugios del NGBE (IGN)
+// Service worker — datos (agente-deportista, 2026-12-10 11:46): caché datos-v106; censos deportivos de Aragón y Euskadi
+// Service worker — datos (agente-deportista, 2026-12-10 11:40): caché datos-v105; refugios/ferratas/escalada del CEEC y refugios REDIAM
+// Service worker — datos (agente-deportista, 2026-12-10 11:36): caché datos-v104; cuevas de Murcia (CARM)
+// Service worker — CanterMaps v3.34 (2026-12-10 11:33, agente-deportista invierno; cachés cm-app-v253/datos-v103; ficha de rutas de invierno con fuente y licencia por punto; 72 raquetas de Data ES en invierno.json; 15 itinerarios de esquí nuevos de Camptocamp en su capa).
+// Service worker — CanterMaps v3.33t RAMA «partir-datos» (cachés cm-app-v253/datos-v103; datos por trozos —trozos/, generados de datos.json—: base pequeña al arrancar y detalle en segundo plano; todo guardado para usar sin conexión).
+// Service worker — datos (agente-deportista, 2026-12-10 11:32): caché datos-v102; cuevas del NGBE (IGN)
+// Service worker — CanterMaps v3.33 (cachés cm-app-v252/datos-v101; «¿Fuiste?» con «ⓘ Más información» por sitio —qué es, zona, fecha de «Cómo llegar», coordenadas, fuente, «Ver en el mapa»— y «ⓘ» de qué significa cada pregunta).
+// Service worker — CanterMaps v3.32 (cachés cm-app-v251/datos-v101; comentarios de usuarios en la ficha con «Denunciar»; panel /admin con «Comentarios para revisar»; requiere servidor v5.3).
+// Service worker — datos (agente-deportista, 2026-12-10 11:20): caché datos-v101; tabla v71 — Francia: 53 refugios nuevos del censo Data ES.
+// Service worker — datos (agente-deportista, 2026-12-10 11:18): caché datos-v100; tabla v70 — Francia: 49 barrancos nuevos de Descente-Canyon y enlace en 219.
+// Service worker — datos (agente-deportista, 2026-12-10 11:15): caché datos-v99; tabla v69 — Francia: 1713 cuevas nuevas del censo Data ES.
+// Service worker — datos (agente-deportista, 2026-12-10 11:14): caché datos-v98; tabla v68 — Francia: 115 barrancos nuevos del censo Data ES.
+// Service worker — datos (agente-deportista, 2026-12-10 11:14): caché datos-v97; tabla v67 — Francia: 44 vías ferratas nuevas del censo Data ES.
+// Service worker — datos (piloto 1, 2026-12-10 10:55): caché datos-v96; enlaces muertos 3.ª tanda (45 nuevos, 0 copia archivada, 0 rotos).
+// Service worker — datos (piloto 1, 2026-12-10 10:04): caché datos-v95; enlaces muertos 2.ª pasada (97 nuevos, 101 copia archivada, 32 rotos).
+// Service worker — datos (piloto 1, 2026-12-10 09:53): caché datos-v94; tabla v63 — Espeleoclub Viana: enlaces nuevos a topografías en 43 cuevas.
+// Service worker — datos (agente-deportista España, 2026-12-10 09:26): caché datos-v91; tabla v62 — barrancos: 51 fichas de Descente-Canyon enlazadas y 8 parkings suyos; OpenCanyon al día (21 enlaces, 4 barrancos nuevos).
+// Service worker — CanterMaps v3.31 (cachés cm-app-v249/datos-v89; seguridad: «¿Fuiste?»/estrellas ya no pueden ensuciar Object.prototype con ids como __proto__).
+// Service worker — datos (agente B, 2026-12-10 08:50): caché datos-v89; geo/T.json (municipio de cada punto) al día con las filas nuevas del Observatorio de Aragón y de Espeleoíndex, que van al final de datos.json.
+// Service worker — CanterMaps v3.30 (caché cm-app-v248; panel /admin más completo —qué actividad se mira, fichas más vistas, nombres humanos, búsquedas, zonas de ~25 km con nombre— y eventos ligeros nuevos: actividades encendidas una vez al día, zona de la VISTA del mapa en celdas de 0,25°, búsquedas sin resultados sin texto).
+// Service worker — datos (agente B, 2026-12-10 08:35): caché datos-v88; tabla v61 — Espeleoíndex sincronizado (252 cavidades nuevas, 35 actualizadas).
+// Service worker — CanterMaps v3.29 (caché cm-app-v247; lote de comentarios de los probadores: «Parking» si hay uno solo, instalar en el Safari nuevo con «···», idioma y dispositivo una vez al día, casillas que no vuelven, aviso de filtros solo de lo que restringe, contadores de visitas solo de páginas con su periodo, panel /admin con reintentos y datos guardados).
+// Service worker — datos (agente B, 2026-12-10 08:20): caché datos-v87; tabla v60 — Observatorio de la Montaña de Aragón (refugios, cavidades, ferratas y barrancos).
+// Service worker — CanterMaps v3.28 (caché cm-app-v246; E-114: escalada y boulder de otras fuentes —My Maps de Chema y Observatorio de la Montaña de Aragón— en otras-fuentes-escalada.json, red primero como escalada.json).
+// Service worker — CanterMaps v3.27 (cachés cm-app-v244/datos-v86; avisos de Urbasa: Gezurra movida a la calzada romana, Los Fusiles con nombre dudoso).
 // Service worker — CanterMaps v2.57 (cachés app-v164/datos-v83; E-114: burbujas invisibles al cambiar filtros varias veces).
 // Service worker — CanterMaps v2.48 (cachés app-v146/datos-v83; «Elegir sitio» con autocompletado y chincheta; auditoría: enlaces de ferratas corregidos, El Milar, aviso Saturnino; etiqueta de lugar en rojo y «Más» en verde).
 // Service worker — CanterMaps v2.47 (cachés app-v144/datos-v82; E-114: depuración —contador, radio, encuadre, iconos, formulario—).
@@ -102,9 +257,9 @@
 // Service worker — Mapa de actividades v1.47 (cachés app-v44/datos-v38; E-094: buscador general y lugares.json —pueblos de OSM— guardado con los datos; E-092: tabla v43).
 // Service worker — Mapa de actividades v1.46 (cachés app-v43/datos-v37; E-093: no borra «datos-v1», donde la app guarda la copia sin cobertura de «Guardar zona» y de agua/servicios).
 // Service worker — Mapa de actividades v1.45 (cachés app-v42/datos-v36; E-073: capas.json de agua y servicios, red primero como datos.json; E-087/E-088). Antes v1.44 (app-v41/datos-v35; E-077: sin LEEME, condiciones de uso, meta noai). Antes v1.43 (app-v40/datos-v35). Antes v1.42 (app-v39/datos-v34). Antes v1.41 (app-v38/datos-v33). Antes v1.40 (app-v37/datos-v32). Antes v1.39 (app-v36/datos-v31). Antes v1.38 (app-v35/datos-v30). Antes v1.37 (app-v34/datos-v29). Antes v1.36 (app-v33/datos-v28). Antes v1.35 (app-v32/datos-v27). Antes v1.34 (app-v31/datos-v26). Antes v1.33 (app-v30/datos-v25). Antes v1.32 (app-v29/datos-v24). Antes v1.31 (app-v28/datos-v23). Antes v1.30 (app-v27/datos-v22). Antes v1.29 (app-v26/datos-v21). Antes v1.28 (app-v25/datos-v20). Antes v1.27 (app-v24/datos-v19). Antes v1.26 (app-v23/datos-v18). Antes v1.25 (app-v22/datos-v17). Antes v1.24 (app-v21/datos-v16). Antes v1.23 (app-v20/datos-v15). Antes v1.22 (app-v19/datos-v14). Antes v1.21 (app-v18/datos-v13). Antes v1.20 (app-v17/datos-v12). Antes v1.19 (app-v16/datos-v11). Antes v1.18 (app-v15/datos-v10). Antes v1.17 (app-v14/datos-v9). Antes v1.16 (app-v13/datos-v8). Antes v1.13 (mapa base PMTiles sin cobertura, con peticiones por rangos). Antes v1.7 (E-056). Funciona sin cobertura con lo ya visto/guardado.
-const VERSION = 'v3.27f';
-const SHELL = 'cm-app-v250', DATOS = 'datos-v86', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
-const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'csp.js', 'app.js', 'edicion.js', 'fallo.js', 'esquema-edicion.json', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-maskable-192.png', 'icono-maskable-512.png', 'apple-touch-icon.png',
+const VERSION = 'v3.65e';
+const SHELL = 'cm-app-v283', DATOS = 'datos-v223', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
+const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'csp.js', 'app.js', 'avisos-material.js', 'img/material/anclaje.svg', 'img/material/arnes.svg', 'img/material/arva.svg', 'img/material/barranco.svg', 'img/material/casco.svg', 'img/material/cinta.svg', 'img/material/crampon.svg', 'img/material/cuerda.svg', 'img/material/descensor.svg', 'img/material/ferrata.svg', 'img/material/mosqueton.svg', 'img/material/otro.svg', 'img/material/piolet.svg', 'img/material/proteccion.svg', 'estado-barrancos.js', 'aludes-meteo.js', 'edicion.js', 'fallo.js', 'geo/contornos-sat.json', 'esquema-edicion.json', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-maskable-192.png', 'icono-maskable-512.png', 'apple-touch-icon.png',
   'favicon.svg', 'favicon-32.png', 'favicon-48.png', 'favicon.ico', 'logo-cantermaps.svg', 'logo-cantermaps-simple.svg', 'cc-by-sa/LICENCIA.html', 'cc-by-nc-sa/LICENCIA.html',
   'vendor/leaflet.min.js', 'vendor/protomaps-leaflet.js', 'vendor/leaflet.min.css', 'vendor/leaflet.markercluster.min.js',
   'vendor/MarkerCluster.min.css', 'vendor/MarkerCluster.Default.min.css', 'vendor/marker-icon.png'];
@@ -123,11 +278,37 @@ async function preparaEnlaces() {
     await Promise.race([copia, limite]);
   } finally { clearTimeout(t); }
 }
+// partir-datos (2026-12-10): la web lee trozos/ (indice.json + base-<hash> + dNN-<hash>, generados de datos.json por
+// herramientas/partir_datos.py). Se guardan todos al instalar para usar sin conexión; si no hay trozos, datos.json entero como antes.
+// Los archivos con <hash> no cambian nunca de contenido: primero la copia guardada. indice.json: primero la red.
+// v3.36: las cuevas ocultas por defecto (trozos/xNN y su detalle xdNN) NO se bajan al instalar: solo cuando la web las pide; al pedirlas
+// pasan por TROZO_HASH y quedan guardadas en DATOS, así que después funcionan sin conexión.
+const TROZO_HASH = /\/trozos\/[^/?]+-[0-9a-f]{10}\.json$/;
+// v3.63 (revisión Codex): índice y trozos viven en UNA caché fija compartida con la web (TROZOS_C, la misma constante en app.js; no
+// cambia con DATOS ni se borra al activar). El índice nuevo se guarda SOLO cuando base y detalle ya están todos guardados; si algo falla
+// se queda el índice anterior con sus trozos. Las cuevas ocultas (x/xd) siguen bajándose solo al pedirlas.
+const TROZOS_C = 'cm-trozos-v1', INDICE_URL = () => new URL('trozos/indice.json', self.registration.scope).href;
+async function trozoGuarda(c, f) {   // true si el trozo (con hash, contenido fijo) queda en TROZOS_C
+  const u = new URL('trozos/' + f, self.registration.scope).href;
+  if (await c.match(u)) return true;
+  const v = await caches.match(u).catch(() => null); if (v) { await c.put(u, v); return true; }   // copia de una caché de datos anterior (mismo hash = mismo contenido)
+  try { const r = await fetch(u, {cache: 'reload'}); if (!r.ok) return false; await c.put(u, r); return true; } catch (e) { return false; }
+}
+async function guardaTrozos() {
+  const c = await caches.open(TROZOS_C);
+  let txt, ix;
+  try { const r = await fetch('trozos/indice.json', {cache: 'reload'}); if (!r.ok) throw new Error(r.status); txt = await r.text(); ix = JSON.parse(txt); }
+  catch (e) { if (!(await c.match(INDICE_URL()))) await (await caches.open(DATOS)).add('datos.json').catch(() => {}); return; }
+  const fs = [ix.base, ...ix.detalle.map(d => d.f)]; let ok = true, i = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => { while (ok && i < fs.length) { if (!(await trozoGuarda(c, fs[i++]))) ok = false; } }));
+  if (ok) await c.put(INDICE_URL(), new Response(txt, {headers: {'Content-Type': 'application/json'}}));
+}
 self.addEventListener('install', e => e.waitUntil(Promise.all([caches.open(SHELL).then(async c => {
     await c.addAll(ARCHIVOS.map(a => new Request(a, {cache: 'reload'})));
     await c.put(LISTO_URL, new Response(VERSION));
   }),
-  caches.open(DATOS).then(c => c.addAll(['datos.json', 'lugares.json', 'geo/lugares-admin.json', 'geo/T.json'])).catch(() => {}),
+  caches.open(DATOS).then(c => c.addAll(['lugares.json', 'geo/lugares-admin.json'])).catch(() => {}),
+  guardaTrozos(),
   preparaEnlaces()]).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // Conserva una versión anterior para contingencias. No borra otras cachés del origen ni copias de datos.
@@ -188,7 +369,17 @@ self.addEventListener('fetch', e => {
       const r = await fetch(e.request); if (r.ok) { c.put(e.request.url, r.clone()); recorta(); } return r; }));
     return;
   }
-  if (/novedades\.json$|validaciones\.json$|datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
+  if (TROZO_HASH.test(u.pathname)) {   // partir-datos: trozo con hash → primero la copia de TROZOS_C (v3.63), si no la red y se guarda allí
+    e.respondWith(caches.open(TROZOS_C).then(async c => { const m = await c.match(canonica); if (m) return m;
+      const v = await caches.match(canonica).catch(() => null); if (v) { c.put(canonica, v.clone()).catch(() => {}); return v; }   // mismo hash = mismo contenido
+      const r = await fetch(e.request); if (r.ok) { const k = r.clone(); c.put(canonica, k).catch(() => {}); } return r; }));
+    return;
+  }
+  if (canonica === INDICE_URL()) {   // v3.63: índice → primero la red SIN guardarlo (lo guardan guardaTrozos o la web cuando ya tienen todos sus trozos); sin red, el de TROZOS_C
+    e.respondWith(fetch(e.request).catch(() => caches.open(TROZOS_C).then(c => c.match(canonica)).then(m => m || Response.error())));
+    return;
+  }
+  if (/novedades\.json$|aludes-zonas\.json$|avisos-material\.json$|estado-barrancos\.json$|caudal\/[^/]+\.json$|guias-papel\.json$|trozos\/[^?]*\.json$|validaciones\.json$|datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
     e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(DATOS).then(c => c.put(e.request.url, k)); } return r; })
       .catch(() => caches.match(e.request.url)));
     return;
