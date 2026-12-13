@@ -1,4 +1,30 @@
-// Service worker — CanterMaps v3.65e ESTABLE (2026-12-11, chat paso a estable; OK de Rafael 13:08): todo lo de pruebas v3.28–v3.65 (commit e4c2b3d4) en cantermaps.com; SHELL cm-app-v283
+// Service worker — CanterMaps v4.05e ESTABLE (2026-12-13, OK de Rafael por voz 11:13): todo lo de pruebas v3.66–v4.05 (commit 31b23e17d) en cantermaps.com; SHELL cm-app-v326
+// Service worker — CanterMaps v4.02 (2026-12-13, tarea puntos oficiales barrancos — Rafael por voz 10:09–10:12): «📍 Puntos de la fuente (OpenCanyon)» en la ficha del barranco (Inicio/Final del barranco, Parking arriba/abajo o «(arriba y abajo)», solo lo que da la ficha oficial; columna ofc de herramientas/opencanyon_puntos.py); dos parkings sin etiqueta → por altitud (> 100 m arriba/abajo, si no opción 1/2; Copernicus GLO-90 vía Open-Meteo). SHELL cm-app-v321 → v322, DATOS datos-v235 → v236
+// Service worker — CanterMaps v3.96 (2026-12-13 02:40, tarea guías en papel — Rafael por voz 01:44–01:50): guias-papel.js en el shell (menú ☰ «📚 Guías en papel»); guias-papel.json (+192 guías, cruce con fichas) y guias-papel-puntos.json, datos: primero la red; SHELL = 'cm-app-v317' → +1, DATOS = 'datos-v232' → +1
+// Service worker — CanterMaps v3.95 (2026-12-13 02:20, tarea icono barrancos al inicio — Rafael por voz 01:59/02:00): icono de cada barranco en el «Inicio del barranco» de la fuente (2.067 movidos; punto anterior en lat0/lon0) y UBICACIÓN APROXIMADA en amarillo (apx, sin inicio ni parking; se quita sola al tener parking) — herramientas/inicio_barrancos.py, partir_datos.py, app.js, index.html; SHELL cm-app-v316 → v317, DATOS datos-v231 → v232
+// Service worker — CanterMaps v3.86 (2026-12-13 00:55, tarea Google sin salir — Rafael 00:46/00:49): «Entrar con Google» con el botón oficial (Google Identity Services, ventana emergente/FedCM) SIN salir del mapa ni cerrar «Mis sitios»; bienvenida de cuentas la primera vez (Google · invitado · correo si se enciende); redirección solo de alternativa. SHELL cm-app-v308 (v3.86b: enlace «¿No funciona el botón? … por otra vía» = redirección, porque Google aún rechaza el origen).
+// Service worker — CanterMaps v3.85 (2026-12-13 00:48, chat principal — Rafael 00:46): menú ☰ «Guardar para usar sin cobertura» pasa a «Instalar la app» (instalar no es usar sin cobertura); SHELL cm-app-v305 → v306
+// Service worker — CanterMaps v3.84 (2026-12-13 00:45, tarea descarga mapa — Rafael por voz 00:26): «Guardar mapa de una zona» con punto elegible (GPS o tocando el mapa), círculo, MB/teselas y actividades dentro antes de descargar (fondo-offline.js). SHELL cm-app-v305 (DATOS sin cambio)
+// Service worker — CanterMaps v3.81 (2026-12-12 23:05, tarea cuentas — Rafael 22:49): fusión de la rama «cuentas» (a7b6fd9c): cuentas.js (☐ Hecho / ☆ Favorito en las fichas y panel «★ Mis sitios»; listas en este navegador; la cuenta opcional solo aparece si el servidor dice cuentas.activas, hoy NO). SHELL +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.80 (2026-12-12 22:45, tarea fallo iconos — Rafael 22:31): iconos de actividad desplazados según el zoom; la regla CSS .ytri{position:relative} (v3.60) sacaba los marcadores de su posición absoluta y se apilaban; ahora solo aplica fuera del mapa (index.html). SHELL +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.79: tabla v172, SHELL cm-app-v300, DATOS datos-v231; ampliación parcial Infobarrancos, detenida por HTTP 503. Solo PRUEBAS.
+// Service worker — CanterMaps v3.84 (2026-12-13 00:47, chat principal — Rafael 00:45): «🚪 Cerrar sesión» al final del menú ☰ (debajo de «Material a retirar»), solo con sesión abierta (app.js, cuentas.js, index.html); SHELL cm-app-v304 → v305
+// Service worker — CanterMaps v3.83 (2026-12-13 00:42, chat principal — Rafael 00:40): icono de «Compartir el mapa» del menú = el de compartir de siempre (tres puntos unidos), en vez del emoji 📤; SHELL +1
+// Service worker — CanterMaps v3.82 (2026-12-13 00:40, chat principal — Rafael 00:37–00:38): botón 🔄 Actualizar DENTRO de la caja de búsqueda, a la derecha (como en el navegador), visible con la app instalada (y en ?pruebas); SHELL = 'cm-app-v302' → +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.78 (2026-12-12 14:01, tarea en la nube Wikiloc): ruta de Wikiloc oficial en la ficha de barranco y propuesta de enlace (app.js); columna wl en datos.json (tabla v171) → trozos (partir_datos.py); SHELL = 'cm-app-v298' → +1, DATOS = 'datos-v229' → +1
+// Service worker — CanterMaps v3.77 (2026-12-12 13:30, tarea en la nube parking en todas las actividades — Rafael 12:40): parking y pregunta del parking en el «¿Fuiste?» para todas las actividades (app.js, index.html); SHELL = 'cm-app-v298' → +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.76b (2026-12-12 12:40, chat principal — Rafael 12:35): duplicar parking pregunta si el que había es el contrario (app.js); SHELL = 'cm-app-v294' → +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.76 (2026-12-12 10:40, chat principal — Rafael 10:29): parkings SIN ASIGNAR (dos parkings sin saber cuál es el de arriba y cuál el de abajo; P1/P2 y botones para asignarlos) en app.js y partir_datos.py; datos tabla v170 (6 barrancos) → trozos; SHELL = 'cm-app-v293' → +1, DATOS = 'datos-v228' → +1
+// Service worker — CanterMaps v3.75 (2026-12-12 10:30, chat principal — petición de Rafael 10:22): «➕ Añadir otro parking» en barrancos con un solo parking; si el nuevo es el de abajo, el que había pasa a ser el de arriba (y al revés), una sola propuesta (app.js); el parking único se corrige como «P» sin flecha; SHELL = 'cm-app-v291' → +2 (casilla «Duplicar parking», 10:24) (DATOS sin cambio)
+// Service worker — CanterMaps v3.74 (2026-12-12 09:35, agente Fable — revisión de propuestas, criterio de Rafael 09:32): 20 posibles parkings [deducido] en 20 barrancos (datos.json, tabla v169 → trozos); SHELL = 'cm-app-v290' → +1, DATOS = 'datos-v227' → +1
+// Service worker — CanterMaps v3.73 (2026-12-12 03:00, tarea en la nube fusión de fichas de ferratas): datos de 6 zonas en datos.json (tabla v168 → trozos) y ficha de ferrata con desnivel, longitud, altitud, orientación, precio y web oficial (app.js); SHELL = 'cm-app-v289' → +1, DATOS = 'datos-v226' → +1
+// Service worker — CanterMaps v3.72 (2026-12-12 00:16, agente Fable — revisión de propuestas): parkings confirmados por la fuente en 28 barrancos (datos.json, tabla v167 → trozos); SHELL = 'cm-app-v288' → +1, DATOS = 'datos-v225' → +1
+// Service worker — CanterMaps v3.71 (2026-12-11 19:55, tarea en la nube ALUDES CADUCADOS): vigencia de los boletines de aludes por hora de la fuente en aludes-meteo.js y app.js (el paquete sigue red primero con copia en 'cm-aludes-v1'; la vigencia la decide la web con la hora de cada momento, también sin red; el SW no da nada por vigente); SHELL = 'cm-app-v287' → +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.70 (2026-12-11 18:50, tarea en la nube esquí alpino): tipo nuevo ESQUÍ ALPINO (t = u; 63 estaciones de OpenStreetMap vía OpenSkiMap en datos.json → trozos) con casilla y filtros en index.html, app.js y aludes-meteo.js; SHELL = 'cm-app-v286' → +1, DATOS = 'datos-v224' → +1
+// Service worker — CanterMaps v3.69 (2026-12-11 15:33, chat duchas ampliadas): duchas probables (campings, polideportivos, piscinas, spas, gimnasios) en capas.json y geo/X.json, casilla en index.html, app.js; SHELL = 'cm-app-v285' → +1, DATOS = 'datos-v223' → +1
+// Service worker — CanterMaps v3.68 (2026-12-11 15:20, chat aludes capa + fuentes + filtros nieve): paquete de aludes (aludes-hoy.json, aludes-fuentes.json, aludes-zonas.json) red primero con copia en la caché fija 'cm-aludes-v1' (sin conexión, el último paquete); SHELL = 'cm-app-v285' → +1 (DATOS sin cambio)
+// Service worker — CanterMaps v3.67 (2026-12-11 14:25, piloto 1 Claude Code E-119; orden de Rafael 13:10): GUÍAS EN PAPEL DE CUEVAS Y SIMAS — +26 guías (25 verificadas en Librería Desnivel o web de la editorial, Puch 1998 sin ISBN; 166 en total) en guias-papel.json con actividad «cuevas»; cruzadas con las fichas por nombre propio o municipio que cita la ficha (Nerja, Sorbas, Valnera, Urbasa, Hundidero-Gato, Matienzo, Boquerón…); las de zona general van a propuestas/guias-papel-propuestas.json. Solo datos del libro y enlace; SHELL +1, DATOS sin cambio.
+// Service worker — CanterMaps v3.66 (2026-12-11 14:30, chat mapa sin cobertura): fondo-offline.js en el shell; teselas del mapa guardado (IGN ign-base / Plan IGN v2) primero desde la caché 'fondo-offline-v1'; SHELL = 'cm-app-v284' → +1 (sin cambio de datos)
 // Service worker — CanterMaps v3.65 (2026-12-11 13:55, chat paso a estable): crédito del PNOA en satélite (app.js); SHELL = 'cm-app-v281' → +1 (sin cambio de datos)
 // Service worker — CanterMaps v3.64 (2026-12-11 13:30, chat paso a estable v3.64): encuesta sin campo de croquis (app.js); SHELL = 'cm-app-v280' → +1 (sin cambio de datos)
 // Service worker — CanterMaps v3.63 (2026-12-11 12:22, chat arreglos revisión Codex (autorizado por Rafael 12:14)): guardaTrozos baja primero base y detalle y solo si TODO ha ido bien guarda el índice; índice y trozos en la caché fija cm-trozos-v1 (la misma que app.js), el índice no se guarda al pasar por la red; SHELL = 'cm-app-v279' → +1 (sin cambio de datos)
@@ -257,9 +283,10 @@
 // Service worker — Mapa de actividades v1.47 (cachés app-v44/datos-v38; E-094: buscador general y lugares.json —pueblos de OSM— guardado con los datos; E-092: tabla v43).
 // Service worker — Mapa de actividades v1.46 (cachés app-v43/datos-v37; E-093: no borra «datos-v1», donde la app guarda la copia sin cobertura de «Guardar zona» y de agua/servicios).
 // Service worker — Mapa de actividades v1.45 (cachés app-v42/datos-v36; E-073: capas.json de agua y servicios, red primero como datos.json; E-087/E-088). Antes v1.44 (app-v41/datos-v35; E-077: sin LEEME, condiciones de uso, meta noai). Antes v1.43 (app-v40/datos-v35). Antes v1.42 (app-v39/datos-v34). Antes v1.41 (app-v38/datos-v33). Antes v1.40 (app-v37/datos-v32). Antes v1.39 (app-v36/datos-v31). Antes v1.38 (app-v35/datos-v30). Antes v1.37 (app-v34/datos-v29). Antes v1.36 (app-v33/datos-v28). Antes v1.35 (app-v32/datos-v27). Antes v1.34 (app-v31/datos-v26). Antes v1.33 (app-v30/datos-v25). Antes v1.32 (app-v29/datos-v24). Antes v1.31 (app-v28/datos-v23). Antes v1.30 (app-v27/datos-v22). Antes v1.29 (app-v26/datos-v21). Antes v1.28 (app-v25/datos-v20). Antes v1.27 (app-v24/datos-v19). Antes v1.26 (app-v23/datos-v18). Antes v1.25 (app-v22/datos-v17). Antes v1.24 (app-v21/datos-v16). Antes v1.23 (app-v20/datos-v15). Antes v1.22 (app-v19/datos-v14). Antes v1.21 (app-v18/datos-v13). Antes v1.20 (app-v17/datos-v12). Antes v1.19 (app-v16/datos-v11). Antes v1.18 (app-v15/datos-v10). Antes v1.17 (app-v14/datos-v9). Antes v1.16 (app-v13/datos-v8). Antes v1.13 (mapa base PMTiles sin cobertura, con peticiones por rangos). Antes v1.7 (E-056). Funciona sin cobertura con lo ya visto/guardado.
-const VERSION = 'v3.65e';
-const SHELL = 'cm-app-v283', DATOS = 'datos-v223', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
-const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'csp.js', 'app.js', 'avisos-material.js', 'img/material/anclaje.svg', 'img/material/arnes.svg', 'img/material/arva.svg', 'img/material/barranco.svg', 'img/material/casco.svg', 'img/material/cinta.svg', 'img/material/crampon.svg', 'img/material/cuerda.svg', 'img/material/descensor.svg', 'img/material/ferrata.svg', 'img/material/mosqueton.svg', 'img/material/otro.svg', 'img/material/piolet.svg', 'img/material/proteccion.svg', 'estado-barrancos.js', 'aludes-meteo.js', 'edicion.js', 'fallo.js', 'geo/contornos-sat.json', 'esquema-edicion.json', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-maskable-192.png', 'icono-maskable-512.png', 'apple-touch-icon.png',
+const VERSION = 'v4.05e';
+const FONDO_C = 'fondo-offline-v1';   // v3.66: caché del mapa guardado (la llena fondo-offline.js; no se borra al activar)
+const SHELL = 'cm-app-v326', DATOS = 'datos-v236', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
+const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'csp.js', 'app.js', 'cuentas.js', 'avisos-material.js', 'guias-papel.js', 'mis-gpx.js', 'img/material/anclaje.svg', 'img/material/arnes.svg', 'img/material/arva.svg', 'img/material/barranco.svg', 'img/material/casco.svg', 'img/material/cinta.svg', 'img/material/crampon.svg', 'img/material/cuerda.svg', 'img/material/descensor.svg', 'img/material/ferrata.svg', 'img/material/mosqueton.svg', 'img/material/otro.svg', 'img/material/piolet.svg', 'img/material/proteccion.svg', 'estado-barrancos.js', 'aludes-meteo.js', 'fondo-offline.js', 'edicion.js', 'fallo.js', 'geo/contornos-sat.json', 'esquema-edicion.json', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-maskable-192.png', 'icono-maskable-512.png', 'apple-touch-icon.png',
   'favicon.svg', 'favicon-32.png', 'favicon-48.png', 'favicon.ico', 'logo-cantermaps.svg', 'logo-cantermaps-simple.svg', 'cc-by-sa/LICENCIA.html', 'cc-by-nc-sa/LICENCIA.html',
   'vendor/leaflet.min.js', 'vendor/protomaps-leaflet.js', 'vendor/leaflet.min.css', 'vendor/leaflet.markercluster.min.js',
   'vendor/MarkerCluster.min.css', 'vendor/MarkerCluster.Default.min.css', 'vendor/marker-icon.png'];
@@ -283,6 +310,9 @@ async function preparaEnlaces() {
 // Los archivos con <hash> no cambian nunca de contenido: primero la copia guardada. indice.json: primero la red.
 // v3.36: las cuevas ocultas por defecto (trozos/xNN y su detalle xdNN) NO se bajan al instalar: solo cuando la web las pide; al pedirlas
 // pasan por TROZO_HASH y quedan guardadas en DATOS, así que después funcionan sin conexión.
+// v3.68 (chat aludes capa + fuentes + filtros nieve): paquete de aludes (aludes-hoy.json, cada 1–2 h desde GitHub), su tabla de fuentes y las
+// microzonas: primero la red y se guarda en una caché FIJA (no cambia con DATOS ni se borra al activar): sin conexión se ve el último paquete.
+const ALUDES_C = 'cm-aludes-v1', ALUDES_RE = /\/aludes-(hoy|fuentes|zonas)\.json$/;
 const TROZO_HASH = /\/trozos\/[^/?]+-[0-9a-f]{10}\.json$/;
 // v3.63 (revisión Codex): índice y trozos viven en UNA caché fija compartida con la web (TROZOS_C, la misma constante en app.js; no
 // cambia con DATOS ni se borra al activar). El índice nuevo se guarda SOLO cuando base y detalle ya están todos guardados; si algo falla
@@ -308,6 +338,7 @@ self.addEventListener('install', e => e.waitUntil(Promise.all([caches.open(SHELL
     await c.put(LISTO_URL, new Response(VERSION));
   }),
   caches.open(DATOS).then(c => c.addAll(['lugares.json', 'geo/lugares-admin.json'])).catch(() => {}),
+  caches.open(ALUDES_C).then(c => c.addAll(['aludes-hoy.json', 'aludes-fuentes.json', 'aludes-zonas.json?v=3.55'])).catch(() => {}),   // v3.68: paquete de aludes para usar sin conexión
   guardaTrozos(),
   preparaEnlaces()]).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -364,6 +395,11 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin && u.pathname.endsWith('.pmtiles')) {   // mapa base propio: desde la copia guardada, por rangos
     e.respondWith(rango(e.request)); return;
   }
+  if ((u.hostname === 'www.ign.es' && u.pathname === '/wmts/ign-base') || (u.hostname === 'data.geopf.fr' && u.pathname === '/wmts' && u.searchParams.get('LAYER') === 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2')) {
+    // v3.66: mapa guardado con «Guardar mapa de esta zona» (app: fondo-offline.js) → primero la copia; si no está, la red (sin guardar)
+    e.respondWith(caches.has(FONDO_C).then(h => h ? caches.open(FONDO_C).then(c => c.match(e.request.url, {ignoreVary: true})) : null).then(m => m || fetch(e.request)));
+    return;
+  }
   if (u.hostname.endsWith('tile.openstreetmap.org')) {          // teselas: primero la copia
     e.respondWith(caches.open(TESELAS).then(async c => { const m = await c.match(e.request.url); if (m) return m;
       const r = await fetch(e.request); if (r.ok) { c.put(e.request.url, r.clone()); recorta(); } return r; }));
@@ -379,7 +415,13 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).catch(() => caches.open(TROZOS_C).then(c => c.match(canonica)).then(m => m || Response.error())));
     return;
   }
-  if (/novedades\.json$|aludes-zonas\.json$|avisos-material\.json$|estado-barrancos\.json$|caudal\/[^/]+\.json$|guias-papel\.json$|trozos\/[^?]*\.json$|validaciones\.json$|datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
+  if (u.origin === location.origin && ALUDES_RE.test(u.pathname)) {   // v3.68: paquete de aludes → red primero, copia en ALUDES_C (sin la query: una sola copia por archivo)
+    const k = u.origin + u.pathname;
+    e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c2 = r.clone(); caches.open(ALUDES_C).then(c => c.put(k, c2)).catch(() => {}); } return r; })
+      .catch(() => caches.open(ALUDES_C).then(c => c.match(k, {ignoreSearch: true})).then(m => m || caches.match(e.request.url)).then(m => m || Response.error())));
+    return;
+  }
+  if (/novedades\.json$|aludes-zonas\.json$|avisos-material\.json$|estado-barrancos\.json$|caudal\/[^/]+\.json$|guias-papel\.json$|guias-papel-puntos\.json$|trozos\/[^?]*\.json$|validaciones\.json$|datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
     e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(DATOS).then(c => c.put(e.request.url, k)); } return r; })
       .catch(() => caches.match(e.request.url)));
     return;
