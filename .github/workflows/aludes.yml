@@ -1,0 +1,67 @@
+# CanterMaps ESTABLE — aludes-hoy.json diario, PROPIO (2026-12-13, orden de Rafael por voz 17:16–17:19).
+# La estable NO depende de pruebas: descarga ella misma las fuentes oficiales con el MISMO script (herramientas/aludes_paquete.py,
+# copia del de canterigeno/mapa-actividades) y publica aludes-hoy.json. Sin respaldo desde pruebas.
+# Si falla algo o el resultado no es válido (JSON roto, estructura distinta, fecha que no es de hoy) NO se toca nada: se queda el archivo anterior.
+# Solo sube aludes-hoy.json (no estado.json ni nada más). Cada hora de diciembre a mayo; cada 6 h de junio a noviembre.
+name: Aludes — paquete del día (estable)
+on:
+  schedule:
+    - cron: '23 * * 12 *'
+    - cron: '23 * * 1-5 *'
+    - cron: '53 */6 * 6-11 *'
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: {group: aludes-paquete, cancel-in-progress: false}
+jobs:
+  paquete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 50}
+      - name: pdftotext (PDF de AEMET)
+        run: command -v pdftotext || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils)
+      - name: Descarga, convierte y valida
+        id: paq
+        run: |
+          cp aludes-hoy.json /tmp/aludes-anterior.json
+          python3 herramientas/aludes_paquete.py | tee /tmp/aludes.log || true
+          grep -q '^CAMBIO=1' /tmp/aludes.log && cambio=1 || cambio=0
+          cat > /tmp/valida.py <<'PY'
+          import json, datetime, sys
+          try:
+              nuevo = json.load(open('aludes-hoy.json', encoding='utf-8'))
+              viejo = json.load(open('/tmp/aludes-anterior.json', encoding='utf-8'))
+              assert isinstance(nuevo, dict) and set(nuevo) == set(viejo), 'estructura distinta: %s vs %s' % (sorted(nuevo), sorted(viejo))
+              assert nuevo.get('v') == viejo.get('v'), 'version distinta'
+              hoy = datetime.datetime.now(datetime.timezone.utc).date()
+              gen = datetime.datetime.fromisoformat(nuevo['generado'].replace('Z', '+00:00')).date()
+              assert gen == hoy, 'fecha de generado %s no es de hoy %s' % (gen, hoy)
+              for k in ('f', 'b'): assert isinstance(nuevo[k], dict) and nuevo[k], 'vacio ' + k
+          except Exception as e:
+              print('INVALIDO:', e); sys.exit(1)
+          PY
+          if python3 /tmp/valida.py; then valido=1; else valido=0; cp /tmp/aludes-anterior.json aludes-hoy.json; echo "::warning::aludes-hoy.json NO valido: se deja el anterior"; fi
+          echo "cambio=$cambio" >> "$GITHUB_OUTPUT"; echo "valido=$valido" >> "$GITHUB_OUTPUT"
+          python3 -c "import json;p=json.load(open('aludes-hoy.json'));print('temporada=' + ('1' if p.get('temporada') else '0'))" >> "$GITHUB_OUTPUT"
+          { echo "### Aludes estable $(date -u +%F' '%H:%M) UTC (valido=$valido)"; echo '```'; cat /tmp/aludes.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Subida (solo aludes-hoy.json)
+        if: steps.paq.outputs.valido == '1'
+        run: |
+          ULT=$(git log -1 --format=%ct -- aludes-hoy.json 2>/dev/null || echo 0); ULT=${ULT:-0}
+          EDAD=$(( ($(date +%s) - ULT) / 3600 ))
+          LIM=$([ "${{ steps.paq.outputs.temporada }}" = 1 ] && echo 6 || echo 24)
+          echo "cambio=${{ steps.paq.outputs.cambio }} · ultimo paquete subido hace ${EDAD} h (latido cada ${LIM} h)"
+          if [ "${{ steps.paq.outputs.cambio }}" != 1 ] && [ "$EDAD" -lt "$LIM" ] && [ "${{ github.event_name }}" != workflow_dispatch ]; then echo "sin cambios: no se sube"; exit 0; fi
+          mkdir -p /tmp/sube && cp aludes-hoy.json /tmp/sube/
+          git config user.name "aludes-estable"; git config user.email "aludes-estable@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/sube/aludes-hoy.json .
+            git add aludes-hoy.json
+            if git diff --cached --quiet; then echo "nada que subir"; exit 0; fi
+            git commit -qm "Aludes: paquete del dia $(date -u +%F' '%H:%M) UTC (workflow estable, sin IA)"
+            if git push -q origin HEAD:main; then echo "subido"; exit 0; fi
+            echo "push rechazado: reintento $i"; sleep $((10 * i))
+          done
+          exit 1
