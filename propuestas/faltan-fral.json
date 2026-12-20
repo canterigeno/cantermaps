@@ -1,0 +1,73 @@
+{
+ "nota": "Sitios de Alpes franceses, Jura, Provenza y Macizo Central que faltan en CanterMaps pero solo aparecen en fuentes con derechos (sin coordenadas reutilizables): nombre, actividad, municipio y enlace, para revisión. Agente «deportista local fral», 2026-12-10.",
+ "sitios": [
+  {
+   "nombre": "La Gorge du Cé",
+   "actividad": "vía ferrata",
+   "municipio": "Mont-Saxonnex (Haute-Savoie)",
+   "enlace": "https://www.viaferrata-fr.net/via-ferrata-220-La-Gorge-du-C%E9-Mont-Saxonnex-Haute-Savoie.html",
+   "fuente": "viaferrata-fr.net",
+   "nota": "(AD ou D)"
+  },
+  {
+   "nombre": "Chaos de Montpellier-le-Vieux",
+   "actividad": "vía ferrata",
+   "municipio": "Montpellier-le-Vieux (Aveyron)",
+   "enlace": "https://www.viaferrata-fr.net/via-ferrata-158-Chaos-de-Montpellier-le-Vieux-Montpellier-le-Vieux-Aveyron.html",
+   "fuente": "viaferrata-fr.net",
+   "nota": "(2 parcours (PD et TD-))"
+  },
+  {
+   "nombre": "Mini via ferrata",
+   "actividad": "vía ferrata",
+   "municipio": "Saint-Jean-d\\'Aulps (Haute-Savoie)",
+   "enlace": "https://www.viaferrata-fr.net/via-ferrata-170-Mini-via-ferrata-Saint-Jean-d%27Aulps-Haute-Savoie.html",
+   "fuente": "viaferrata-fr.net",
+   "nota": "(Facile)"
+  }
+ ],
+ "avisos": [
+  {
+   "zona": "Valat de l'Hort de Dieu (canyon)",
+   "municipio": "Val-d'Aigoual",
+   "regla": "Canyoning interdit",
+   "periodo": "January, February, March, April, May, June, July, August, September, October, November, December",
+   "enlace": "https://www.cevennes-parcnational.fr/fr/le-parc-national-des-cevennes/la-reglementation-du-coeur/les-activites-de-pleine-nature-0#canyon",
+   "fuente": "Parc national des Cévennes, data_reglementation (ODbL)",
+   "barrancos_cercanos_capa_OpenCanyon": [
+    "Hort de Dieu"
+   ]
+  },
+  {
+   "zona": "Canyon du Rieutort",
+   "municipio": "Saint-Sauveur-Camprieu",
+   "regla": "Canyoning réglementé",
+   "periodo": "April, May, June, July, August, September, ",
+   "enlace": "https://www.cevennes-parcnational.fr/fr/le-parc-national-des-cevennes/la-reglementation-du-coeur/les-activites-de-pleine-nature-0#canyon",
+   "fuente": "Parc national des Cévennes, data_reglementation (ODbL)",
+   "barrancos_cercanos_capa_OpenCanyon": [
+    "Bonheur - Bramabiau"
+   ]
+  },
+  {
+   "zona": "Gorges du Tapoul",
+   "municipio": "Rousses",
+   "regla": "Canyoning réglementé",
+   "periodo": "January, February, March, April, October, November, December",
+   "enlace": "https://www.cevennes-parcnational.fr/fr/le-parc-national-des-cevennes/la-reglementation-du-coeur/les-activites-de-pleine-nature-0#canyon",
+   "fuente": "Parc national des Cévennes, data_reglementation (ODbL)",
+   "barrancos_cercanos_capa_OpenCanyon": [
+    "Gorges du Tapoul"
+   ]
+  },
+  {
+   "zona": "Canyon du Rieutort",
+   "municipio": "Vialas",
+   "regla": "Canyoning réglementé",
+   "periodo": "April, May, June, July, August, September, ",
+   "enlace": "https://www.cevennes-parcnational.fr/fr/le-parc-national-des-cevennes/la-reglementation-du-coeur/les-activites-de-pleine-nature-0#canyon",
+   "fuente": "Parc national des Cévennes, data_reglementation (ODbL)",
+   "barrancos_cercanos_capa_OpenCanyon": []
+  }
+ ]
+}

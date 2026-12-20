@@ -190,8 +190,9 @@
     const c = CFG || configYa(); if (!idOk(c) || !await cargaGsi()) return false;   // v3.88: no espera al servidor
     if (GSI_ID !== c.google_id || !GSI_N) {   // un nonce nuevo para cada entrada
       GSI_N = azar(24); GSI_ID = c.google_id;
+      // v4.11 (Rafael 2026-12-13 12:37, tablets): use_fedcm_for_button false — con FedCM el botón «Continuar como …» volvía a sacar el selector de cuentas
       try { google.accounts.id.initialize({client_id: c.google_id, callback: credencial, nonce: GSI_N, auto_select: false, cancel_on_tap_outside: true,
-        context: 'signin', ux_mode: 'popup', itp_support: true, use_fedcm_for_prompt: true, use_fedcm_for_button: true}); } catch (e) { GSI_ID = ''; return false; }
+        context: 'signin', ux_mode: 'popup', itp_support: true, use_fedcm_for_prompt: true, use_fedcm_for_button: false}); } catch (e) { GSI_ID = ''; return false; }
     }
     return true;
   }
@@ -323,7 +324,7 @@
     const top = $$('btnInfo'); if (top && !$$('btnMios')) { const b = document.createElement('button'); b.id = 'btnMios'; b.type = 'button'; b.className = 'info'; b.title = 'Mis sitios: hechos y favoritos'; b.setAttribute('aria-label', 'Mis sitios: hechos y favoritos'); b.textContent = '★'; b.onclick = abrePanel; top.parentNode.insertBefore(b, top); }
   }
   function irA(id) {
-    const x = L[id]; cierraPanel(); let p = null; try { p = P.find(y => y.id === id); } catch (e) {}
+    const x = L[id]; cierraPanel(); let p = null; try { p = typeof puntoPorId === 'function' ? puntoPorId(id) : P.find(y => y.id === id); } catch (e) {}   // v4.24: alias de duplicados
     try { if (p) { map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); fichaDe(p); return; }
       if (x[3] != null) { map.setView([x[3], x[4]], Math.max(map.getZoom(), 15)); abreFicha(`<b>${escH(x[2] || 'Sitio')}</b><br><small>De tus listas. Toca el punto en el mapa para ver su ficha completa.</small>`, [x[3], x[4]], null); } } catch (e) {}
   }
