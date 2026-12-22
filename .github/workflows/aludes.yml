@@ -2,7 +2,7 @@
 # La estable NO depende de pruebas: descarga ella misma las fuentes oficiales con el MISMO script (herramientas/aludes_paquete.py,
 # copia del de canterigeno/mapa-actividades) y publica aludes-hoy.json. Sin respaldo desde pruebas.
 # Si falla algo o el resultado no es válido (JSON roto, estructura distinta, fecha que no es de hoy) NO se toca nada: se queda el archivo anterior.
-# Solo sube aludes-hoy.json (no estado.json ni nada más). Cada hora de diciembre a mayo; cada 6 h de junio a noviembre.
+# Sube aludes-hoy.json y el latido estado.json para Home Assistant (2026-12-22, orden de Rafael 11:00; antes solo el paquete). Cada hora de diciembre a mayo; cada 6 h de junio a noviembre.
 name: Aludes — paquete del día (estable)
 on:
   schedule:
@@ -45,8 +45,9 @@ jobs:
           echo "cambio=$cambio" >> "$GITHUB_OUTPUT"; echo "valido=$valido" >> "$GITHUB_OUTPUT"
           python3 -c "import json;p=json.load(open('aludes-hoy.json'));print('temporada=' + ('1' if p.get('temporada') else '0'))" >> "$GITHUB_OUTPUT"
           { echo "### Aludes estable $(date -u +%F' '%H:%M) UTC (valido=$valido)"; echo '```'; cat /tmp/aludes.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Subida (solo aludes-hoy.json)
+      - name: Subida (aludes-hoy.json + latido estado.json)
         if: steps.paq.outputs.valido == '1'
+        env: {GITHUB_TOKEN: '${{ github.token }}'}
         run: |
           ULT=$(git log -1 --format=%ct -- aludes-hoy.json 2>/dev/null || echo 0); ULT=${ULT:-0}
           EDAD=$(( ($(date +%s) - ULT) / 3600 ))
@@ -58,7 +59,8 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp /tmp/sube/aludes-hoy.json .
-            git add aludes-hoy.json
+            python3 herramientas/estado_latido.py > /dev/null || echo 'aviso: estado_latido fallo, se sube solo el paquete'
+            git add aludes-hoy.json estado.json
             if git diff --cached --quiet; then echo "nada que subir"; exit 0; fi
             git commit -qm "Aludes: paquete del dia $(date -u +%F' '%H:%M) UTC (workflow estable, sin IA)"
             if git push -q origin HEAD:main; then echo "subido"; exit 0; fi
