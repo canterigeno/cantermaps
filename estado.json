@@ -1,8 +1,8 @@
 {
  "v": 1,
- "generado": "2026-12-26T06:18:18Z",
+ "generado": "2026-12-26T13:26:51Z",
  "aludes": {
-  "generado": "2026-12-26T06:09:03Z",
+  "generado": "2026-12-26T13:23:22Z",
   "temporada": true,
   "vigilar": true,
   "ultimo_boletin": "2026-12-26T00:00:00+01:00",
@@ -11,11 +11,9 @@
    "aragon",
    "meteofrance"
   ],
-  "errores": [
-   "eaws"
-  ],
+  "errores": [],
   "max_horas": 24,
-  "vigente_hasta": "2026-12-27T14:59:59Z",
+  "vigente_hasta": "2026-12-28T22:59:59Z",
   "caducado": false
  },
  "datos_mapa": {
