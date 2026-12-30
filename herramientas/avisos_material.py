@@ -88,6 +88,13 @@ def repetido(marca, detalle, D):
     return False
 
 
+def datos_sg(g):
+    # lo que hace falta para que el aviso se pueda buscar y para no confundir retirada, cese de venta y retirada del anuncio
+    d = {'modelo': g('type_numberOfModel'), 'lote': g('batchNumber'), 'codigo_barras': g('barcode'), 'medidas': g('measures'),
+         'caso': g('caseNumber'), 'comunicado': g('URLrecall')}
+    return {k: v for k, v in d.items() if v}
+
+
 def safety_gate(propone, D):
     lista = ET.fromstring(lee(SG_LISTA, 60))
     leidos = montana = 0
@@ -110,7 +117,7 @@ def safety_gate(propone, D):
             montana += 1
             if repetido(marca, ' '.join((todo, g('type_numberOfModel'), g('barcode'))), D): continue
             tit = ' — '.join(x for x in (prod, g('name')[:100]) if x)
-            propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate')
+            propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate', datos_sg(g))
         if leidos == 0: raise ValueError('informe sin avisos: ¿ha cambiado el formato?')
         if not fechas or max(fechas) < SG_DESDE or leidos > 7000: break
     if not leidos: raise ValueError('lista de informes vacía')
@@ -170,12 +177,12 @@ def main():
         for u in re.findall(r'https?://\S+', str(s)): conocidos.add(norm_u(u.rstrip(').,;')))
     hoy = datetime.date.today().isoformat(); nuevos = []; problemas = []
 
-    def propone(marca, url, titulo, origen):
+    def propone(marca, url, titulo, origen, datos=None):
         k = norm_u(url)
         if k in conocidos: return
         if origen not in ('CPSC', 'SafetyGate') and not parece_aviso(url, titulo): return   # 2026-12-13: sin ruido
         if origen != 'SafetyGate' and ya_publicado(marca, titulo, D): return   # ante la duda, mejor repetido que perdido
-        conocidos.add(k); nuevos.append({'detectado': hoy, 'marca': marca, 'url': url, 'titulo': titulo, 'origen': origen, 'estado': 'por revisar'})
+        conocidos.add(k); nuevos.append({'detectado': hoy, 'marca': marca, 'url': url, 'titulo': titulo, 'origen': origen, 'estado': 'por revisar', **({'datos': datos} if datos else {})})
 
     # CPSC (EE. UU.): API pública de retiradas, últimos 400 días
     desde = (datetime.date.today() - datetime.timedelta(days=400)).isoformat()
@@ -186,7 +193,9 @@ def main():
                 tit = r.get('Title') or ''; txt = (tit + ' ' + json.dumps(r.get('Products', []))).lower()
                 marca = next((m for m in CPSC_MARCAS if m in txt), '')
                 if not marca and not re.search(r'climb|carabiner|harness|avalanche|crampon|ice ax|belay|ferrata', txt): continue
-                propone(marca.title() or 'CPSC', r.get('URL') or '', tit[:160] + ' (' + (r.get('RecallDate') or '')[:10] + ')', 'CPSC')
+                medidas = ' '.join(str(x.get('Name') or x.get('Option') or '') for k in ('Remedies', 'RemedyOptions') for x in (r.get(k) or []))
+                propone(marca.title() or 'CPSC', r.get('URL') or '', tit[:160] + ' (' + (r.get('RecallDate') or '')[:10] + ')', 'CPSC',
+                        {'medidas': (medidas + ' ' + str(r.get('Description') or '')).strip()})
         except Exception as e:
             problemas.append(f'CPSC «{pal}»: {e}')
 

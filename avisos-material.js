@@ -137,17 +137,22 @@
     if (a.estado === 'cerrado') cab.append(el('span', {class: 'amcer', text: 'cerrado o antiguo'}));
     const lk = el('p', {class: 'amlk'}, el('a', {href: a.url, target: '_blank', rel: 'noopener', text: '📄 Comunicado oficial (' + (FUENTE[a.fuente] || a.fuente) + ')'}));
     if (httpsOk(a.url_comprobar)) lk.append(el('a', {href: a.url_comprobar, target: '_blank', rel: 'noopener', text: '🔢 Comprobar nº de serie'}));
+    if (httpsOk(a.url_fabricante)) lk.append(el('a', {href: a.url_fabricante, target: '_blank', rel: 'noopener', text: '🏭 Instrucciones del fabricante'}));
     return el('div', {class: 'ama' + (a.estado === 'cerrado' ? ' cerr' : '')}, cab, bloqueFotos(a),
       el('p', {class: 'amsub', text: T + ' · aviso del ' + fechaTxt(a.fecha)}),
       el('p', {class: 'amacc', text: ACC[a.accion] || a.accion}),
       a.afectados ? el('p', null, el('b', {text: 'Afectados: '}), a.afectados) : el('p', {class: 'amsub', text: 'Lotes o números de serie: mira el comunicado oficial.'}),
+      a.no_incluye ? el('p', null, el('b', {text: 'No incluido: '}), a.no_incluye) : null,
       a.resumen ? el('p', {text: a.resumen}) : null, lk);
   }
 
   // v4.14: la búsqueda mira SIEMPRE en todos los avisos (no solo en la categoría marcada) y también en las referencias
   // completas expandidas (a.refs, herramientas/avisos_refs.py), sin distinguir mayúsculas, espacios ni guiones.
   const enTipo = a => !tipoSel || a.tipo === tipoSel || (Array.isArray(a.tipos2) && a.tipos2.includes(tipoSel));
+  // «excluye»: modelos parecidos que NO entran en la retirada (p. ej. REFLEX V2); si se buscan, el aviso no sale y se explica.
+  const excluido = (a, pal) => (a.excluye || []).some(x => { const k = String(x).toLowerCase().replace(/[^a-z0-9]/g, ''); return pal.includes(k) || (k.length >= 5 && pal.join('').includes(k)); });
   const coincide = (a, pal) => {
+    if (excluido(a, pal)) return false;
     const junto = pal.join('');
     if (junto.length >= 5 && a._rs.some(r => r.includes(junto))) return true;
     return pal.every(p => a._t.includes(p) || (p.length >= 5 && a._rs.some(r => r.includes(p))));
@@ -162,6 +167,7 @@
     let lista = nq ? D.avisos.filter(a => coincide(a, pal)) : D.avisos.filter(enTipo);
     const fuera = nq && tipoSel ? lista.filter(a => !enTipo(a)).length : 0;
     if (nq) {
+      D.avisos.filter(a => excluido(a, pal) && a.no_incluye).forEach(a => R.append(el('div', {class: 'amnd', text: a.marca + ': ' + a.no_incluye})));
       const n = lista.length;
       if (n) {
         R.append(el('span', {class: 'amhay', text: '⚠️ ' + n + (n === 1 ? ' aviso' : ' avisos') + ' para «' + q.trim() + '». Míralo abajo y comprueba tu lote o número de serie.'}));

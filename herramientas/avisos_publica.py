@@ -9,6 +9,41 @@ TIPOS = [('arva', r'avalanche|airbag|transceiver|beacon|arva|dva|litric|lawine')
          ('cinta', r'sling|quickdraw|sangle|express'), ('descensor', r'belay|descender|descensor|assureur')]
 
 
+# Medida oficial (texto en inglés de la fuente) -> qué se le dice al usuario. Solo una retirada al usuario o un «deja de usarlo»
+# pone «Dejar de usar»; dejar de venderlo o quitar el anuncio de una tienda NO es lo mismo y se explica aparte.
+DEJAR = re.compile(r'recall of the product from end users|stop(?:ped)? using|do not use', re.I)
+MEDIDAS = [(r'recall of the product from end users', 'retirada a los usuarios que ya lo tienen'),
+           (r'withdrawal of the product from the market', 'retirada del mercado (deja de venderse)'),
+           (r'removal of (?:this )?product listing', 'retirada del anuncio en una tienda de internet'),
+           (r'ban on the marketing|stop of sales|sales? ban', 'prohibición de venderlo'),
+           (r'warning consumers', 'advertencia a los consumidores')]
+
+
+def codigos(*textos):
+    # códigos de modelo y de barras tal como vienen en la fuente (con al menos una cifra y 4 caracteres útiles)
+    out = []
+    for t in textos:
+        for c in re.split(r'[\s,;|]+', str(t or '')):
+            c = c.strip('.()[]:"\'')
+            # varios códigos de barras pegados sin separador en la fuente: se parten de 13 en 13
+            for x in (re.findall(r'\d{13}', c) if c.isdigit() and len(c) > 13 and len(c) % 13 == 0 else [c]):
+                if re.search(r'\d', x) and len(re.sub(r'\W', '', x)) >= 4 and x not in out: out.append(x)
+    return out
+
+
+def con_datos(e, d):
+    medidas = d.get('medidas') or ''
+    if DEJAR.search(medidas): e['accion'] = 'dejar'
+    partes = [f'{t}: {d[k]}' for k, t in (('modelo', 'Modelo'), ('lote', 'Lote'), ('codigo_barras', 'Código de barras')) if d.get(k)]
+    if partes: e['afectados'] = ' · '.join(partes)
+    c = codigos(d.get('modelo'), d.get('codigo_barras'), d.get('lote'))
+    if c: e['codigos'] = c; e['refs'] = sorted(c)
+    dichas = [t for r, t in MEDIDAS if re.search(r, medidas, re.I)]
+    if dichas: e['resumen'] = e['resumen'].split(' Medida oficial:')[0] + ' Medida oficial: ' + '; '.join(dichas) + '.'
+    if str(d.get('comunicado') or '').startswith('https://'): e['url_fabricante'] = d['comunicado']
+    return e
+
+
 def entrada(n, hoy):
     tit = re.sub(r'\s+', ' ', n['titulo']).strip()
     m = re.search(r'\((\d{4}-\d\d-\d\d)\)\s*$', tit)
@@ -18,10 +53,10 @@ def entrada(n, hoy):
     fuente = {'CPSC': 'cpsc', 'SafetyGate': 'safety-gate'}.get(origen, 'fabricante')
     nota = 'Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.'
     if not m: nota += ' La fecha es la del día en que se detectó.'
-    return {'marca': n['marca'], 'modelo': tit or 'Aviso de seguridad',
+    return con_datos({'marca': n['marca'], 'modelo': tit or 'Aviso de seguridad',
             'tipo': next((t for t, r in TIPOS if re.search(r, tit + ' ' + n['url'], re.I)), 'otro'),
             'fecha': fecha, 'accion': 'revisar', 'resumen': nota, 'url': n['url'], 'fuente': fuente, 'estado': 'activo',
-            'id': 'auto-' + hashlib.sha1(n['url'].encode()).hexdigest()[:12]}
+            'id': 'auto-' + hashlib.sha1(n['url'].encode()).hexdigest()[:12]}, n.get('datos') or {})
 
 
 def main():

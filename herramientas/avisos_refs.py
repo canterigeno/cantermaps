@@ -34,7 +34,7 @@ def principal(path=RUTA):
     d = json.loads(path.read_text(encoding='utf-8')); cambios = 0
     for a in d['avisos']:
         txt = ' '.join(str(a.get(k, '')) for k in ('modelo', 'afectados', 'resumen'))
-        refs = sorted(set(expande(txt)))
+        refs = sorted(set(expande(txt)) | set(a.get('codigos') or []))   # «codigos»: los que trae la fuente tal cual
         if refs and a.get('refs') != refs: a['refs'] = refs; cambios += 1
         elif not refs and 'refs' in a: del a['refs']; cambios += 1
         if a.get('tipo') == 'arnes' and re.search(r'canyon|barranc', a.get('modelo', ''), re.I):

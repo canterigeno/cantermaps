@@ -371,35 +371,64 @@
    "tipo": "arnes",
    "fecha": "2026-12-18",
    "accion": "revisar",
-   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado. Medida oficial: retirada del anuncio en una tienda de internet.",
    "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119659",
    "fuente": "safety-gate",
    "estado": "activo",
-   "id": "auto-92f40d595d74"
+   "id": "auto-92f40d595d74",
+   "afectados": "Modelo: Nizirioo"
   },
   {
    "marca": "ISC",
-   "modelo": "Mechanical hitch — Reflex Mechanical Hitch",
-   "tipo": "otro",
-   "fecha": "2026-11-25",
-   "accion": "revisar",
-   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "modelo": "REFLEX Mechanical Hitch (modelo original, código MH285)",
+   "tipo": "trabajo",
+   "fecha": "2026-11-10",
+   "accion": "dejar",
+   "resumen": "Deja de usarlo ya y márcalo «NO USAR»: el desgaste de los eslabones superiores puede hacer que deslice en la cuerda y provocar una caída. No lo vendas ni lo prestes; el fabricante ofrece cambio o reembolso. Retirada a los usuarios (Safety Gate SR/03453/26).",
    "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119763",
    "fuente": "safety-gate",
    "estado": "activo",
-   "id": "auto-116b678b3062"
+   "id": "auto-116b678b3062",
+   "afectados": "Todos los REFLEX originales (código MH285), sea cual sea el número de serie, la antigüedad o el uso. Código de barras 5060902784304. Si falta el número de serie o no se lee, trátalo como retirado.",
+   "codigos": [
+    "MH285",
+    "5060902784304"
+   ],
+   "refs": [
+    "5060902784304",
+    "MH285"
+   ],
+   "url_fabricante": "https://www.iscwales.com/News/Product-Notices/REFLEX-Product-Safety-Recall/",
+   "no_incluye": "el REFLEX V2 (código MH285A1.2; lleva «V2» junto a «REFLEX» en la placa delantera) no está en esta retirada.",
+   "excluye": [
+    "MH285A1.2",
+    "V2"
+   ],
+   "a_mano": true
   },
   {
    "marca": "ARVA",
    "modelo": "Avalanche transceiver",
    "tipo": "arva",
    "fecha": "2026-07-08",
-   "accion": "revisar",
-   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "accion": "dejar",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado. Medida oficial: retirada a los usuarios que ya lo tienen; retirada del mercado (deja de venderse); retirada del anuncio en una tienda de internet; advertencia a los consumidores.",
    "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10099204",
    "fuente": "safety-gate",
    "estado": "activo",
-   "id": "auto-0de16c2bf4f2"
+   "id": "auto-0de16c2bf4f2",
+   "afectados": "Modelo: NEO BT PRO · Código de barras: 37005079134343700507913984 370050791581",
+   "codigos": [
+    "3700507913434",
+    "3700507913984",
+    "370050791581"
+   ],
+   "refs": [
+    "3700507913434",
+    "3700507913984",
+    "370050791581"
+   ],
+   "url_fabricante": "https://www.arva-equipment.com/module/arvaextra/productrecall2026"
   },
   {
    "marca": "Kanopeo",
@@ -407,11 +436,12 @@
    "tipo": "descensor",
    "fecha": "2026-04-15",
    "accion": "revisar",
-   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado. Medida oficial: prohibición de venderlo.",
    "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10098467",
    "fuente": "safety-gate",
    "estado": "activo",
-   "id": "auto-8856b8f74663"
+   "id": "auto-8856b8f74663",
+   "afectados": "Modelo: TRANSFER V2 (Shuttle),"
   },
   {
    "marca": "Ortovox",
