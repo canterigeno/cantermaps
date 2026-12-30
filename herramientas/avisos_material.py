@@ -66,13 +66,29 @@ RC_NO = re.compile(r'alimentation|automobile|beaut|hygi|jouet|puericulture|puér
 
 
 SG_LISTA = 'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/list/xml/en'
-SG_DESDE = os.environ.get('SG_DESDE') or '2026-12-26'   # lo anterior ya estaba revisado a mano
+SG_DESDE = os.environ.get('SG_DESDE') or '2026-01-01'   # todo 2026; los que ya están en la web se saltan (repetido)
 SG_PROD = re.compile(r'carabiner|quickdraw|climbing|mountaineer|avalanche|crampon|ice (?:axe|anchor|screw)|via ferrata|belay|descender', re.I)
 SG_NO = re.compile(r'key ?ring|key ?chain|\btoys?\b|trampoline|hammock|keyring|playground|paddle ?board|kayak|batter', re.I)
 SG_MARCAS = re.compile(r'\b(?:' + '|'.join(re.escape(m) for m in CPSC_MARCAS if m not in ('camp', 'decathlon')) + r')\b', re.I)
 
 
-def safety_gate(propone):
+GENERICAS = {'para','with','from','and','serie','series','model','modelo','safety','climbing','harness','carabiner','belay','system','triple','double','pack','avalanche','transceiver','product','other','desde','hasta','todos','only','incluye','vendidos'}
+
+
+def repetido(marca, detalle, D):
+    # el mismo aviso ya está en la web (p. ej. puesto desde el comunicado del fabricante): misma marca y algún modelo o código en común
+    pal = lambda t: set(re.findall(r'[a-z0-9]{4,}', t.lower()))
+    m = pal(marca) or {marca.lower()}
+    d = pal(detalle)
+    for a in D.get('avisos', []):
+        am = pal(a.get('marca') or '')
+        if not (m & am): continue
+        comun = pal((a.get('modelo') or '') + ' ' + str(a.get('afectados') or '')) & d
+        if {w for w in comun - GENERICAS - m - am if not re.fullmatch(r'20\d\d', w)}: return True
+    return False
+
+
+def safety_gate(propone, D):
     lista = ET.fromstring(lee(SG_LISTA, 60))
     leidos = montana = 0
     for w in lista.iter('weeklyReport'):
@@ -92,6 +108,7 @@ def safety_gate(propone):
             equipo = re.search(r'protective|sport', cat, re.I)
             if not (SG_PROD.search(todo) or (equipo and SG_MARCAS.search(marca))): continue
             montana += 1
+            if repetido(marca, ' '.join((todo, g('type_numberOfModel'), g('barcode'))), D): continue
             tit = ' — '.join(x for x in (prod, g('name')[:100]) if x)
             propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate')
         if leidos == 0: raise ValueError('informe sin avisos: ¿ha cambiado el formato?')
@@ -175,7 +192,7 @@ def main():
 
     # Safety Gate (UE): informes semanales oficiales en XML (datos abiertos, CC0)
     try:
-        leidos, montana = safety_gate(propone)
+        leidos, montana = safety_gate(propone, D)
         print(f'Safety Gate: {leidos} avisos leídos, {montana} de montaña desde {SG_DESDE}')
     except Exception as ex:
         problemas.append(f'Safety Gate: {ex}')
