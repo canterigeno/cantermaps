@@ -95,7 +95,7 @@ def safety_gate(propone):
             tit = ' — '.join(x for x in (prod, g('name')[:100]) if x)
             propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate')
         if leidos == 0: raise ValueError('informe sin avisos: ¿ha cambiado el formato?')
-        if not fechas or max(fechas) < SG_DESDE or leidos > 800: break
+        if not fechas or max(fechas) < SG_DESDE or leidos > 7000: break
     if not leidos: raise ValueError('lista de informes vacía')
     return leidos, montana
 
