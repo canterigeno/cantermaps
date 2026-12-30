@@ -155,8 +155,18 @@
   const excluido = (a, pal) => (a.excluye || []).some(x => { const k = plano(x), junto = pal.join('');
     if (k.length >= 5) return junto.includes(k);
     return pal.includes(k) && (a.excluye_con || []).some(c => junto.includes(plano(c))); });
+  // Rangos de nº de serie escritos en «afectados» («NBP00052-1027 a NBP00287-1127»): un número INTERMEDIO también encuentra el aviso.
+  // Se compara solo el número correlativo, con las mismas letras delante; las 4 cifras finales son opcionales al buscar.
+  const rangos = a => Array.from(String(a.afectados || '').matchAll(/\b([A-Z]{1,4})(\d{4,6})-\d{3,4} a \1(\d{4,6})-\d{3,4}\b/g),
+    m => ({letras: m[1].toLowerCase(), de: +m[2], a: +m[3], cifras: m[2].length}));
+  const enRango = (a, pal) => {
+    const m = /(?:^| )([a-z]{1,4}) ?(\d{4,6})(?: ?\d{4})?(?= |$)/.exec(pal.join(' '));
+    if (!m || !rangos(a).some(r => r.letras === m[1] && m[2].length === r.cifras && +m[2] >= r.de && +m[2] <= r.a)) return false;
+    return pal.join(' ').replace(m[0], ' ').split(' ').filter(Boolean).every(p => a._t.includes(p));
+  };
   const coincide = (a, pal) => {
     if (excluido(a, pal)) return false;
+    if (enRango(a, pal)) return true;
     const junto = pal.join('');
     if (junto.length >= 5 && a._rs.some(r => r.includes(junto))) return true;
     return pal.every(p => a._t.includes(p) || (p.length >= 5 && a._rs.some(r => r.includes(p))));
