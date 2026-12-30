@@ -3,12 +3,7 @@
  "pendientes": [],
  "nuevos": [],
  "descartados": [],
- "ultima_revision": "2026-12-28",
- "problemas_ultima_revision": [
-  "Petzl: https://www.petzl.com/US/en/Sport/safety-alerts → HTTP Error 403: Forbidden",
-  "Climbing Technology: https://climbingtechnology.com/en/alerts → <urlopen error timed out>",
-  "Arva: https://us.arva-equipment.com/content/1488-recall → <urlopen error timed out>",
-  "DAV (club alpino alemán): robots.txt no permite https://www.alpenverein.de/thema/rueckrufe-warnhinweise"
- ],
+ "ultima_revision": "2026-12-30",
+ "problemas_ultima_revision": [],
  "ultima_revision_manual": "2026-12-13 13:11 (Madrid)"
 }

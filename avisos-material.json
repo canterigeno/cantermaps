@@ -366,6 +366,54 @@
  ],
  "avisos": [
   {
+   "marca": "Sin marca",
+   "modelo": "Safety harness — Safety Harness set",
+   "tipo": "arnes",
+   "fecha": "2026-12-18",
+   "accion": "revisar",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119659",
+   "fuente": "safety-gate",
+   "estado": "activo",
+   "id": "auto-92f40d595d74"
+  },
+  {
+   "marca": "ISC",
+   "modelo": "Mechanical hitch — Reflex Mechanical Hitch",
+   "tipo": "otro",
+   "fecha": "2026-11-25",
+   "accion": "revisar",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119763",
+   "fuente": "safety-gate",
+   "estado": "activo",
+   "id": "auto-116b678b3062"
+  },
+  {
+   "marca": "ARVA",
+   "modelo": "Avalanche transceiver",
+   "tipo": "arva",
+   "fecha": "2026-07-08",
+   "accion": "revisar",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10099204",
+   "fuente": "safety-gate",
+   "estado": "activo",
+   "id": "auto-0de16c2bf4f2"
+  },
+  {
+   "marca": "Kanopeo",
+   "modelo": "Belay system — TRANSFER V2",
+   "tipo": "descensor",
+   "fecha": "2026-04-15",
+   "accion": "revisar",
+   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10098467",
+   "fuente": "safety-gate",
+   "estado": "activo",
+   "id": "auto-8856b8f74663"
+  },
+  {
    "marca": "Ortovox",
    "modelo": "AVABAG LiTRIC (mochilas airbag de avalancha eléctricas) – temporada 2026/27",
    "tipo": "arva",
