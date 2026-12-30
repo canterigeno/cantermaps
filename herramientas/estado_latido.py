@@ -63,19 +63,10 @@ if not trozos:   # sin API: se conserva el último dato conocido (no se inventa 
 e = {
     'v': 1,
     'generado': iso(ahora),
-    'aludes': {
-        'generado': a.get('generado'),
-        'temporada': bool(a.get('temporada')),
-        'vigilar': bool(a.get('temporada')) or mes in (12, 1, 2, 3, 4, 5),
-        'ultimo_boletin': a.get('ultimo_boletin'),
-        'activos': a.get('activos') or [],
-        'errores': a.get('errores') or [],
-        'max_horas': 24,
-        'vigente_hasta': iso(vigente_hasta),   # el boletín que más dura: si ya pasó, NO hay ningún boletín vigente
-        'caducado': bool(vigente_hasta and vigente_hasta < ahora),
-    },
+    # 2026-12-30 (Rafael): aludes retirados de cantermaps.com; el bloque se deja para que la vigilancia no avise.
+    'aludes': {'generado': iso(ahora), 'temporada': False, 'vigilar': False, 'caducado': False, 'activos': [], 'errores': [], 'retirado': True},
     'datos_mapa': {'fecha': trozos, 'ultimo_cambio': cambio, 'max_horas': 72},
-    'reglas': 'Avisar si aludes.caducado es true con aludes.vigilar true (todos los boletines han caducado). Avisar también si se para: aludes.generado con más de 24 h cuando aludes.vigilar es true (diciembre–mayo o con boletines activos); datos_mapa.fecha con más de 3 días.',
+    'reglas': 'Avisar solo si datos_mapa.fecha tiene más de 3 días.',
 }
 json.dump(e, open('estado.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(json.dumps(e, ensure_ascii=False))

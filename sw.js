@@ -300,8 +300,8 @@
 // Service worker — Mapa de actividades v1.45 (cachés app-v42/datos-v36; E-073: capas.json de agua y servicios, red primero como datos.json; E-087/E-088). Antes v1.44 (app-v41/datos-v35; E-077: sin LEEME, condiciones de uso, meta noai). Antes v1.43 (app-v40/datos-v35). Antes v1.42 (app-v39/datos-v34). Antes v1.41 (app-v38/datos-v33). Antes v1.40 (app-v37/datos-v32). Antes v1.39 (app-v36/datos-v31). Antes v1.38 (app-v35/datos-v30). Antes v1.37 (app-v34/datos-v29). Antes v1.36 (app-v33/datos-v28). Antes v1.35 (app-v32/datos-v27). Antes v1.34 (app-v31/datos-v26). Antes v1.33 (app-v30/datos-v25). Antes v1.32 (app-v29/datos-v24). Antes v1.31 (app-v28/datos-v23). Antes v1.30 (app-v27/datos-v22). Antes v1.29 (app-v26/datos-v21). Antes v1.28 (app-v25/datos-v20). Antes v1.27 (app-v24/datos-v19). Antes v1.26 (app-v23/datos-v18). Antes v1.25 (app-v22/datos-v17). Antes v1.24 (app-v21/datos-v16). Antes v1.23 (app-v20/datos-v15). Antes v1.22 (app-v19/datos-v14). Antes v1.21 (app-v18/datos-v13). Antes v1.20 (app-v17/datos-v12). Antes v1.19 (app-v16/datos-v11). Antes v1.18 (app-v15/datos-v10). Antes v1.17 (app-v14/datos-v9). Antes v1.16 (app-v13/datos-v8). Antes v1.13 (mapa base PMTiles sin cobertura, con peticiones por rangos). Antes v1.7 (E-056). Funciona sin cobertura con lo ya visto/guardado.
 const VERSION = 'v4.29';
 const FONDO_C = 'fondo-offline-v1';   // v3.66: caché del mapa guardado (la llena fondo-offline.js; no se borra al activar)
-const SHELL = 'cm-app-v349', DATOS = 'datos-v238', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
-const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'csp.js', 'i18n.js', 'lang/en.js', 'lang/fr.js', 'lang/pt.js', 'app.js', 'paises.js', 'cuentas.js', 'avisos-material.js', 'guias-papel.js', 'mis-gpx.js', 'img/material/anclaje.svg', 'img/material/arnes.svg', 'img/material/arva.svg', 'img/material/barranco.svg', 'img/material/casco.svg', 'img/material/cinta.svg', 'img/material/crampon.svg', 'img/material/cuerda.svg', 'img/material/descensor.svg', 'img/material/ferrata.svg', 'img/material/mosqueton.svg', 'img/material/otro.svg', 'img/material/piolet.svg', 'img/material/proteccion.svg', 'estado-barrancos.js', 'aludes-meteo.js', 'fondo-offline.js', 'edicion.js', 'fallo.js', 'geo/contornos-sat.json', 'esquema-edicion.json', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-maskable-192.png', 'icono-maskable-512.png', 'apple-touch-icon.png',
+const SHELL = 'cm-app-v350', DATOS = 'datos-v238', TESELAS = 'teselas-v1', BASE = 'mapabase-v1', MAX_TESELAS = 3000;
+const ARCHIVOS = ['./', 'index.html', 'condiciones.html', 'csp.js', 'i18n.js', 'lang/en.js', 'lang/fr.js', 'lang/pt.js', 'app.js', 'paises.js', 'cuentas.js', 'avisos-material.js', 'guias-papel.js', 'mis-gpx.js', 'img/material/anclaje.svg', 'img/material/arnes.svg', 'img/material/arva.svg', 'img/material/barranco.svg', 'img/material/casco.svg', 'img/material/cinta.svg', 'img/material/crampon.svg', 'img/material/cuerda.svg', 'img/material/descensor.svg', 'img/material/ferrata.svg', 'img/material/mosqueton.svg', 'img/material/otro.svg', 'img/material/piolet.svg', 'img/material/proteccion.svg', 'estado-barrancos.js', 'fondo-offline.js', 'edicion.js', 'fallo.js', 'geo/contornos-sat.json', 'esquema-edicion.json', 'estadisticas.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'icono-maskable-192.png', 'icono-maskable-512.png', 'apple-touch-icon.png',
   'favicon.svg', 'favicon-32.png', 'favicon-48.png', 'favicon.ico', 'logo-cantermaps.svg', 'logo-cantermaps-simple.svg', 'cc-by-sa/LICENCIA.html', 'cc-by-nc-sa/LICENCIA.html',
   'vendor/leaflet.min.js', 'vendor/protomaps-leaflet.js', 'vendor/leaflet.min.css', 'vendor/leaflet.markercluster.min.js',
   'vendor/MarkerCluster.min.css', 'vendor/MarkerCluster.Default.min.css', 'vendor/marker-icon.png'];
@@ -325,9 +325,6 @@ async function preparaEnlaces() {
 // Los archivos con <hash> no cambian nunca de contenido: primero la copia guardada. indice.json: primero la red.
 // v3.36: las cuevas ocultas por defecto (trozos/xNN y su detalle xdNN) NO se bajan al instalar: solo cuando la web las pide; al pedirlas
 // pasan por TROZO_HASH y quedan guardadas en DATOS, así que después funcionan sin conexión.
-// v3.68 (chat aludes capa + fuentes + filtros nieve): paquete de aludes (aludes-hoy.json, cada 1–2 h desde GitHub), su tabla de fuentes y las
-// microzonas: primero la red y se guarda en una caché FIJA (no cambia con DATOS ni se borra al activar): sin conexión se ve el último paquete.
-const ALUDES_C = 'cm-aludes-v1', ALUDES_RE = /\/aludes-(hoy|fuentes|zonas)\.json$/;
 const TROZO_HASH = /\/trozos\/[^/?]+-[0-9a-f]{10}\.json$/;
 // v3.63 (revisión Codex): índice y trozos viven en UNA caché fija compartida con la web (TROZOS_C, la misma constante en app.js; no
 // cambia con DATOS ni se borra al activar). El índice nuevo se guarda SOLO cuando base y detalle ya están todos guardados; si algo falla
@@ -353,7 +350,7 @@ self.addEventListener('install', e => e.waitUntil(Promise.all([caches.open(SHELL
     await c.put(LISTO_URL, new Response(VERSION));
   }),
   caches.open(DATOS).then(c => c.addAll(['lugares.json', 'geo/lugares-admin.json'])).catch(() => {}),
-  caches.open(ALUDES_C).then(c => c.addAll(['aludes-hoy.json', 'aludes-fuentes.json', 'aludes-zonas.json?v=3.55'])).catch(() => {}),   // v3.68: paquete de aludes para usar sin conexión
+  caches.delete('cm-aludes-v1').catch(() => {}),   // 2026-12-30: aludes retirados
   guardaTrozos(),
   preparaEnlaces()]).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -430,13 +427,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).catch(() => caches.open(TROZOS_C).then(c => c.match(canonica)).then(m => m || Response.error())));
     return;
   }
-  if (u.origin === location.origin && ALUDES_RE.test(u.pathname)) {   // v3.68: paquete de aludes → red primero, copia en ALUDES_C (sin la query: una sola copia por archivo)
-    const k = u.origin + u.pathname;
-    e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c2 = r.clone(); caches.open(ALUDES_C).then(c => c.put(k, c2)).catch(() => {}); } return r; })
-      .catch(() => caches.open(ALUDES_C).then(c => c.match(k, {ignoreSearch: true})).then(m => m || caches.match(e.request.url)).then(m => m || Response.error())));
-    return;
-  }
-  if (/novedades\.json$|aludes-zonas\.json$|avisos-material\.json$|estado-barrancos\.json$|caudal\/[^/]+\.json$|guias-papel\.json$|guias-papel-puntos\.json$|trozos\/[^?]*\.json$|validaciones\.json$|datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
+  if (/novedades\.json$|avisos-material\.json$|estado-barrancos\.json$|caudal\/[^/]+\.json$|guias-papel\.json$|guias-papel-puntos\.json$|trozos\/[^?]*\.json$|validaciones\.json$|datos\.json$|capas\.json$|escalada\.json$|invierno\.json$|escalada-eu\/[^/]+\.json$|lugares\.json$|cc-by-sa\/[^/]+\.json$|cc-by-nc-sa\/[^/]+\.json$|eu\/[^?]*\.json$|geo\/[^?]*\.json$|matienzo\/[^/]+\.json$|output=csv|\.csv$/.test(u.pathname + u.search) || u.searchParams.get('output') === 'csv') {   // datos: primero la red
     e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(DATOS).then(c => c.put(e.request.url, k)); } return r; })
       .catch(() => caches.match(e.request.url)));
     return;
