@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       probar: {description: 'Solo enseñar, sin publicar', type: boolean, default: false}
+      desde: {description: 'Safety Gate desde esta fecha (AAAA-MM-DD), para pruebas', type: string, default: ''}
 permissions: {contents: write}
 concurrency: {group: avisos-material, cancel-in-progress: false}
 jobs:
@@ -16,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Busca en las fuentes oficiales
         run: python3 -u herramientas/avisos_material.py
+        env: {SG_DESDE: "${{ inputs.desde }}"}
       - name: Publica
         run: python3 -u herramientas/avisos_publica.py ${{ inputs.probar == true && '--probar' || '' }}
       - name: Sube

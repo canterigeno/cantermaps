@@ -15,7 +15,7 @@ def entrada(n, hoy):
     fecha = m.group(1) if m else n.get('detectado') or hoy
     if m: tit = tit[:m.start()].strip()
     origen = n.get('origen') or ''
-    fuente = origen if origen in ('CPSC', 'RappelConso') else 'fabricante'
+    fuente = {'CPSC': 'cpsc', 'SafetyGate': 'safety-gate'}.get(origen, 'fabricante')
     nota = 'Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.'
     if not m: nota += ' La fecha es la del día en que se detectó.'
     return {'marca': n['marca'], 'modelo': tit or 'Aviso de seguridad',

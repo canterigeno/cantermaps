@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
 """Avisos de material (CanterMaps v3.54, 2026-12-10 23:53, chat CanterMaps avisos de material).
 
-Revisa las fuentes OFICIALES de avisos de seguridad y retiradas de material de montaña y de otros deportes y trabajos verticales, y PROPONE
-los enlaces nuevos en propuestas/avisos-material-nuevos.json («nuevos»). NO publica nada:
-Rafael o un chat leen el comunicado oficial y, si procede, lo pasan a avisos-material.json
-(resumen con palabras propias, sin inventar datos).
-
-Fuentes:
-  - las páginas índice de avisos de cada marca (avisos-material.json → «fuentes», las accesibles),
-  - la API pública de retiradas de la CPSC (EE. UU.), filtrada por palabras de material de montaña,
-  - RappelConso (Francia, rappel.conso.gouv.fr): datos abiertos (Licence Ouverte) en data.economie.gouv.fr, filtrados por palabras de material
-    de montaña, trabajos verticales y deportes al aire libre (añadido 2026-12-13).
-Filtro de ruido (2026-12-13): solo enlaces cuyo título o dirección dicen que son un aviso (parece_aviso) y que no sean
-un aviso ya publicado con otro enlace (ya_publicado). Probado con la lista del 10-12: de 34 de ruido pasa 1.
-Respeta robots.txt; no usa logins. Safety Gate (UE) solo funciona con JavaScript: se revisa a mano.
+Desde 2026-12-30 (Rafael: mejor pocas bases bien mantenidas) solo lee dos bases oficiales y deja lo nuevo en
+propuestas/avisos-material-nuevos.json («nuevos»); avisos_publica.py lo publica solo:
+  - Safety Gate (Unión Europea), informes semanales en XML,
+  - CPSC (EE. UU.), API pública de retiradas.
+Ya no rastrea las páginas de cada marca ni RappelConso.
 
 Uso:  python3 herramientas/avisos_material.py [--comprobar]   (--comprobar: no escribe nada)
 Salida: «NUEVOS=N» en la última línea (y en $GITHUB_OUTPUT si existe).
 """
 import datetime, html, json, os, re, sys, urllib.parse, urllib.request, urllib.robotparser
+import xml.etree.ElementTree as ET
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, 'avisos-material.json')
@@ -70,6 +63,41 @@ RC_PAL = ['mousqueton', 'harnais escalade', 'corde escalade', 'casque escalade',
 RC_FILTRO = (r'escalad|alpinis|montagne|mousqueton|harnais|baudrier|crampon|piolet|ferrata|\barva\b|avalanche|descendeur|assureur|'
              r'canyon|sp[ée]l[ée]o|parapente|slackline|antichute|longe de s[ée]curit|arbor|[ée]lagage|corde (?:d|de )?(?:escalade|rappel)')
 RC_NO = re.compile(r'alimentation|automobile|beaut|hygi|jouet|puericulture|puériculture|porte-cl|peluche|thon|maison', re.I)
+
+
+SG_LISTA = 'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/list/xml/en'
+SG_DESDE = os.environ.get('SG_DESDE') or '2026-12-26'   # lo anterior ya estaba revisado a mano
+SG_PROD = re.compile(r'carabiner|quickdraw|climbing|mountaineer|avalanche|crampon|ice (?:axe|anchor|screw)|via ferrata|belay|descender', re.I)
+SG_NO = re.compile(r'key ?ring|key ?chain|\btoys?\b|trampoline|hammock|keyring', re.I)
+SG_MARCAS = re.compile(r'\b(?:' + '|'.join(re.escape(m) for m in CPSC_MARCAS if m != 'camp') + r')\b', re.I)
+
+
+def safety_gate(propone):
+    lista = ET.fromstring(lee(SG_LISTA, 60))
+    leidos = montana = 0
+    for w in lista.iter('weeklyReport'):
+        u = (w.findtext('URL') or w.findtext('url') or '').strip()
+        if not u: continue
+        informe = ET.fromstring(lee(u.replace('http://', 'https://'), 60))
+        fechas = []
+        for n in informe.iter('notifications'):
+            g = lambda k: re.sub(r'\s+', ' ', n.findtext(k) or '').strip()
+            d = g('publicationDate').split('-')
+            fecha = f'{d[2]}-{d[1]}-{d[0]}' if len(d) == 3 else ''
+            fechas.append(fecha); leidos += 1
+            if fecha < SG_DESDE: continue
+            cat, prod, marca = g('category'), g('product'), g('brand')
+            todo = ' '.join((prod, g('name'), g('description')))
+            if SG_NO.search(prod) or cat.lower() == 'toys': continue
+            equipo = re.search(r'protective|sport', cat, re.I)
+            if not (SG_PROD.search(todo) or (equipo and SG_MARCAS.search(marca))): continue
+            montana += 1
+            tit = ' — '.join(x for x in (prod, g('name')[:100]) if x)
+            propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate')
+        if leidos == 0: raise ValueError('informe sin avisos: ¿ha cambiado el formato?')
+        if not fechas or max(fechas) < SG_DESDE or leidos > 800: break
+    if not leidos: raise ValueError('lista de informes vacía')
+    return leidos, montana
 
 
 def lee(url, tiempo=25):
@@ -128,23 +156,9 @@ def main():
     def propone(marca, url, titulo, origen):
         k = norm_u(url)
         if k in conocidos: return
-        if origen not in ('CPSC', 'RappelConso') and not parece_aviso(url, titulo): return   # 2026-12-13: sin ruido
-        if ya_publicado(marca, titulo, D): return
+        if origen not in ('CPSC', 'SafetyGate') and not parece_aviso(url, titulo): return   # 2026-12-13: sin ruido
+        if origen != 'SafetyGate' and ya_publicado(marca, titulo, D): return   # ante la duda, mejor repetido que perdido
         conocidos.add(k); nuevos.append({'detectado': hoy, 'marca': marca, 'url': url, 'titulo': titulo, 'origen': origen, 'estado': 'por revisar'})
-
-    for f in D.get('fuentes', []):
-        url = f.get('url') or ''
-        if not url.startswith('http') or f.get('accesible') is False or 'rappel.conso.gouv.fr' in url: continue   # RappelConso va por su API abierta (abajo)
-        try:
-            if not permitido(url): problemas.append(f"{f['marca']}: robots.txt no permite {url}"); continue
-            txt = lee(url)
-        except Exception as e:
-            problemas.append(f"{f['marca']}: {url} → {e}"); continue
-        base = urllib.parse.urlsplit(url).netloc.split('.')[-2] if '.' in urllib.parse.urlsplit(url).netloc else ''
-        for u, t in enlaces(url, txt):
-            if norm_u(u) == norm_u(url): continue
-            if base and base not in urllib.parse.urlsplit(u).netloc and not u.lower().endswith('.pdf'): continue   # solo enlaces del propio sitio (o PDF)
-            propone(f['marca'], u, t, 'índice de la marca')
 
     # CPSC (EE. UU.): API pública de retiradas, últimos 400 días
     desde = (datetime.date.today() - datetime.timedelta(days=400)).isoformat()
@@ -159,20 +173,12 @@ def main():
         except Exception as e:
             problemas.append(f'CPSC «{pal}»: {e}')
 
-    # RappelConso (Francia): datos abiertos de rappel.conso.gouv.fr (Licence Ouverte), últimos 400 días
-    for pal in RC_PAL:
-        api = ('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?limit=50&order_by=date_publication%20desc'
-               '&where=' + urllib.parse.quote('date_publication>="' + desde + '" and search("' + pal + '")'))
-        try:
-            for r in json.loads(lee(api, 40)).get('results', []):
-                txt = ' '.join(str(r.get(k) or '') for k in ('sous_categorie_produit', 'marque_produit', 'modeles_ou_references', 'motif_rappel', 'categorie_produit')).lower()
-                if not re.search(RC_FILTRO, txt) or RC_NO.search(txt): continue
-                marca = (r.get('marque_produit') or 'RappelConso').title()
-                url = r.get('lien_vers_la_fiche_rappel') or ''
-                tit = ((r.get('modeles_ou_references') or r.get('sous_categorie_produit') or '')[:120] + ' — ' + (r.get('motif_rappel') or '')[:80]).strip(' —')
-                propone(marca, url, tit + ' (' + (r.get('date_publication') or '')[:10] + ')', 'RappelConso')
-        except Exception as e:
-            problemas.append(f'RappelConso «{pal}»: {e}')
+    # Safety Gate (UE): informes semanales oficiales en XML (datos abiertos, CC0)
+    try:
+        leidos, montana = safety_gate(propone)
+        print(f'Safety Gate: {leidos} avisos leídos, {montana} de montaña desde {SG_DESDE}')
+    except Exception as ex:
+        problemas.append(f'Safety Gate: {ex}')
 
     print(f'Fuentes con problemas: {len(problemas)}'); [print('  -', p) for p in problemas]
     for n in nuevos: print('NUEVO', n['marca'], n['url'], '·', n['titulo'])
