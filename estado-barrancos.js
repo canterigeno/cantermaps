@@ -58,9 +58,9 @@
   }
   const DCT = {1: 'demasiada agua, impracticable', 2: 'caudal muy alto', 3: 'caudal alto', 4: 'caudal correcto (se puede ir por el agua)', 5: 'poca agua (un hilo)', 6: 'seco'};
   const DOSA = 2 * 365.25 * 864e5;
-  function estadoHtml(L) {
+  function estadoHtml(L, al) {
     const hoy = Date.now();
-    return `<div class="estbs"><b>📋 Estado según las fuentes</b><small>Observaciones con fecha publicadas en otras webs (solo el dato y el enlace). Lo de hace más de 2 años sale como antiguo.</small>`
+    return `<div class="estbs"><b>📋 Estado según las fuentes</b>${F(al) ? `<div class="estbf">📅 Datos recogidos el ${F(al)}</div>` : ''}<small>Observaciones con fecha publicadas en otras webs (solo el dato y el enlace). Lo de hace más de 2 años sale como antiguo.</small>`
       + L.map(x => { const viejo = hoy - Date.parse(x.d) > DOSA;
         return `<div class="estb1${viejo ? ' estbold' : ''}">Según <a href="${E(x.u)}" target="_blank" rel="noopener">${E(x.f)}</a> (${F(x.d)})${viejo ? ' <span class="estbant">antiguo</span>' : ''}: ${E(x.tx)}</div>`; }).join('') + '</div>';
   }
@@ -81,7 +81,7 @@
         tx: DCT[o[1]] + (o[2] === 0 ? ' (observado sin hacer el descenso)' : ''), u: 'https://www.descente-canyon.com/canyoning/canyon-debit/' + r.dc + '/observations.html'})) : [];
       const c = cj && cj.b && Object.prototype.hasOwnProperty.call(cj.b, id) ? cj.b[id] : null, info = c && cj.e ? cj.e[c.e] : null;
       const pinta = e => { if (!el.isConnected) return;
-        el.innerHTML = (L.length ? estadoHtml(L) : '') + (info ? caudalHtml(c.rel, info, e) : '') + avisosHtml(p);
+        el.innerHTML = (L.length ? estadoHtml(L, ej.actualizado) : '') + (info ? caudalHtml(c.rel, info, e) : '') + avisosHtml(p);
         el.className = 'estb'; const u = el.parentNode && el.parentNode.querySelector('.uest'); if (u && u.nextSibling !== el) u.after(el); };
       if (info) estacion(c.e).then(pinta); else pinta(null);
     });
