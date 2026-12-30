@@ -1,0 +1,28 @@
+# 2026-12-30 (orden de Rafael): los avisos de material se publican solos en este servidor, sin IA ni permiso.
+name: Avisos de material (publica solo)
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+    inputs:
+      probar: {description: 'Solo enseñar, sin publicar', type: boolean, default: false}
+permissions: {contents: write}
+concurrency: {group: avisos-material, cancel-in-progress: false}
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Busca en las fuentes oficiales
+        run: python3 -u herramientas/avisos_material.py
+      - name: Publica
+        run: python3 -u herramientas/avisos_publica.py ${{ inputs.probar == true && '--probar' || '' }}
+      - name: Sube
+        if: inputs.probar != true
+        run: |
+          git config user.name "avisos-automaticos"; git config user.email "avisos@users.noreply.github.com"
+          git add avisos-material.json propuestas/avisos-material-nuevos.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Avisos de material: publicado solo $(date -u +%F)"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
