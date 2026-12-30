@@ -150,7 +150,11 @@
   // completas expandidas (a.refs, herramientas/avisos_refs.py), sin distinguir mayúsculas, espacios ni guiones.
   const enTipo = a => !tipoSel || a.tipo === tipoSel || (Array.isArray(a.tipos2) && a.tipos2.includes(tipoSel));
   // «excluye»: modelos parecidos que NO entran en la retirada (p. ej. REFLEX V2); si se buscan, el aviso no sale y se explica.
-  const excluido = (a, pal) => (a.excluye || []).some(x => { const k = String(x).toLowerCase().replace(/[^a-z0-9]/g, ''); return pal.includes(k) || (k.length >= 5 && pal.join('').includes(k)); });
+  // Un término corto como «V2» solo cuenta si además se nombra la marca o el modelo del aviso («excluye_con»).
+  const plano = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const excluido = (a, pal) => (a.excluye || []).some(x => { const k = plano(x), junto = pal.join('');
+    if (k.length >= 5) return junto.includes(k);
+    return pal.includes(k) && (a.excluye_con || []).some(c => junto.includes(plano(c))); });
   const coincide = (a, pal) => {
     if (excluido(a, pal)) return false;
     const junto = pal.join('');

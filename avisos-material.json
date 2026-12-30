@@ -376,7 +376,13 @@
    "fuente": "safety-gate",
    "estado": "activo",
    "id": "auto-92f40d595d74",
-   "afectados": "Modelo: Nizirioo"
+   "afectados": "Modelo: Nizirioo · ASIN de Amazon: B0CLM2L6RC",
+   "codigos": [
+    "B0CLM2L6RC"
+   ],
+   "refs": [
+    "B0CLM2L6RC"
+   ]
   },
   {
    "marca": "ISC",
@@ -404,31 +410,46 @@
     "MH285A1.2",
     "V2"
    ],
-   "a_mano": true
+   "a_mano": true,
+   "excluye_con": [
+    "ISC",
+    "REFLEX",
+    "MH285"
+   ]
   },
   {
    "marca": "ARVA",
-   "modelo": "Avalanche transceiver",
+   "modelo": "ARVA NEO BT PRO (DVA): control de seguridad de 2026 (Safety Gate)",
    "tipo": "arva",
    "fecha": "2026-07-08",
    "accion": "dejar",
-   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado. Medida oficial: retirada a los usuarios que ya lo tienen; retirada del mercado (deja de venderse); retirada del anuncio en una tienda de internet; advertencia a los consumidores.",
+   "resumen": "Si está afectado, deja de usarlo hasta que supere la comprobación de seguridad desde la app de ARVA actualizada (Información del producto › Safety Check); si no la supera, ARVA lo cambia por uno nuevo. Mira también la ficha del fabricante «comprobación de seguridad obligatoria de 2026».",
    "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10099204",
    "fuente": "safety-gate",
    "estado": "activo",
    "id": "auto-0de16c2bf4f2",
-   "afectados": "Modelo: NEO BT PRO · Código de barras: 37005079134343700507913984 370050791581",
+   "afectados": "Nº de serie NBP00052-1027 a NBP00287-1127 y NB00300-1127 a NB11675-0329; los comprados desde el 15/04/2026 no están afectados por el control. Código de barras: 3700507913434, 3700507913984, 370050791581 (por sí solo no dice si tu aparato está afectado: mira el número de serie, dentro del compartimento de las pilas).",
    "codigos": [
     "3700507913434",
     "3700507913984",
-    "370050791581"
+    "370050791581",
+    "NB00300-1127",
+    "NB11675-0329",
+    "NBP00052-1027",
+    "NBP00287-1127"
    ],
    "refs": [
     "3700507913434",
     "3700507913984",
-    "370050791581"
+    "370050791581",
+    "NB00300-1127",
+    "NB11675-0329",
+    "NBP00052-1027",
+    "NBP00287-1127"
    ],
-   "url_fabricante": "https://www.arva-equipment.com/module/arvaextra/productrecall2026"
+   "url_fabricante": "https://www.arva-equipment.com/module/arvaextra/productrecall2026",
+   "a_mano": true,
+   "url_comprobar": "https://us.arva-equipment.com/content/1126-mandatory-security-check-nebtpro"
   },
   {
    "marca": "Kanopeo",
@@ -4487,10 +4508,18 @@
     }
    ],
    "refs": [
+    "3700507913434",
+    "3700507913984",
+    "370050791581",
     "NB00300-1127",
     "NB11675-0329",
     "NBP00052-1027",
     "NBP00287-1127"
+   ],
+   "codigos": [
+    "3700507913434",
+    "3700507913984",
+    "370050791581"
    ]
   },
   {

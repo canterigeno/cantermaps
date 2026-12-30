@@ -34,9 +34,12 @@ def codigos(*textos):
 def con_datos(e, d):
     medidas = d.get('medidas') or ''
     if DEJAR.search(medidas): e['accion'] = 'dejar'
-    partes = [f'{t}: {d[k]}' for k, t in (('modelo', 'Modelo'), ('lote', 'Lote'), ('codigo_barras', 'Código de barras')) if d.get(k)]
+    barras = codigos(d.get('codigo_barras'))
+    asin = re.findall(r'\bB0[A-Z0-9]{8}\b', d.get('tienda') or '')   # código del anuncio de Amazon, si la fuente lo da
+    partes = [f'{t}: {v}' for t, v in (('Modelo', d.get('modelo')), ('Lote', d.get('lote')),
+                                       ('Código de barras', ', '.join(barras) or d.get('codigo_barras')), ('ASIN de Amazon', ', '.join(asin))) if v]
     if partes: e['afectados'] = ' · '.join(partes)
-    c = codigos(d.get('modelo'), d.get('codigo_barras'), d.get('lote'))
+    c = codigos(d.get('modelo'), d.get('codigo_barras'), d.get('lote'), ' '.join(asin))
     if c: e['codigos'] = c; e['refs'] = sorted(c)
     dichas = [t for r, t in MEDIDAS if re.search(r, medidas, re.I)]
     if dichas: e['resumen'] = e['resumen'].split(' Medida oficial:')[0] + ' Medida oficial: ' + '; '.join(dichas) + '.'

@@ -91,7 +91,7 @@ def repetido(marca, detalle, D):
 def datos_sg(g):
     # lo que hace falta para que el aviso se pueda buscar y para no confundir retirada, cese de venta y retirada del anuncio
     d = {'modelo': g('type_numberOfModel'), 'lote': g('batchNumber'), 'codigo_barras': g('barcode'), 'medidas': g('measures'),
-         'caso': g('caseNumber'), 'comunicado': g('URLrecall')}
+         'caso': g('caseNumber'), 'comunicado': g('URLrecall'), 'tienda': g('onlineTrader')}
     return {k: v for k, v in d.items() if v}
 
 
