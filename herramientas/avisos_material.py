@@ -68,8 +68,8 @@ RC_NO = re.compile(r'alimentation|automobile|beaut|hygi|jouet|puericulture|puér
 SG_LISTA = 'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/list/xml/en'
 SG_DESDE = os.environ.get('SG_DESDE') or '2026-12-26'   # lo anterior ya estaba revisado a mano
 SG_PROD = re.compile(r'carabiner|quickdraw|climbing|mountaineer|avalanche|crampon|ice (?:axe|anchor|screw)|via ferrata|belay|descender', re.I)
-SG_NO = re.compile(r'key ?ring|key ?chain|\btoys?\b|trampoline|hammock|keyring', re.I)
-SG_MARCAS = re.compile(r'\b(?:' + '|'.join(re.escape(m) for m in CPSC_MARCAS if m != 'camp') + r')\b', re.I)
+SG_NO = re.compile(r'key ?ring|key ?chain|\btoys?\b|trampoline|hammock|keyring|playground|paddle ?board|kayak|batter', re.I)
+SG_MARCAS = re.compile(r'\b(?:' + '|'.join(re.escape(m) for m in CPSC_MARCAS if m not in ('camp', 'decathlon')) + r')\b', re.I)
 
 
 def safety_gate(propone):
