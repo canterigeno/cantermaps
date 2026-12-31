@@ -2,6 +2,7 @@
 """Publica SOLO (sin IA ni revisión; orden de Rafael 2026-12-30) lo que avisos_material.py haya detectado en las fuentes oficiales.
 No redacta nada: pone el título oficial y el enlace al comunicado. --probar: enseña lo que publicaría y no escribe."""
 import datetime, hashlib, json, re, sys
+import avisos_fotos as F
 DATOS, PROP = 'avisos-material.json', 'propuestas/avisos-material-nuevos.json'
 TIPOS = [('arva', r'avalanche|airbag|transceiver|beacon|arva|dva|litric|lawine'), ('arnes', r'harness|harnais|arn[eé]s|gurt'),
          ('mosqueton', r'carabiner|karabiner|mousqueton|mosquet'), ('ferrata', r'ferrata'), ('casco', r'helmet|casque|casco|helm\b'),
@@ -49,17 +50,22 @@ def con_datos(e, d):
 
 def entrada(n, hoy):
     tit = re.sub(r'\s+', ' ', n['titulo']).strip()
+    tit = re.sub('^' + re.escape(n['marca']).replace("'", "['’]") + r'\s+(?=\S)', '', tit, flags=re.I)
     m = re.search(r'\((\d{4}-\d\d-\d\d)\)\s*$', tit)
     fecha = m.group(1) if m else n.get('detectado') or hoy
     if m: tit = tit[:m.start()].strip()
     origen = n.get('origen') or ''
-    fuente = {'CPSC': 'cpsc', 'SafetyGate': 'safety-gate'}.get(origen, 'fabricante')
+    fuente = {'CPSC': 'cpsc', 'SafetyGate': 'safety-gate', 'ICAR': 'ICAR (Comisión Internacional de Socorro Alpino)'}.get(origen, 'fabricante')
     nota = 'Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado.'
     if not m: nota += ' La fecha es la del día en que se detectó.'
-    return con_datos({'marca': n['marca'], 'modelo': tit or 'Aviso de seguridad',
+    e = con_datos({'marca': n['marca'], 'modelo': tit or 'Aviso de seguridad',
             'tipo': next((t for t, r in TIPOS if re.search(r, tit + ' ' + n['url'], re.I)), 'otro'),
             'fecha': fecha, 'accion': 'revisar', 'resumen': nota, 'url': n['url'], 'fuente': fuente, 'estado': 'activo',
             'id': 'auto-' + hashlib.sha1(n['url'].encode()).hexdigest()[:12]}, n.get('datos') or {})
+    d = n.get('datos') or {}
+    if d.get('afectados_fuente') and not e.get('afectados'): e['afectados'] = 'Del comunicado (en inglés): ' + d['afectados_fuente']
+    if d.get('pagina_fabricante'): e['url_fabricante'] = d['pagina_fabricante']
+    return e
 
 
 def main():
@@ -71,8 +77,16 @@ def main():
     nuevos = [entrada(n, hoy) for n in P.get('nuevos', []) if str(n.get('url', '')).startswith('https://') and n['url'] not in ya]
     for e in nuevos: print('PUBLICA', e['fecha'], e['tipo'], e['marca'], '·', e['modelo'], e['url'])
     print('PUBLICADOS=%d' % len(nuevos))
-    if probar or not nuevos: return
-    D['avisos'] = nuevos + D['avisos']; D['actualizado'] = hoy
+    for e, n in zip(nuevos, [n for n in P.get('nuevos', []) if str(n.get('url', '')).startswith('https://') and n['url'] not in ya]):
+        if not F.pon_fotos(e, n.get('datos') or {}): print('SIN FOTO DEL PRODUCTO:', e['marca'], e['url'])
+    D['avisos'] = nuevos + D['avisos']
+    completados = F.completa(D)
+    print('FOTOS COMPLETADAS=%d SIN FOTO DEL PRODUCTO=%d' % (completados, F.apunta_sin_foto(D)))
+    if probar:
+        for e in nuevos: print('PRUEBA', e['marca'], e['accion'], [(f['rol'], f['src']) for f in e.get('fotos', [])])
+        return
+    if not nuevos and not completados: return
+    D['actualizado'] = hoy
     ind = len(raw.split('\n')[1]) - len(raw.split('\n')[1].lstrip())
     open(DATOS, 'w', encoding='utf-8').write(json.dumps(D, ensure_ascii=False, indent=ind or None) + '\n')
     P['nuevos'] = []

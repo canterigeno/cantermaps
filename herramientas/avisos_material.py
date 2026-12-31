@@ -117,11 +117,62 @@ def safety_gate(propone, D):
             montana += 1
             if repetido(marca, ' '.join((todo, g('type_numberOfModel'), g('barcode'))), D): continue
             tit = ' — '.join(x for x in (prod, g('name')[:100]) if x)
-            propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate', datos_sg(g))
+            propone(marca or 'Sin marca', g('reference'), f'{tit} ({fecha})', 'SafetyGate', {**datos_sg(g), 'fotos': [p.text.strip() for p in n.iter('picture') if p.text]})
         if leidos == 0: raise ValueError('informe sin avisos: ¿ha cambiado el formato?')
         if not fechas or max(fechas) < SG_DESDE or leidos > 7000: break
     if not leidos: raise ValueError('lista de informes vacía')
     return leidos, montana
+
+
+ICAR_LISTA = 'https://www.alpine-rescue.org/topics/33--warnings-and-recalls'
+ICAR_MARCAS = CPSC_MARCAS + ["arc'teryx", 'namah', 'skylotec', 'tendon', 'camp']
+
+
+def llano(t):
+    return re.sub(r'[^a-z0-9]', '', t.lower())
+
+
+def icar(propone, D):
+    """Retiradas que la ICAR recoge de los fabricantes (cubre lo que no está en Safety Gate ni CPSC, p. ej. mochilas airbag)."""
+    rutas = []
+    for u in re.findall(r'href="(/articles/\d+--[^"]*recall[^"]*)"', lee(ICAR_LISTA, 40), re.I):
+        if u not in rutas: rutas.append(u)
+    if not rutas: raise ValueError('lista sin retiradas: ¿ha cambiado el formato?')
+    for ruta in rutas[:20]:
+        url = 'https://www.alpine-rescue.org' + ruta
+        pag = lee(url, 40)
+        plano = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+        t = re.search(r'<title>(.*?)</title>', pag, re.S)
+        f = re.search(r'class="article-header--date"[^>]*>(.*?)</', pag, re.S)
+        if not t or not f: continue
+        titulo = plano(t.group(1)).split(' · ')[0]
+        try:
+            fecha = datetime.datetime.strptime(plano(f.group(1)), '%d %b %Y').date()
+        except ValueError:
+            continue
+        if fecha.isoformat() < SG_DESDE: continue
+        marca = next((m for m in ICAR_MARCAS if llano(m) in llano(titulo)), '')
+        if not marca: continue
+        marca = marca.upper() if marca in ('dmm', 'arva') else marca.title().replace("'T", "'t")
+        # mismo aviso ya en la web con otro enlace: misma marca y fecha cercana
+        if any(llano(marca) in llano(a.get('marca') or '') and abs((datetime.date.fromisoformat(a['fecha']) - fecha).days) <= 90
+               for a in D.get('avisos', []) if re.fullmatch(r'\d{4}-\d\d-\d\d', str(a.get('fecha')))):
+            continue
+        cuerpo = pag[pag.find('<article'):]
+        cuerpo = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', cuerpo.split('</article>')[0], flags=re.S)
+        texto = plano(cuerpo)
+        frases = [x for x in re.split(r'(?<=[.!])\s+', texto) if re.search(r'affected|sold from|sales period|stop using|batch', x, re.I)]
+        ajenos = [u for u in re.findall(r'href="(https?://[^"]+)"', cuerpo)
+                  if not re.search(r'alpine-rescue|theuiaa|petzl\.com/?$|pax-bags|woolpower|kohlbrat', u)]
+        datos = {'titulo_fuente': titulo, 'afectados_fuente': ' '.join(frases)[:600]}
+        if re.search(r'stop using|do not use', texto, re.I): datos['medidas'] = 'stop using'
+        if ajenos: datos['pagina_fabricante'] = html.unescape(ajenos[0]).replace('http://', 'https://').split('?')[0]
+        tit = re.sub(r'^\s*(?:product )?recalls?\s*[-:–]\s*', '', titulo, flags=re.I)
+        propone(marca, url, f'{tit} ({fecha.isoformat()})', 'ICAR', datos)
+
+
+def fotos_cpsc(r):
+    return [{'url': i.get('URL'), 'pie': (i.get('Caption') or '')[:160]} for i in r.get('Images') or [] if i.get('URL')]
 
 
 def lee(url, tiempo=25):
@@ -167,6 +218,8 @@ def main():
     conocidos |= {norm_u(f['url']) for f in D.get('fuentes', []) if f.get('url')}
     if os.path.exists(DESC):   # 2026-12-13 12:20 (tarea avisos de material): lo ya revisado y quitado (ruido, ya publicado, fuera de alcance, publicado)
         for d in json.load(open(DESC, encoding='utf-8')).get('descartados', []):
+            # «ya publicado» de la ICAR solo vale mientras el aviso siga en la web (lo cubre icar() por marca y fecha): así, si se borra, el script lo rehace
+            if d.get('clasificacion') == 'ya_publicado' and 'alpine-rescue.org' in str(d.get('url')): continue
             if d.get('url'): conocidos.add(norm_u(d['url']))
             for u in re.findall(r'https?://\S+', str(d.get('texto') or '')): conocidos.add(norm_u(u.rstrip(').,;')))
     for a in D['avisos']:   # también las páginas de origen de las fotos y del botón de foto
@@ -180,8 +233,8 @@ def main():
     def propone(marca, url, titulo, origen, datos=None):
         k = norm_u(url)
         if k in conocidos: return
-        if origen not in ('CPSC', 'SafetyGate') and not parece_aviso(url, titulo): return   # 2026-12-13: sin ruido
-        if origen != 'SafetyGate' and ya_publicado(marca, titulo, D): return   # ante la duda, mejor repetido que perdido
+        if origen not in ('CPSC', 'SafetyGate', 'ICAR') and not parece_aviso(url, titulo): return   # 2026-12-13: sin ruido
+        if origen not in ('SafetyGate', 'ICAR') and ya_publicado(marca, titulo, D): return   # ante la duda, mejor repetido que perdido
         conocidos.add(k); nuevos.append({'detectado': hoy, 'marca': marca, 'url': url, 'titulo': titulo, 'origen': origen, 'estado': 'por revisar', **({'datos': datos} if datos else {})})
 
     # CPSC (EE. UU.): API pública de retiradas, últimos 400 días
@@ -195,7 +248,7 @@ def main():
                 if not marca and not re.search(r'climb|carabiner|harness|avalanche|crampon|ice ax|belay|ferrata', txt): continue
                 medidas = ' '.join(str(x.get('Name') or x.get('Option') or '') for k in ('Remedies', 'RemedyOptions') for x in (r.get(k) or []))
                 propone(marca.title() or 'CPSC', r.get('URL') or '', tit[:160] + ' (' + (r.get('RecallDate') or '')[:10] + ')', 'CPSC',
-                        {'medidas': (medidas + ' ' + str(r.get('Description') or '')).strip()})
+                        {'medidas': (medidas + ' ' + str(r.get('Description') or '')).strip(), 'fotos': fotos_cpsc(r)})
         except Exception as e:
             problemas.append(f'CPSC «{pal}»: {e}')
 
@@ -205,6 +258,11 @@ def main():
         print(f'Safety Gate: {leidos} avisos leídos, {montana} de montaña desde {SG_DESDE}')
     except Exception as ex:
         problemas.append(f'Safety Gate: {ex}')
+
+    try:
+        icar(propone, D)
+    except Exception as ex:
+        problemas.append(f'ICAR: {ex}')
 
     print(f'Fuentes con problemas: {len(problemas)}'); [print('  -', p) for p in problemas]
     for n in nuevos: print('NUEVO', n['marca'], n['url'], '·', n['titulo'])

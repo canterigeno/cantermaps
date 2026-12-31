@@ -18,13 +18,15 @@ jobs:
       - name: Busca en las fuentes oficiales
         run: python3 -u herramientas/avisos_material.py
         env: {SG_DESDE: "${{ inputs.desde }}"}
+      - name: Fotos (biblioteca de imagen)
+        run: python3 -m pip install -q Pillow
       - name: Publica
         run: python3 -u herramientas/avisos_publica.py ${{ inputs.probar == true && '--probar' || '' }}
       - name: Sube
         if: inputs.probar != true
         run: |
           git config user.name "avisos-automaticos"; git config user.email "avisos@users.noreply.github.com"
-          git add avisos-material.json propuestas/avisos-material-nuevos.json
+          git add avisos-material.json propuestas/avisos-material-nuevos.json propuestas/avisos-sin-foto.json img/material/avisos
           git diff --cached --quiet && exit 0
           git commit -qm "Avisos de material: publicado solo $(date -u +%F)"
           git pull -q --rebase origin main && git push -q origin HEAD:main
