@@ -359,6 +359,10 @@ function cvP(p) { return p.cv || (p.cv = cvSaca([p.de, p.nd, ...p.acc.map(x => x
   [p.de, p.acr != null ? p.acr : p.acc.map(x => x.fu + '|' + x.t + '|' + x.u).join(' ‖ '), p.restr, p.n].map(x => x || '').join(' '))); }   // partir-datos: sin detalle aún, se recalcula al llegar (detalleAplica borra p.cv)
 const CVW = new WeakMap();
 function cvF(f) { let c = CVW.get(f); if (!c) { c = cvSaca(f[13], f[3], 0, '', f[11], f[12], null, ''); CVW.set(f, c); } return c; }   // cuevas fuera de España: medida estructurada f[11]/f[12]; sin estado de acceso curado (nunca cierre falso)
+// v4.34.4 (E-141, Rafael 2026-12-29 21:37): «Solo interés deportivo» enseña SOLO las cuevas de las que CONSTA: 100 m o más de
+// desarrollo, 50 m o más de desnivel, o instalación del censo deportivo francés (C-DES). Sin dato = no sale con la casilla marcada.
+const cvInteres = c => (c.de || 0) >= 100 || (c.pr || 0) >= 50;
+const sinInteres = p => !!p.nd || (!/^C-DES-/.test(String(p.id || '')) && !cvInteres(cvP(p)));
 function cvRango(a, b) { let d = num($(a).value), h = num($(b).value); if (d != null && d < 0) d = null; if (h != null && h < 0) h = null; return d != null && h != null && d > h ? null : [d, h]; }
 function cvFiltro() {
   let mal = false;
@@ -1220,7 +1224,7 @@ function abreFicha(html, ll, p) {   // E-056 v1.93: botón del buzón al final d
   const cuerpo = $('fichaC0');
   cuerpo.innerHTML = avisoFuente(html, p);
   cuerpo.append(fuente.content);
-  cuerpo.insertAdjacentHTML('beforeend', (p && ATF[p.t] ? atFicha(p, p.t) : '') + (p && p.t === 'b' ? '<div id="estbF"></div>' : '') + '<div id="guiasF"></div>' + (window.CM_LISTAS ? window.CM_LISTAS.fichaHtml(ll, p) : '') + notaHtml(ll, p, html) + '<p class="fbuz"><button type="button" id="fichaBuz">✉ Sugerir / informar de un error</button></p>'); $('ficha').hidden = false; $('ficha').scrollTop = 0;
+  cuerpo.insertAdjacentHTML('beforeend', (p && ATF[p.t] ? atFicha(p, p.t) : '') + (p && p.t === 'b' ? '<div id="estbF"></div>' : '') + '<div id="guiasF"></div>' + (window.CM_LISTAS ? window.CM_LISTAS.fichaHtml(ll, p) : '') + notaHtml(ll, p, html) + '<p class="fbuz"><button type="button" id="fichaBuz">✏️ Sugerir / informar de un error</button></p>'); $('ficha').hidden = false; $('ficha').scrollTop = 0;
   guiasFicha(gk); try { if (p && p.t === 'b' && window.CM_ESTB) window.CM_ESTB(p); } catch (e) {} /* v3.56: estado de las fuentes y caudal orientativo (estado-barrancos.js) */ FICHA_LL = ll; if (p !== FICHA) pkSel.remove(); FICHA = p; FICHA_X = null;   // p: la actividad (también al abrir uno de sus parkings) o null (agua/servicios)
   selMk.setLatLng(ll); if (!map.hasLayer(selMk)) selMk.addTo(map);
   // v3.99 (Rafael 2026-12-13 10:32): si lo abierto (p. ej. desde el buscador) NO entra en los filtros, su icono no está en el mapa y
@@ -1997,7 +2001,7 @@ function euFiltro() {
   const sig = [...T, '|', ...PT, ...PG, ...RE, ...CAP, ...XKs, ...XG, ...CY, ...YG, ...Ks, ...LVs, inc, bSin, $('soloTopo').checked, $('sinComb').checked, $('conComb').checked, $('soloDep').checked, $('rSin').checked, cv.sig, DPR].join(',');   // v2.26 / v2.34; v3.68
   return {cls, sig, cv};
 }
-const euClase = f => { const t = f[2]; if (t === 'c' && euND(f)) return 'cn'; if (f.duK) return 'hK' + euPago(f);   // v3.68   // v2.22: cueva sin interés deportivo conocido
+const euClase = f => { const t = f[2]; if (t === 'c' && (euND(f) || !(cvInteres(cvF(f)) || cvInteres(cvMide(f[13]))))) return 'cn'; if (f.duK) return 'hK' + euPago(f);   // v3.68   // v2.22: cueva sin interés deportivo conocido
   return t === 'f' ? 'f' + (euK(f[14]).slice(1) || '?') : 'kavh'.includes(t) ? t + euPago(f) : t; };
 const grupoDe = t => t === 'w' ? 'a' : t === 'v' ? 's' : t === 'h' ? 'h' : '';
 async function aplicaEU(seq) {
@@ -2216,7 +2220,7 @@ function aplicar() {
     if (p.t === 'c' && CVF.activo && !CVF.ok(cvP(p))) return;   // v2.34: filtros de cuevas
     const cer = p.t === 'c' && cvP(p).cc;   // v3e: un cierre confirmado nunca oculta el sitio
     if (p.si && !cer && !$('sinInfo').checked) return;
-    if (p.nd && !cer && $('soloDep').checked) return;   // v1.97: «Solo interés deportivo»   // E-114a: cuevas sin información, ocultas por defecto
+    if (p.t === 'c' && !cer && $('soloDep').checked && sinInteres(p)) return;   // v1.97 / v4.34.4: «Solo interés deportivo»   // E-114a: cuevas sin información, ocultas por defecto
     if (q && !(p.n + ' ' + p.z + ' ' + p.pr + ' ' + p.cc).toLowerCase().includes(q)) return;
     const atS = ATF[p.t] ? atEstado(p, p.t) : 1; if (!atS) return;   // v2.99
     if (CEN) { const d = distKm(CEN.lat, CEN.lng, p.la, p.lo); if (R != null && d > R) return; cerca.push([d, i, atS === 2]); }
@@ -2312,7 +2316,8 @@ $('cerca').addEventListener('click', e => { const el = e.target.closest('.cer');
   setTimeout(() => { map.invalidateSize(); map.setView(FICHA_LL, Math.max(map.getZoom(), 13)); }, 80); });
 function ponCentro(ll, txt) {
   CEN = L.latLng(ll); if (cenMk) cenMk.remove();
-  cenMk = L.circleMarker(CEN, {radius: 11, color: '#e53935', weight: 3, fillColor: '#fff', fillOpacity: .9, interactive: true, bubblingMouseEvents: false}).addTo(map);
+  if (!map.getPane('cenPane')) { map.createPane('cenPane').style.zIndex = 655; map._cenSvg = L.svg({pane: 'cenPane'}); }   // v4.34.2: la chincheta, por encima de capas y grupos
+  cenMk = L.circleMarker(CEN, {pane: 'cenPane', renderer: map._cenSvg, radius: 11, color: '#e53935', weight: 3, fillColor: '#fff', fillOpacity: .9, interactive: true, bubblingMouseEvents: false}).addTo(map);
   cenMk.on('click', () => { try { pickBurbuja(); } catch (e) {} });   // v2.73 (Rafael 2026-12-08 11:37): tocar la chincheta vuelve a sacar «Ver la lista y cambiar el radio»
   $('cenTxt').textContent = '(' + txt + ')'; $('btnCenX').hidden = false;
   if ($('rad').value === '') $('rad').value = '25';
@@ -2710,7 +2715,7 @@ function busca(qr, lim = 12) {
   const tip = ts.filter(t => BTIPO[t]), nom = ts.filter(t => !BTIPO[t]).length ? ts.filter(t => !BTIPO[t]) : ts;   // solo «sima»: busca por nombre
   const sinTipo = !tip.length || tip.length === ts.length;   // sin palabras de tipo, o solo de tipo («sima»): todo por nombre
   const out = [];
-  for (const e of BI) { const cer = P[e.i].t === 'c' && cvP(P[e.i]).cc; if (P[e.i].si && !cer && !$('sinInfo').checked) continue; if (P[e.i].nd && !cer && $('soloDep').checked) continue;   // v1.97   // E-114a
+  for (const e of BI) { const cer = P[e.i].t === 'c' && cvP(P[e.i]).cc; if (P[e.i].si && !cer && !$('sinInfo').checked) continue; if (P[e.i].t === 'c' && !cer && $('soloDep').checked && sinInteres(P[e.i])) continue;   // v1.97   // E-114a
     const pt = P[e.i].t; let s = 0, ok = true;
     if (!sinTipo) { if (tip.some(t => BTIPO[t] !== pt)) continue; s += 2 * tip.length; }
     for (const t of nom) { const v = puntoPal(t, e.w); if (!v) { ok = false; break; } s += v; }
@@ -2844,7 +2849,7 @@ let promptInst;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInst = e; try { if (!$('guardD').hidden) abreGuardar(); } catch (x) {} });   // E-113: si la hoja está abierta, se rehace con «Instalar»   // E-112: el botón y la hoja «Guardar el mapa» lo usan
 // E-114 v1.92 (orden 21:47): ACTUALIZACIÓN de la app instalada. Se busca versión nueva al abrir, al volver a la app y cada 30 min; cuando el
 // service worker nuevo toma el mando avisa con su versión y, si no es la de esta página, sale la franja «Hay una versión nueva — Actualizar».
-const APP_V = 'v4.35';
+const APP_V = 'v4.36';
 // Actualiza solo después de que el nuevo worker controle esta página. La copia offline nunca se borra aquí.
 function esperaControl(sw, candidato) {
   if (sw.controller === candidato) return Promise.resolve(true);
@@ -3471,7 +3476,7 @@ function abreDesdeEnlace() {
     const abre = p => { if (!p) { estado('El enlace apunta a un punto que ya no está en el mapa.'); return; }
       try { const chk = document.querySelector('#side input.t[value="' + p.t + '"]') || document.querySelector('#side input.act[value="' + p.t + '"]');   // v4.18: el filtro de su tipo es input.t (input.t[value="r"]=Refugios, NO input.act[value="r"]=raquetas; input.t[value="c"]=Cuevas, NO crestas): con la lista unida querySelector cogía el primero del DOM y marcaba el tipo equivocado
         if (chk && !chk.checked) { chk.checked = true; chk.dispatchEvent(new Event('change', {bubbles: true})); } } catch (e) {}   // así el punto se dibuja, no solo la ficha
-      fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); };
+      fichaDe(p); setTimeout(() => centraLibre([p.la, p.lo], Math.max(map.getZoom(), 14)), 120); };
     const idc = idCanonico(id);   // v4.24: ficha ocultada por duplicada → se abre la canónica (alias anterior→canónico)
     const ab = p => { abre(p); if (p && p.id !== id) estado('Ese enlace era de una ficha repetida que se unió a «' + p.n + '»: se abre la ficha actual.'); };
     const p = puntoPorId(id);
@@ -3483,17 +3488,20 @@ function abreDesdeEnlace() {
   const c = [+m[1], +m[2]];
   abreLL(c, String(q.get('k') || ''), String(q.get('o') || '')).then(ok => { if (ok) return;
     FICHA_LL = c; selMk.setLatLng(c); if (!map.hasLayer(selMk)) selMk.addTo(map);
-    setTimeout(() => { map.invalidateSize(); map.setView(c, 16); }, 120);
+    setTimeout(() => centraLibre(c, 16), 120);
     estado('Punto compartido: marcado con un círculo rojo.'); }).catch(() => {});
 }
+// Centra un punto en la parte del mapa que deja libre la ficha (abajo en el móvil, a un lado en pantalla ancha).
+function centraLibre(ll, z) { map.invalidateSize(); map.setView(ll, z, {animate: false});
+  const fi = $('ficha'); if (fi.hidden) return; const mov = innerWidth <= 700; map.panBy([mov ? 0 : (fi.offsetWidth + 12) / 2, mov ? fi.offsetHeight / 2 : 0], {animate: false}); }
 // v2.23: abre la ficha del punto de un enlace ?ll= (el más cercano a < 15 m): tabla de España, agua/servicios (k=x), capas (k=y<capa>) o fuera de España
 // (k=eu o sin k: se baja la celda de 1° del punto aunque esté lejos). Devuelve false si no lo encuentra (entonces, círculo rojo como antes).
 async function abreLL(c, k, o) {
   const cerca = (la, lo) => distKm(c[0], c[1], la, lo) < 0.015, mejor = (arr, f) => { let b = null, bd = 1e9; for (const e of arr) { const [la, lo] = f(e); const d = distKm(c[0], c[1], la, lo); if (d < bd) { bd = d; b = e; } } return bd < 0.015 ? b : null; };
-  const ir = (ll, html) => { abreFicha(html, ll, null); setTimeout(() => { map.invalidateSize(); map.setView(ll, Math.max(map.getZoom(), 15)); }, 120); return true; };
+  const ir = (ll, html) => { abreFicha(html, ll, null); setTimeout(() => centraLibre(ll, Math.max(map.getZoom(), 15)), 120); return true; };
   if (!k) { let p = mejor(P.filter(p => p.la != null && cerca(p.la, p.lo)), p => [p.la, p.lo]);
     if (!p && extraHay() && await extraCarga()) p = mejor(P.filter(p => p.x && cerca(p.la, p.lo)), p => [p.la, p.lo]);   // v3.36
-    if (p) { fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); return true; } }
+    if (p) { fichaDe(p); setTimeout(() => centraLibre([p.la, p.lo], Math.max(map.getZoom(), 14)), 120); return true; } }
   if (k === 'x') { if (await cargaCapas()) { const x = mejor(X, x => [x.la, x.lo]); if (x) return ir([x.la, x.lo], fichaX(x)); } return false; }
   if (k[0] === 'y' && k.length > 1) { if ((await Promise.all((k === 'yz' ? ['z', 'k'] : [k.slice(1)]).map(cargaY))).some(Boolean)) { const y = mejor(Y.filter(y => y.y === k.slice(1)), y => [y.la, y.lo]); if (y) return ir([y.la, y.lo], fichaY(y)); } return false; }
   if (!EUI && !(await euIndice())) return false;
@@ -4234,8 +4242,8 @@ function valVerMapa(id) {
   b.hidden = false;
   try { if ($('app').classList.contains('m-filtros')) ponModo('normal', false); } catch (e) {}
   const c = [+v.la, +v.lo], p = valPunto(id, v);
-  if (p) { fichaDe(p); setTimeout(() => { map.invalidateSize(); map.setView([p.la, p.lo], Math.max(map.getZoom(), 14)); }, 120); return; }
-  const marca = () => { FICHA_LL = c; selMk.setLatLng(c); if (!map.hasLayer(selMk)) selMk.addTo(map); setTimeout(() => { map.invalidateSize(); map.setView(c, 16); }, 120); };
+  if (p) { fichaDe(p); setTimeout(() => centraLibre([p.la, p.lo], Math.max(map.getZoom(), 14)), 120); return; }
+  const marca = () => { FICHA_LL = c; selMk.setLatLng(c); if (!map.hasLayer(selMk)) selMk.addTo(map); setTimeout(() => centraLibre(c, 16), 120); };
   const osm = /^[nwr]\d+$/.test(id) ? id : '';
   Promise.resolve(/^P/.test(v.k) ? false : abreLL(c, 'x', osm)).then(ok => ok || abreLL(c, '', osm)).then(ok => { if (!ok) marca(); }).catch(marca);
 }
@@ -4324,7 +4332,7 @@ if ($('cafeD')) {
 // CanterMaps v2.20 (E-114 seguridad): manejador delegado para los enlaces/botones con data-on (antes onclick en línea, que la CSP bloquea).
 // Fase de captura: Leaflet para la propagación de clics dentro de sus paneles. Solo funciones de la lista blanca.
 window.verEn = (la, lo) => map.setView([la, lo], 16);
-{ const ACC = new Set(['corrigePernocta', 'alrededor', 'marcaParking', 'proponParking', 'quitaParking', 'verFicha', 'confirmaPk', 'deshacerPk', 'sigPernocta', 'verEn', 'verPk', 'otroParking', 'otroPk', 'asignaPk', 'otroPkSi', 'otroPkNs', 'otroPkMal', 'otroPkAlt', 'proponWikiloc', 'fueraFilVer', 'pkMiUbic', 'pkCoordIr', 'loteRevisa', 'marcaPunto', 'confirmaPunto', 'pideQuitar']);
+{ const ACC = new Set(['corrigePernocta', 'alrededor', 'marcaParking', 'proponParking', 'quitaParking', 'verFicha', 'confirmaPk', 'deshacerPk', 'sigPernocta', 'verEn', 'verPk', 'otroParking', 'otroPk', 'asignaPk', 'otroPkSi', 'otroPkNs', 'otroPkMal', 'otroPkAlt', 'proponWikiloc', 'fueraFilVer', 'pkMiUbic', 'pkCoordIr', 'loteRevisa', 'marcaPunto', 'confirmaPunto', 'pideQuitar', 'editaFicha']);
   document.addEventListener('click', e => { const el = e.target && e.target.closest ? e.target.closest('[data-on]') : null; if (!el) return;
     const f = el.dataset.on; if (!ACC.has(f) || typeof window[f] !== 'function') return; e.preventDefault();
     let args = []; try { args = JSON.parse(el.dataset.a || '[]'); } catch (er) { return; }
@@ -4887,3 +4895,66 @@ function cargaEnlacesFuente() {
 }
 cargaEnlacesFuente();
 addEventListener('online', () => { if (!ENF) cargaEnlacesFuente(); });
+
+// E-148 (Rafael 2026-12-31 18:22-18:23): EDITAR MÁS FÁCIL en la ficha. «✏️ Editar» arriba y junto a cada GPS de parking, inicio y final;
+// «sin verificar» / «sin comprobar» en rojo; y aviso antes de ir a un GPS sin verificar.
+window.editaFicha = () => { const b = document.getElementById('fichaEd') || document.getElementById('fichaBuz'); if (b) b.click(); };
+(function () {
+  const cj = document.getElementById('fichaC0'), ficha = document.getElementById('ficha'); if (!cj || !ficha) return;
+  const DUDA = /sin (verificar|comprobar|contrastar)( (en el|sobre el) terreno)?/gi;
+  const st = document.createElement('style');
+  st.textContent = '#ficha .sinver{color:#d50000;font-weight:700}#ficha button.edq{color:#1565c0;font-weight:700;margin-left:4px}'
+    + '#ficha .fcab button.edtop{color:#1565c0;font-weight:700;font-size:14px;margin-right:auto}#ficha .fcab button.share.sm{margin-right:0}'
+    + '#gpsDuda{position:fixed;inset:0;z-index:3000;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}'
+    + '#gpsDuda .c{background:var(--panel);color:var(--fg);border-radius:14px;padding:16px;max-width:340px;text-align:center;border:3px solid #d50000}'
+    + '#gpsDuda a,#gpsDuda button{display:inline-block;margin:6px;padding:9px 14px;font-size:15px;border-radius:9px;border:1px solid var(--line);text-decoration:none}'
+    + '#gpsDuda a{background:#d50000;color:#fff;border-color:#d50000}@media (prefers-color-scheme:dark){#ficha .sinver{color:#ff7070}#ficha button.edq,#ficha .fcab button.edtop{color:#64b5f6}}';
+  document.head.appendChild(st);
+  const lapiz = (accion, args, que) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'edq'; b.textContent = '✏️ Editar';
+    b.title = 'Corregir ' + que; b.setAttribute('aria-label', 'Editar ' + que); b.dataset.on = accion; if (args) b.dataset.a = JSON.stringify(args); return b; };
+  function junto() {   // un «Editar» pegado a cada botón GPS
+    const p = (typeof FICHA !== 'undefined' && FICHA) || null;
+    cj.querySelectorAll('a.navb:not([data-ed])').forEach(a => {
+      a.dataset.ed = '1';
+      const fila = a.closest('.pkr'), t = a.getAttribute('aria-label') || a.textContent || '', parking = /parking|aparcamiento/i.test(t);
+      const marca = fila && fila.querySelector('button[data-on="marcaParking"]');
+      if (parking && marca) {   // el «Corregir parking» de la fila se sube junto al GPS
+        const b = lapiz('marcaParking', JSON.parse(marca.dataset.a || '[]'), 'este parking'), hueco = marca.closest('.pkbt');
+        a.after(' ', b); marca.remove(); if (hueco && !hueco.children.length) hueco.remove(); return;
+      }
+      const id = p && p.id;
+      if (parking && id && /arriba|abajo|al parking/i.test(t)) { a.after(' ', lapiz('marcaParking', [id, /abajo/i.test(t) ? 'i' : 's'], 'este parking')); return; }
+      if (!parking && id && p.t === 'b' && !p.yo && /inicio|final/i.test(t)) { a.after(' ', lapiz('marcaPunto', [id, /final/i.test(t) ? 'f' : 'e'], /final/i.test(t) ? 'el final' : 'el inicio')); return; }
+      a.after(' ', lapiz('editaFicha', null, parking ? 'este parking' : 'este punto'));
+    });
+  }
+  function rojo() {
+    const w = document.createTreeWalker(cj, NodeFilter.SHOW_TEXT), ns = []; let n;
+    while ((n = w.nextNode())) { DUDA.lastIndex = 0; if (DUDA.test(n.nodeValue) && !n.parentElement.closest('.sinver,script,style,textarea,select,option')) ns.push(n); }
+    ns.forEach(n => { const f = document.createDocumentFragment(); let i = 0; const s = n.nodeValue;
+      s.replace(DUDA, (m, a, b, c, pos) => { f.append(s.slice(i, pos)); const x = document.createElement('span'); x.className = 'sinver'; x.textContent = m; f.append(x); i = pos + m.length; return m; });
+      f.append(s.slice(i)); n.replaceWith(f); });
+  }
+  let pend = false;
+  new MutationObserver(() => { if (pend) return; pend = true; Promise.resolve().then(() => { pend = false; junto(); rojo(); }); }).observe(cj, {childList: true, subtree: true});
+  // Aviso antes de ir: la fila del GPS dice que está sin verificar o es un posible parking; o es un punto de inicio y no hay parking de fiar.
+  function dudoso(a) {
+    const fila = a.closest('.pkr'), t = a.getAttribute('aria-label') || a.textContent || '', p = (typeof FICHA !== 'undefined' && FICHA) || null;
+    if (fila && (fila.classList.contains('pkdedr') || fila.classList.contains('pkapx') || fila.querySelector('.sinver'))) return true;
+    if (/posible|aproximad|orientativo|alternativo/i.test(t + ' ' + a.textContent)) return true;
+    if (/parking|aparcamiento/i.test(t) || !p) return false;
+    // Dot 2026-12-31 19:49 (La Trona): «no deducido» no es «verificado»; si el origen lo dice sin verificar, no cuenta.
+    const fiable = x => x && !x.d && !/sin (verificar|comprobar|contrastar)|sin confirmar/i.test(x.fu || '');
+    return !(fiable(p.ps) || fiable(p.pi) || (p.ofc && (p.ofc.pa || p.ofc.pb || p.ofc.p || p.ofc.o1)));
+  }
+  ficha.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="google.com/maps/dir"]'); if (!a || !dudoso(a)) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = document.createElement('div'); d.id = 'gpsDuda'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div class="c"><p><b>⚠️ Punto GPS sin verificar.</b><br>Conviene comprobarlo antes de ir.</p><a target="_blank" rel="noopener">Ir igualmente</a> <button type="button">Cancelar</button></div>';
+    const ir = d.querySelector('a'); ir.href = a.href; ir.addEventListener('click', () => setTimeout(() => d.remove(), 0));
+    d.querySelector('button').onclick = () => d.remove(); d.addEventListener('click', ev => { if (ev.target === d) d.remove(); });
+    document.body.appendChild(d);
+  }, true);
+  const top = document.getElementById('fichaEdTop'); if (top) top.onclick = () => window.editaFicha();
+})();
