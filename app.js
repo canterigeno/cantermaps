@@ -710,6 +710,7 @@ function detalleAplica(j, x) {
     if (p.ps0 && q.ps) { p.ps0.fu = q.ps.fu; p.ps0.d = q.ps.d; } if (p.pi0 && q.pi) { p.pi0.fu = q.pi.fu; p.pi0.d = q.pi.d; }
     if (p.t === 'c') { p.acr = q.acr; delete p.cv; cuevas = true; } p.det = true; }   // v3c: acceso crudo para el texto de medida
   for (const p of TROZOS.porGi.values()) if (!p.det && !p.x === !x && j.rows.length && p.gi >= j.rows[0][0] && p.gi <= j.rows[j.rows.length - 1][0]) p.det = true;   // sin nada de detalle en el tramo
+  vedaRepasa();   // E-148: el detalle trae el periodo de cierre de las ferratas y el acceso de las cuevas
   if (siCambia || (cuevas && cvFiltro().activo)) aplicar();
   if (FICHA_PEND && FICHA_PEND.det && FICHA === FICHA_PEND) { const p = FICHA_PEND, ll = FICHA_LL; abreFicha(ficha(p), ll, p); setTimeout(() => { try { comPinta(); } catch (e) {} try { valFichaBotones(); } catch (e) {} try { estPinta(); } catch (e) {} }, 0); }   // v3.50: al llegar el detalle del trozo la ficha se repintaba sin «Estuve aquí», comentarios ni estado
 }
@@ -1269,7 +1270,45 @@ const ICOVAN = {}; Object.keys(COL).forEach(k => ICOVAN[k] = L.divIcon({classNam
 function construir() { MK = P.map(marcador); }
 // M10 (2026-12-17): zona de acampada SOLO con tienda (la ficha dice «no apta para pernocta en furgoneta») = icono de TIENDA, no de furgoneta.
 const soloTienda = p => !!p && p.t === 'p' && (p.pt === 'cam' || (p.pt === 'nat' && /no apta para pernocta en furgoneta/i.test(p.restr || '')));
+// E-148 (Rafael 2026-12-31 18:21 y 18:24): sitio PROHIBIDO o CERRADO = su icono de siempre con un círculo rojo cruzado encima.
+// Cuenta: ferrata cerrada (definitiva, temporal o de temporada dentro de fechas), cueva con cierre confirmado, escalada prohibida entera,
+// la lista revisada VEDADOS (texto de la fuente: barrancos, refugios… 1 = todo el año; [mes, día, mes, día] = solo en esas fechas) y lo
+// que OpenStreetMap marca «cerrado» o «acceso prohibido». NO cuenta: cierre de un solo tramo o sector, dudosos ni avisos de usuarios.
+const VEDADOS = {"B-IB-0004":1,"B-IB-0022":1,"B-IB-0029":[12,1,6,30],"B-IB-0032":[12,1,6,30],"B-IB-0087":1,"B-IB-0141":1,"B-IB-0144":1,"B-IB-0145":1,"B-IB-0146":1,"B-IB-0148":1,"B-IB-0149":1,"B-IB-0150":1,"B-IB-0152":1,"B-IB-0153":1,"B-IB-0154":1,"B-IB-0160":1,"B-IB-0162":1,"B-IB-0165":1,"B-IB-0192":1,"B-IB-0314":1,"B-IB-0393":1,"B-IB-0415":[1,1,7,15],"B-IB-0433":1,"B-IB-0807":1,"B-IB-0864":[12,1,6,30],"B-IB-0865":[12,1,6,30],"B-IB-0867":[12,1,6,30],"B-IB-0871":1,"B-IB-0872":1,"B-IB-1182":1,"B-IB-1422":1,"B-IB-1499":1,"B-IB-1500":1,"B-IB-1501":1,"B-IB-1544":1,"B-IB-1545":1,"B-IB-1664":1,"B-IB-1674":1,"B-IB-1704":1,"B-IB-1708":1,"B-IB-1712":1,"B-IB-1721":1,"B-IB-1727":1,"B-IB-1728":1,"B-IB-1733":1,"B-IB-1736":1,"B-IB-1737":1,"B-IB-1876":1,"B-IB-1877":1,"B-IB-1879":1,"B-IB-2041":1,"B-DC-0001":1,"B-DC-0017":[12,1,6,30],"P-OSM-1794":1,"R-OSM-1572":1,"R-OSM-1701":1,"R-OSM-1719":1,"R-OSM-1784":1,"R-OSM-1900":1,"B-OC-0114":1,"B-OC-0119":1,"B-OC-0222":1,"B-OC-0292":[12,1,6,30],"B-OC-0294":[12,1,6,30],"B-OC-0339":1,"B-OC-0343":1,"B-FC-0001":1,"B-FC-0002":1,"B-FC-0003":1,"B-FC-0004":1,"B-FC-0005":1,"B-FC-0006":1,"B-FC-0007":1,"B-FC-0008":1,"B-FC-0009":1,"B-FC-0010":1,"B-FC-0011":1,"B-FC-0012":1,"B-FC-0013":1,"B-FC-0047":1,"B-FC-0048":1,"B-FC-0049":1,"B-FC-0050":1,"R-OMA-008":1,"R-OMA-016":1,"R-OMA-020":1,"R-OMA-033":1,"R-OMA-035":1,"R-OMA-037":1,"R-OMA-038":1,"R-OMA-069":1,"R-OMA-084":1,"R-OMA-095":1,"R-OMA-096":1,"R-OMA-097":1,"R-OMA-098":1,"R-OMA-106":1,"R-OMA-112":1,"R-OMA-129":1,"C-PT-0001":1,"C-PT-0004":1,"F-MMD-0022":[12,1,5,31],"F-CEEC-0001":[1,1,6,30],"F-MMD-0004":[1,1,6,30],"F-MM-0008":1};
+const VEDA_SVG = "<svg class='veda' viewBox='0 0 20 20' aria-hidden='true'><g fill='none' stroke='#fff' stroke-width='3'><circle cx='10' cy='10' r='8.6'/><path d='M3.9 3.9l12.2 12.2'/></g><g fill='none' stroke='#d50000' stroke-width='1.7'><circle cx='10' cy='10' r='8.6'/><path d='M3.9 3.9l12.2 12.2'/></g></svg>";
+const VEDA_ICO = new WeakMap();
+function icoVeda(ic) { let v = VEDA_ICO.get(ic); if (!v) { v = L.divIcon(Object.assign({}, ic.options, {html: ic.options.html + VEDA_SVG, className: (ic.options.className || '') + ' vedado'})); VEDA_ICO.set(ic, v); } return v; }
+const vedaFechas = q => q === 1 || (Array.isArray(q) && cieDentro({p: q}) === true);
+const vedaOSM = id => { const a = id && AVF && AVF.avisos && AVF.avisos[id]; return !!a && /(^|, )(cerrado|acceso prohibido)(,|$)/.test(a); };
+function vedado(p) {
+  if (p.t === 'f') { const c = ferrataCierre(p); if (c && (c.k === 3 || c.k === 4 || (c.k === 5 && cieDentro(p.cie || {}) === true))) return true; }
+  if (p.t === 'c' && cvP(p).cc) return true;
+  return vedaFechas(VEDADOS[p.id]) || vedaOSM(p.id);
+}
+// Escalada: solo si el texto prohíbe la zona ENTERA hoy (no un sector, unas vías o una pared).
+const VEDA_MES = {ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, oct: 10, nov: 11, dic: 12};
+function zCerrada(reg) {
+  if (/bloque (solo|permitido|autorizado)/i.test(String(reg || ''))) return false;   // queda el bloque: no está cerrada entera
+  return String(reg || '').replace(/https?:\/\/\S+/g, ' ').split(/[.;·]\s+|\s‖\s/).some(f => {
+    if (!/escalada (con cuerda )?prohibida|prohibid[oa] (escalar|la escalada|toda la escalada|la actividad en todo)|^\W*prohibida todo el año|marcada como cerrada/i.test(f)) return false;
+    if (!/todo el sector|toda la escalada|toda la zona|actividad en todo/i.test(f) && /sector|\bvías?\b|parte\b|pared|muralla|algun|tramo|cueva|abrigo|reserva|zona I\b|resto|fuera de|salvo|primer|por zonas|bloque|pasarela|polígono/i.test(f)) return false;
+    if (/todo el año|zona de prohibición|indefinid|permanente|marcada como cerrada|actividad en todo/i.test(f)) return true;
+    const m = /\b(?:del )?(\d{1,2})(?:º)?(?: de |[-\/ ])(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|\d{1,2})[a-z]* al (\d{1,2})(?:º)?(?: de |[-\/ ])(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|\d{1,2})/i.exec(f);
+    if (!m) return false;
+    const mes = x => VEDA_MES[x.toLowerCase()] || +x;
+    return vedaFechas([mes(m[2]), +m[1], mes(m[4]), +m[3]]);
+  });
+}
+// repasa los marcadores ya creados cuando llega el detalle o el aviso de OpenStreetMap
+function vedaPon(m, si) { if (!m || !m.setIcon) return; const ic = m.options.icon, base = m._vbase || ic, v = si ? icoVeda(base) : base; m._vbase = base; if (ic !== v) m.setIcon(v); }
+function vedaRepasa() {
+  if (typeof MK === 'undefined') return;
+  P.forEach((p, i) => { if (MK[i]) vedaPon(MK[i], vedado(p)); });
+  XMK.forEach((m, j) => { if (m && X[j]) vedaPon(m, vedaOSM(X[j].osm)); });
+}
+(function () { const st = document.createElement('style'); st.textContent = '.leaflet-marker-icon .veda{position:absolute;left:50%;top:50%;width:25px;height:25px;transform:translate(-50%,-50%);pointer-events:none;overflow:visible;filter:none}.leaflet-marker-icon.ypeq .veda{width:19px;height:19px}'; document.head.appendChild(st); })();
 function marcador(p) { const m = p.t === 'p' ? L.marker([p.la, p.lo], {icon: soloTienda(p) ? icoAct('T', COL[QCOL[calidad(p)]]) : ICOVAN[QCOL[calidad(p)]], title: p.n}) : p.t === 'f' ? L.marker([p.la, p.lo], {icon: icoAct('f', color(p)), title: p.n}) : L.marker([p.la, p.lo], {icon: icoTipo(p), title: p.n + (p.nd ? ' (sin interés deportivo)' : ''), opacity: p.nd ? 0.5 : 1});   // v1.97: atenuada si no tiene interés deportivo
+  if (vedado(p)) vedaPon(m, true);   // E-148
     tq(m, () => fichaDe(p)); m._p = p; return m;   // E-087: panel propio, no popup de Leaflet
 }
 
@@ -1692,6 +1731,7 @@ function zReg(d) {
   return `<div class="zreg ${k}"><b>${t}</b>: ${esc(tx)}${ls ? ' · ' + ls : ''}<br><small>Compruébalo antes de ir: las restricciones cambian cada año.</small></div>`; }
 function zIco(y) {   // marcador de escalada con insignia ⛔ / ⚠ si hay regulación prohibitiva
   if (y.oc) return icoAct('s', '#9e9e9e', 1);
+  if (zCerrada(zDat(y).reg)) return icoVeda(icoAct('s', YCOL[y.c]));   // E-148
   const k = zRegK(zDat(y).reg); if (k !== 'r' && k !== 'n') return icoAct('s', YCOL[y.c]);
   const key = 'zr' + k + y.c; if (ACTI[key]) return ACTI[key];
   return (ACTI[key] = L.divIcon({className: 'ytri', html: actSvg('s', YCOL[y.c], 20) + `<span class="zbad ${k}">${k === 'r' ? '⛔' : '⚠'}</span>`, iconSize: [20, 20], iconAnchor: [10, 10]})); }
@@ -1903,6 +1943,7 @@ function euMarca(f) {
   else m = L.marker([la, lo], {icon: t === 'c' ? icoAct('K', CUEVA) : t === 'r' || t === 'l' ? icoAct('Q', REFU) : icoAct('B', COL.gris), title: f[3] || EUT[t]});
   if ((t === 'w' || t === 'v' || t === 'h') && valMal(valIdEU(f))) m.setOpacity(.45);
   if (t === 'c' && euND(f)) m.setOpacity(.5);   // v2.22: atenuada, como en España   // v2.11: dicen que está cerrado
+  if (vedaOSM(f[4])) vedaPon(m, true);   // E-148
   m._eu = f; tq(m, () => { abreFicha(fichaEU(f), [la, lo], null); try { if (window.GC && GC.activo) GC.ficha('eu-' + f[4], f[3] || EUT[t]); } catch (e) {} gcEv('tipo/' + (EUT[t] || t), 'Ficha de ' + (EUT[t] || t)); });
   return m;
 }
@@ -2468,7 +2509,7 @@ function aplicaMios() {
     ['s', 'i'].forEach(k => { const c = k === 's' ? 'ps' : 'pi';
       p[c] = m[k] && m[k].x ? null : m[k] ? {la: m[k].la, lo: m[k].lo, a: !!m[k].sa, fu: `Marcado a mano en la web el ${m[k].f.slice(0, 10)}${m[k].sa ? ' [sin asignar]' : ''} (manda sobre la fuente)`} : ORIG[p.id][c]; }); });
 }
-function rehaz() { aplicaMios(); P.forEach((p, i) => { if (p.t === 'b' && p.apx && MK[i]) { const ic = icoTipo(p); if (MK[i].options.icon !== ic) MK[i].setIcon(ic); } });   // v3.95: amarillo fuera en cuanto hay parking
+function rehaz() { aplicaMios(); P.forEach((p, i) => { if (p.t === 'b' && p.apx && MK[i]) { const ic = vedado(p) ? icoVeda(icoTipo(p)) : icoTipo(p); if (MK[i].options.icon !== ic) { MK[i].setIcon(ic); MK[i]._vbase = icoTipo(p); } } });   // v3.95: amarillo fuera en cuanto hay parking
   for (const i in YP) pkAplica(YP[i]); aplicar(); }   // v3.77: también los pseudo-puntos de las capas aparte
 let MARCANDO = null;
 function avisoMarca(t) { $('marca').hidden = !t; $('marcaTxt').innerHTML = t || ''; }
@@ -2803,7 +2844,7 @@ let promptInst;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInst = e; try { if (!$('guardD').hidden) abreGuardar(); } catch (x) {} });   // E-113: si la hoja está abierta, se rehace con «Instalar»   // E-112: el botón y la hoja «Guardar el mapa» lo usan
 // E-114 v1.92 (orden 21:47): ACTUALIZACIÓN de la app instalada. Se busca versión nueva al abrir, al volver a la app y cada 30 min; cuando el
 // service worker nuevo toma el mando avisa con su versión y, si no es la de esta página, sale la franja «Hay una versión nueva — Actualizar».
-const APP_V = 'v4.23';
+const APP_V = 'v4.35';
 // Actualiza solo después de que el nuevo worker controle esta página. La copia offline nunca se borra aquí.
 function esperaControl(sw, candidato) {
   if (sw.controller === candidato) return Promise.resolve(true);
@@ -4790,7 +4831,7 @@ const ANSIA = {a: 'el alpinismo', c: 'las crestas', h: 'el hielo', s: 'la escala
 // prohibido, cerrado, en desuso o abandonado, borrado). La ficha lo dice arriba, con la fecha de la revisión; el sitio sigue en el mapa.
 // Lo que confirmen o corrijan los usuarios sale en la misma ficha («¿Fuiste?», estrellas y ediciones aprobadas).
 let AVF = null;
-fetch('avisos-fuente.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { AVF = j; }).catch(() => {});
+fetch('avisos-fuente.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => { AVF = j; vedaRepasa(); }).catch(() => {});
 function avisoFuente(html, p) {
   if (!AVF || !AVF.avisos) return ''; const A = AVF.avisos, ks = new Set(); const AL = AVF.alias || {};
   if (p && p.id) ks.add(p.id);
