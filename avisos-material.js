@@ -107,7 +107,8 @@
       const g = generica(a), w = el('div', {class: 'amfotos'});
       w.append(botonOficial(a, a.foto_boton && a.foto_boton.url));
       if (a.foto_boton && a.foto_boton.tipo) w.append(el('p', {class: 'amcrp', text: a.foto_boton.motivo}));
-      if (g) w.append(el('figure', {class: 'amgen'}, el('img', {src: g.src, alt: '', loading: 'lazy', decoding: 'async', width: '56', height: '56'}),
+      if (a.foto_boton && a.foto_boton.tipo === 'pdf') w.append(el('p', {class: 'amcrp', text: 'Sin foto en la ficha: ver PDF oficial'}));
+      else if (g) w.append(el('figure', {class: 'amgen'}, el('img', {src: g.src, alt: '', loading: 'lazy', decoding: 'async', width: '56', height: '56'}),
         el('figcaption', {text: 'Dibujo orientativo, no es el modelo afectado.'})));
       return w;
     }
@@ -139,7 +140,7 @@
     if (a.estado === 'cerrado') cab.append(el('span', {class: 'amcer', text: 'cerrado o antiguo'}));
     const lk = el('p', {class: 'amlk'}, el('a', {href: a.url, target: '_blank', rel: 'noopener', text: '📄 Comunicado oficial (' + (FUENTE[a.fuente] || a.fuente) + ')'}));
     if (httpsOk(a.url_comprobar)) lk.append(el('a', {href: a.url_comprobar, target: '_blank', rel: 'noopener', text: '🔢 Comprobar nº de serie'}));
-    if (httpsOk(a.url_fabricante)) lk.append(el('a', {href: a.url_fabricante, target: '_blank', rel: 'noopener', text: '🏭 Instrucciones del fabricante'}));
+    if (httpsOk(a.url_fabricante) && a.url_fabricante !== a.url && a.url_fabricante !== a.url_comprobar) lk.append(el('a', {href: a.url_fabricante, target: '_blank', rel: 'noopener', text: '🏭 Instrucciones del fabricante'}));
     return el('div', {class: 'ama' + (a.estado === 'cerrado' ? ' cerr' : '')}, cab, bloqueFotos(a),
       el('p', {class: 'amsub', text: T + ' · aviso del ' + fechaTxt(a.fecha)}),
       el('p', {class: 'amacc', text: ACC[a.accion] || a.accion}),
