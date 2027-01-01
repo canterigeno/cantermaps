@@ -128,6 +128,8 @@ def del_fabricante(e, pagina, t):
         if not pie or not u.startswith('https://') or u in vistas or camino.endswith('.svg') or re.search(NO_FOTO, archivo + ' ' + alt.lower() + ' ' + pie.lower()):
             continue
         vistas.add(u)
+        # el servidor de imágenes de Sanity (Arc'teryx) da originales de varios miles de píxeles: se pide a su ancho de web
+        if urllib.parse.urlsplit(u).netloc == 'cdn.sanity.io' and not re.search(r'[?&]w=', u): u += ('&' if '?' in u else '?') + 'w=1200&fm=jpg'
         if not M.permitido(u): continue
         try:
             if es_documento(baja(u)): continue
