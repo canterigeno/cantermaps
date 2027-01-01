@@ -12,8 +12,10 @@
   "https://rappel.conso.gouv.fr/fiche-rappel/12566/Interne",
   "https://rappel.conso.gouv.fr/fiche-rappel/20970/interne",
   "https://www.alpine-rescue.org/articles/1980--recall-ortovox-avalanche-airbag-backpacks-with-litric-system",
+  "https://www.arva-equipment.com/module/arvaextra/productrecall2026",
   "https://www.cpsc.gov/Recalls/2027/CAMP-Recalls-Mountain-Ice-Axes-Due-to-Risk-of-Serious-Injury-or-Death-from-Fall-Hazard",
-  "https://www.cpsc.gov/Recalls/2027/Hunt-Arsenal-Recalls-Climbing-Stick-Aiders-Due-to-Risk-of-Serious-Injury-or-Death-from-Fall-Hazard"
+  "https://www.cpsc.gov/Recalls/2027/Hunt-Arsenal-Recalls-Climbing-Stick-Aiders-Due-to-Risk-of-Serious-Injury-or-Death-from-Fall-Hazard",
+  "https://www.iscwales.com/News/Product-Notices/REFLEX-Product-Safety-Recall/"
  ],
  "fichas": {
   "auto-116b678b3062": {
@@ -35,7 +37,24 @@
    "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119763",
    "url_fabricante": "https://www.iscwales.com/News/Product-Notices/REFLEX-Product-Safety-Recall/",
    "fuente": "safety-gate",
-   "id": "auto-116b678b3062"
+   "id": "auto-116b678b3062",
+   "fotos": [
+    {
+     "src": "img/material/avisos/auto-116b678b3062-1.webp",
+     "modo": "guardada",
+     "rol": "modelo",
+     "alt": "Foto 1 de la alerta",
+     "pie": "Foto 1 de la alerta",
+     "base": "safety-gate",
+     "credito": "Foto: Safety Gate (UE), alerta SR/03453/26",
+     "licencia": "Alerts from the Rapid Alert System for dangerous non-food products, published free of charge on the Safety Gate website (https://ec.europa.eu/safety-gate-alerts) © European Union, 2005 – 2026.",
+     "url_origen": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119763",
+     "url_imagen": "https://ec.europa.eu/safety-gate-alerts/public/api/notification/image/11246166",
+     "ancho": 500,
+     "alto": 500,
+     "bytes": 13280
+    }
+   ]
   },
   "auto-0de16c2bf4f2": {
    "marca": "ARVA",
@@ -67,7 +86,24 @@
    "url_comprobar": "https://us.arva-equipment.com/content/1126-mandatory-security-check-nebtpro",
    "url_fabricante": "https://www.arva-equipment.com/module/arvaextra/productrecall2026",
    "fuente": "safety-gate",
-   "id": "auto-0de16c2bf4f2"
+   "id": "auto-0de16c2bf4f2",
+   "fotos": [
+    {
+     "src": "img/material/avisos/auto-0de16c2bf4f2-1.webp",
+     "modo": "guardada",
+     "rol": "modelo",
+     "alt": "Foto 1 de la alerta",
+     "pie": "Foto 1 de la alerta",
+     "base": "safety-gate",
+     "credito": "Foto: Safety Gate (UE), alerta SR/01710/26",
+     "licencia": "Alerts from the Rapid Alert System for dangerous non-food products, published free of charge on the Safety Gate website (https://ec.europa.eu/safety-gate-alerts) © European Union, 2005 – 2026.",
+     "url_origen": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10099204",
+     "url_imagen": "https://ec.europa.eu/safety-gate-alerts/public/api/notification/image/11011340",
+     "ancho": 500,
+     "alto": 500,
+     "bytes": 15440
+    }
+   ]
   },
   "ortovox-avabag-litric-temporada-2026-27": {
    "marca": "Ortovox",
@@ -82,8 +118,9 @@
    "fuente": "ICAR (Comisión Internacional de Socorro Alpino)",
    "id": "ortovox-avabag-litric-temporada-2026-27",
    "foto_boton": {
-    "url": "https://www.alpine-rescue.org/articles/1980--recall-ortovox-avalanche-airbag-backpacks-with-litric-system",
-    "motivo": "El aviso no da una foto suelta que se pueda enlazar."
+    "url": "https://www.alpine-rescue.org/system/production/article/documents/file/005/635/6b4c5df33fdd74eecd89a516b4ad4a3d583a28f2607d3f825e1a61f8cf770ea5/2026.12.22_Ortovox%20Recall%20Notice%20_46774318.1_%20(ENG).pdf?1798015993",
+    "tipo": "pdf",
+    "motivo": "Las fotos de los modelos están en la ficha oficial; aquí no se copian."
    }
   },
   "arc-teryx-mochilas-airbag-litric-2026": {
@@ -99,8 +136,9 @@
    "fuente": "fabricante",
    "id": "arc-teryx-mochilas-airbag-litric-2026",
    "foto_boton": {
-    "url": "https://blog.arcteryx.com/news/recall-of-avalanche-backpacks-with-litric-system-2026/",
-    "motivo": "La foto y la etiqueta están en el comunicado de la marca."
+    "url": "https://arcteryx.com/ca/en/help/recalls/micon-litric",
+    "tipo": "html",
+    "motivo": "Las fotos de los modelos están en la ficha oficial; aquí no se copian."
    }
   },
   "hunt-arsenal-maxx-step-double-modelo-1352-y-2026": {
