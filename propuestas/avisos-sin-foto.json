@@ -1,0 +1,286 @@
+{
+ "_nota": "Avisos sin foto del producto. Lo escribe herramientas/avisos_publica.py; no se sustituye por un dibujo sin decirlo.",
+ "total": 40,
+ "avisos": [
+  {
+   "id": "auto-92f40d595d74",
+   "marca": "Sin marca",
+   "modelo": "Safety harness — Safety Harness set",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119659",
+   "motivo": "varias fotos de la alerta sin pie: no se sabe cuál es el producto"
+  },
+  {
+   "id": "auto-8856b8f74663",
+   "marca": "Kanopeo",
+   "modelo": "Belay system — TRANSFER V2",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10098467",
+   "motivo": "solo etiqueta, dibujo o documento, sin foto del producto"
+  },
+  {
+   "id": "ortovox-avabag-litric-temporada-2026-27",
+   "marca": "Ortovox",
+   "modelo": "AVABAG LiTRIC (mochilas airbag de avalancha eléctricas) – temporada 2026/27",
+   "url": "https://www.alpine-rescue.org/articles/1980--recall-ortovox-avalanche-airbag-backpacks-with-litric-system",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "namah-ropes-lynx-8-4-mm-y-genius-8-4-mm-cu-2026",
+   "marca": "Namah Ropes",
+   "modelo": "Lynx 8.4 mm y Genius 8.4 mm (cuerdas dinámicas)",
+   "url": "https://www.theuiaa.org/documents/safety/Namah-Ropes-8.4mm-Recall-Notice.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "beal-sunrise-9-2-mm-50-m-cuerda-din-2025",
+   "marca": "Beal",
+   "modelo": "SUNRISE 9.2 mm 50 m (cuerda dinámica)",
+   "url": "https://ch.beal-planet.com/cdn/shop/files/2025_Recall_notice_EN.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "lappas-anillas-soldadas-de-inox-316l-2025",
+   "marca": "Lappas",
+   "modelo": "Anillas soldadas de inox 316L (marcado profundo «316L LAPPAS S.A.»)",
+   "url": "https://www.theuiaa.org/documents/safety/Lappas_Safety_UIAA_2025.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "simond-decathl-cuerda-edge-rope-9-mm-x-80-m-4-2023",
+   "marca": "Simond (Decathlon)",
+   "modelo": "Cuerda EDGE ROPE 9 mm x 80 m (4196528) y 9 mm x 100 m (4196529)",
+   "url": "https://www.gov.uk/product-safety-alerts-reports-recalls/product-recall-simond-edge-rope-9mm-x-80m-and-edge-rope-9mm-x-100m-2310-0187",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "simond-decathl-asegurador-tubik-abs-codigo-85-2023",
+   "marca": "Simond (Decathlon)",
+   "modelo": "Asegurador TUBIK ABS (código 8555440)",
+   "url": "https://www.decathlon.es/static/landings/servicios/seguridad-productos/pdf/Cartel%20A4-TUBIK-SIMOND-CAST.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "wedze-decathlo-mochila-airbag-wedze-airbag-30-2023",
+   "marca": "Wedze (Decathlon)",
+   "modelo": "Mochila airbag Wedze Airbag 30 (código de artículo 4144380)",
+   "url": "https://rappel.conso.gouv.fr/fiche-rappel/12566/Interne",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "tendon-lanex-master-pro-9-2-mm-cs-cuerda-di-2023",
+   "marca": "Tendon (Lanex)",
+   "modelo": "Master Pro 9.2 mm CS (cuerda dinámica)",
+   "url": "https://mytendon.com/blogs/news/preventivni-stazeni-z-trhu-tendon-master-pro-9-2",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "blue-ice-harfang-alpine-crampones-ref-1-2023",
+   "marca": "Blue Ice",
+   "modelo": "Harfang Alpine (crampones, ref. 100349)",
+   "url": "https://cdn.shopify.com/s/files/1/0564/7381/3103/files/harfang-alpine-100349-recall-dtc-eng-2.pdf?v=1710495841",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "ortovox-avabag-litric-tour-freeride-y-2022",
+   "marca": "Ortovox",
+   "modelo": "AVABAG LiTRIC TOUR, FREERIDE y ZERO (mochilas airbag eléctricas, también los Zip-On) – invierno 22/23",
+   "url": "https://www.ortovox.com/uk-en/litric-recall",
+   "motivo": "solo etiqueta, dibujo o documento, sin foto del producto"
+  },
+  {
+   "id": "rock-exotica-omni-block-1-1-poleas-giratori-2022",
+   "marca": "Rock Exotica",
+   "modelo": "Omni-Block 1.1\" (poleas giratorias P54, P54-B, P54 D, P54 D-B, P54 SB-B, P54 D SB-B)",
+   "url": "https://www.rockexotica.com/pages/omni-recall",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "ocun-set-de-via-ferrata-captur-0439-2022",
+   "marca": "Ocun",
+   "modelo": "Set de vía ferrata CAPTUR (04395) y packs que lo incluyen",
+   "url": "https://www.ocun.com/data/files/sites/4pqxb9gm.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "petzl-zigzag-y-zigzag-plus-prusik-me-2021",
+   "marca": "Petzl",
+   "modelo": "ZIGZAG y ZIGZAG PLUS (prusik mecánico de poda) y ZILLON (elemento de amarre regulable de poda)",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/zigzag-zigzag-plus-and-zillon-recalled-due-possible-slippage-and-fall-hazard",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "beal-tract-up-bloqueador-de-cuerda-2021",
+   "marca": "Beal",
+   "modelo": "TRACT UP (bloqueador de cuerda)",
+   "url": "https://www.beal-planet.com/cdn/shop/files/AFFICHETTE-RAPPEL-TRACT-UP-FR.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "beal-birdie-asegurador-1-generacion-2021",
+   "marca": "Beal",
+   "modelo": "BIRDIE (asegurador, 1ª generación)",
+   "url": "https://www.cpsc.gov/Recalls/2021/Birdie-Belay-Devices-Recalled-Due-to-Risk-of-Injury-Made-by-Beal-Sas",
+   "motivo": "solo etiqueta, dibujo o documento, sin foto del producto"
+  },
+  {
+   "id": "mammut-mochilas-airbag-con-removable-2020",
+   "marca": "Mammut",
+   "modelo": "Mochilas airbag con Removable Airbag System 3.0 (Pro X, Pro, Light, Ride, Ultralight, Flip)",
+   "url": "https://help.mammut.com/en/article/aa99dc-how-do-i-perform-a-safety-check-on-the-mammut-airbag-system-3-0",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "skylotec-sam-2-0-arnes-de-escalada-2020",
+   "marca": "Skylotec",
+   "modelo": "SAM 2.0 (arnés de escalada)",
+   "url": "https://www.skylotec.com/eu_en/2020/09/precautionary-inspection-check-skylotec-climbing-harness-sam-2-0/",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "la-sportiva-cascos-mulaz-y-skyline-casco-d-2019",
+   "marca": "La Sportiva",
+   "modelo": "Cascos Mulaz y Skyline (casco de escalada y alpinismo; Mulaz: código 66V)",
+   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/385341?lang=en",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "rock-empire-dynamax-set-de-via-ferrata-2019",
+   "marca": "Rock Empire",
+   "modelo": "Dynamax (set de vía ferrata)",
+   "url": "https://www.theuiaa.org/voluntary-recall-of-rock-empires-dynamax/",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "skylotec-mosquetones-skysafe-y-sets-de-2018",
+   "marca": "Skylotec",
+   "modelo": "Mosquetones SKYSAFE y sets de vía ferrata que los llevan",
+   "url": "https://www.theuiaa.org/skylotec-precautionary-call-for-inspection-check-of-via-ferrata-sets/",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "pieps-mochilas-airbag-jetforce-antig-2018",
+   "marca": "Pieps",
+   "modelo": "Mochilas airbag JetForce antiguas: cuidado con el «modo de almacenamiento» tras actualizar el firmware",
+   "url": "https://www.alpenverein.de/artikel/pieps-jetforce-lawinenairbag-achtung-bei-update-aelterer-modelle_53b23674-559a-4a96-b2b4-8e7e2afb198c",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "fixe-chapas-fixe-1-plx-y-reuniones--2017",
+   "marca": "Fixe",
+   "modelo": "Chapas FIXE-1 PLX y reuniones/descuelgues que las incluyen (036PLX, 037PLX, 037D-12PLX, 038D-10PLX, 038D-12PLX, 044D-12PLX, 211D-10PLX, 211D-12PLX…)",
+   "url": "https://www.fixeclimbing.com/public/RECALL-FIXE%2024-10-2017_EN.pdf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "wild-country-friends-2-3-y-4-fabricados-en-2017",
+   "marca": "Wild Country",
+   "modelo": "Friends 2, 3 y 4 (fabricados en 2016)",
+   "url": "https://oberalp.a.bigcontent.io/v1/static/8-WILD-COUNTRY-FRIENDS-2-3-4-noticetoinspect-issued31-03-2017",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "dmm-arneses-dmm-mithril-venture-ma-2016",
+   "marca": "DMM",
+   "modelo": "Arneses DMM (Mithril, Venture, Maverick 2, Vertex, Renegade 2, Puma 2, Viper 2, Vixen, Tomcat, Tomkitten, Super Couloir, Brenin, Centre Alpine y arnés de pecho)",
+   "url": "https://dmmwales.com/pages/request-for-user-inspection-dmm-harnesses-08-07-2016",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "edelrid-cabos-de-anclaje-en-y-de-parqu-2015",
+   "marca": "Edelrid",
+   "modelo": "Cabos de anclaje en Y de parques de aventura (riesgo de estrangulamiento)",
+   "url": "https://edelrid.com/ch-en/service/recalls/statement-strangulation",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "dmm-mosquetones-de-seguro-ultra-d-2015",
+   "marca": "DMM",
+   "modelo": "Mosquetones de seguro Ultra D, Aero HMS, Zodiac, Klettersteig, Belay Master, Boa, Captive Eye, Sidewinder y de acero (empujador del gatillo, «gate pusher»)",
+   "url": "https://dmmwales.com/pages/dmm-product-recall",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "wild-country-classic-rocks-y-anodised-rocks-2013",
+   "marca": "Wild Country",
+   "modelo": "Classic Rocks y Anodised Rocks (fisureros)",
+   "url": "https://oberalp.a.bigcontent.io/v1/static/4-Wild-Country-Voluntary-Recall-Anodised-Rocks-and-Classic-Rocks",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "wild-country-helium-mosqueton-y-cintas-expr-2012",
+   "marca": "Wild Country",
+   "modelo": "Helium (mosquetón) y cintas exprés Helium",
+   "url": "https://oberalp.a.bigcontent.io/v1/static/1-Wild-Country-VOLUNTARY-RECALL-NOTICE-WILD-COUNTRY-HELIUM-KARABINER-Frequently-Asked-Questions-2",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "wild-country-ropeman-3-bloqueador-2012",
+   "marca": "Wild Country",
+   "modelo": "Ropeman 3 (bloqueador)",
+   "url": "https://oberalp.a.bigcontent.io/v1/static/2-Wild-Country-FAQ-VOLUNTARY-RECALL-NOTICE-WILD-COUNTRY-ROPEMAN-3-Frequently-Asked-Questions",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "wild-country-via-ferrata-set-set-de-via-fer-2012",
+   "marca": "Wild Country",
+   "modelo": "Via Ferrata Set (set de vía ferrata con un brazo rojo y otro negro)",
+   "url": "https://oberalp.a.bigcontent.io/v1/static/Wild-Country-Klettersteigset-Rueckruf",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "dmm-dragon-cam-tallas-4-y-5-friend-2011",
+   "marca": "DMM",
+   "modelo": "Dragon Cam tallas 4 y 5 (friends) con casquillo del eje torneado",
+   "url": "https://dmmwales.com/pages/important-safety-notice-dragon-size-4-and-5-recall-16-02-2011",
+   "motivo": "solo etiqueta, dibujo o documento, sin foto del producto"
+  },
+  {
+   "id": "dmm-dragon-cam-talla-6-friend-codi-2010",
+   "marca": "DMM",
+   "modelo": "Dragon Cam talla 6 (friend, código A7056A)",
+   "url": "https://dmmwales.com/pages/recall-on-the-dragon-camming-device-size-6-23-07-2010",
+   "motivo": "solo etiqueta, dibujo o documento, sin foto del producto"
+  },
+  {
+   "id": "arva-arva-neo-bt-pro-dva-comprobaci-sf",
+   "marca": "Arva",
+   "modelo": "ARVA NEO BT PRO (DVA) – comprobación de seguridad obligatoria de 2026",
+   "url": "https://us.arva-equipment.com/content/1126-mandatory-security-check-nebtpro",
+   "motivo": "solo etiqueta, dibujo o documento, sin foto del producto"
+  },
+  {
+   "id": "salewa-civetta-ii-arnes-integral-y-ve-sf",
+   "marca": "Salewa",
+   "modelo": "Civetta II (arnés integral) y Vertigo 400 Alpindonna (arnés)",
+   "url": "https://www.salewa.com/recall",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "salewa-sets-de-via-ferrata-con-freno-sf",
+   "marca": "Salewa",
+   "modelo": "Sets de vía ferrata con freno de cuerda (disipador de fricción), todos los modelos",
+   "url": "https://www.salewa.com/recall",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "salewa-verbier-26-pro-abs-mochila-air-sf",
+   "marca": "Salewa",
+   "modelo": "Verbier 26 Pro ABS (mochila airbag) y cartuchos de acero ABS",
+   "url": "https://www.salewa.com/recall",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "salewa-hot-g2-bent-mosqueton-art-1557-sf",
+   "marca": "Salewa",
+   "modelo": "Hot G2 Bent (mosquetón, art. 1557, rojo)",
+   "url": "https://www.salewa.com/recall",
+   "motivo": "sin ninguna foto de la fuente"
+  },
+  {
+   "id": "honeywell-miller-arnes-serie-h500-2026",
+   "marca": "Honeywell Miller",
+   "modelo": "Arnés anticaídas serie H500 (trabajos en altura)",
+   "url": "https://rappel.conso.gouv.fr/fiche-rappel/20970/interne",
+   "motivo": "sin ninguna foto de la fuente"
+  }
+ ]
+}
