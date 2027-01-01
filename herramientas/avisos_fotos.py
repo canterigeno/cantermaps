@@ -4,6 +4,7 @@ Safety Gate y CPSC: se guardan en img/material/avisos/ (WebP <= 80 KB). Avisos r
 web del fabricante que la ICAR enlaza, sin copiarlas. La portada de la ICAR no se usa (suele ser un logotipo).
 Si la fuente no da foto del producto, no se sustituye: queda apuntado en propuestas/avisos-sin-foto.json."""
 import html, io, json, os, re, urllib.parse, urllib.request
+from html.parser import HTMLParser
 import avisos_material as M
 
 CARPETA = 'img/material/avisos'
@@ -46,25 +47,20 @@ def es_documento(datos):
             and sum(1 for _, s, v in px if v < 90) < 1000)
 
 
-def oscuro(datos):
-    from PIL import Image
-    return sum(1 for p in Image.open(io.BytesIO(datos)).convert('L').resize((100, 100)).getdata() if p < 90)
-
-
 def guardadas(e, urls, pies, base, credito, licencia):
     leidas = []
     for u, pie in list(zip(urls, pies))[:MAXIMO]:
         if not str(u).startswith('https://'): continue
         try:
             datos = baja(u)
-            leidas.append((es_documento(datos), -oscuro(datos), len(leidas), u, pie, datos))
+            leidas.append((es_documento(datos), len(leidas), u, pie, datos))
         except Exception as ex:
             print('  foto que no se pudo leer:', u, ex)
     # Safety Gate mezcla sin pie el producto, el folleto y el embalaje: con varias fotos no se afirma cuál es el producto
     varias = base == 'safety-gate' and len(urls) > 1   # las que anuncia la fuente, aunque solo se haya podido leer una
-    if varias: leidas.sort(key=lambda x: x[:3])   # solo orden: delante las que no son dibujo/documento y tienen más objeto oscuro
+    if varias: leidas.sort(key=lambda x: x[:2])   # orden de la fuente; los dibujos/documentos al final
     out = []
-    for doc, _, _, u, pie, datos in leidas:
+    for doc, _, u, pie, datos in leidas:
         try:
             src = f"{CARPETA}/{e['id'][:40]}-{len(out) + 1}.webp"
             ancho, alto, peso = webp(datos, src)
@@ -78,37 +74,106 @@ def guardadas(e, urls, pies, base, credito, licencia):
     return out
 
 
-def del_fabricante(e, pagina, titulo):
-    # imágenes de la página del fabricante cuyo nombre de archivo o texto coincide con el producto del aviso
-    if not M.permitido(pagina): return []
+NO_FOTO = r'logo|badge|(?<![a-z])icon|banner|label|\btag\b|etiqueta|serial'
+ARTICULOS = {'mochilas', 'mochila', 'avalancha', 'arnés', 'casco', 'cuerda', 'sistema', 'modelo', 'modelos', 'airbag', 'avalanche', 'backpack',
+             'backpacks', 'harness', 'recall', 'safety', 'notice', 'litric', 'para', 'todos', 'todas'}   # «LiTRIC» es el sistema, no el modelo
+
+
+class Pagina(HTMLParser):
+    """Texto e imágenes de la página, en el orden en que aparecen."""
+    def __init__(self):
+        super().__init__(); self.piezas, self.mudo = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ('script', 'style', 'svg', 'noscript'): self.mudo += 1
+        if tag == 'img':
+            u = a.get('src') or ''
+            if not u or u.startswith('data:'):
+                u = a.get('data-src') or (a.get('srcset') or a.get('data-srcset') or '').split(',')[0].strip().split(' ')[0]
+            if u: self.piezas.append(('img', u, a.get('alt') or ''))
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style', 'svg', 'noscript') and self.mudo: self.mudo -= 1
+
+    def handle_data(self, d):
+        d = ' '.join(d.split())
+        if d and not self.mudo: self.piezas.append(('txt', d, ''))
+
+
+def claves_de(e):
     marca = re.sub(r'[^a-z0-9]', '', e['marca'].lower())
-    claves = {w for w in re.findall(r'[a-z0-9]{4,}', titulo.lower()) if w not in GENERICAS and w not in marca}
-    t = baja(pagina).decode('utf-8', 'replace')
-    if re.search(M.DEJAR_TXT, t, re.I): e['accion'] = 'dejar'
-    productos, documentos, vistas = [], [], set()
-    for m in re.finditer(r'<img\b[^>]*?\ssrc="([^"]+)"[^>]*>', t, re.I):
-        u = urllib.parse.urljoin(pagina, html.unescape(m.group(1)))
-        ruta = urllib.parse.unquote(urllib.parse.urlsplit(u).path).lower()
-        alt = re.search(r'\salt="([^"]*)"', m.group(0))
-        texto = ruta.rsplit('/', 1)[-1] + ' ' + (html.unescape(alt.group(1)).lower() if alt else '')
-        if not u.startswith('https://') or ruta in vistas or ruta.endswith('.svg') or re.search(r'logo|badge|icon|banner', ruta): continue
-        if not any(k in texto for k in claves) or not M.permitido(u): continue
-        vistas.add(ruta)
+    return {w for w in re.findall(r'[^\W_]{4,}', e.get('modelo', '').lower()) if w not in GENERICAS | ARTICULOS and w not in marca}
+
+
+def del_fabricante(e, pagina, t):
+    """Fotos de la página oficial: valen como «modelo» solo si el nombre del modelo está en la imagen o en el rótulo de al lado."""
+    P = Pagina(); P.feed(t); claves = claves_de(e)
+    nombra = lambda x: any(re.search(r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z])', x.lower()) for k in claves)
+    imgs = [i for i, p in enumerate(P.piezas) if p[0] == 'img']
+
+    def rotulo(i, paso):
+        j = i + paso
+        if 0 <= j < len(P.piezas) and P.piezas[j][0] == 'txt' and len(P.piezas[j][1]) <= 60 and nombra(P.piezas[j][1]): return P.piezas[j][1]
+        return ''
+    # el rótulo va siempre al mismo lado de las fotos: se elige el lado que nombra más fotos, para no dar a una el de la vecina
+    paso = 1 if sum(bool(rotulo(i, 1)) for i in imgs) >= sum(bool(rotulo(i, -1)) for i in imgs) else -1
+    out, vistas = [], set()
+    for i in imgs:
+        _, src, alt = P.piezas[i]
+        u = urllib.parse.urljoin(pagina, src)
+        camino = urllib.parse.unquote(urllib.parse.urlsplit(u).path).lower()
+        archivo = camino.rsplit('/', 1)[-1]
+        pie = rotulo(i, paso) or (alt if nombra(alt) else '') or (archivo if nombra(archivo) else '')
+        if not pie or not u.startswith('https://') or u in vistas or camino.endswith('.svg') or re.search(NO_FOTO, archivo + ' ' + alt.lower() + ' ' + pie.lower()):
+            continue
+        vistas.add(u)
+        if not M.permitido(u): continue
         try:
-            doc = es_documento(baja(u))
+            if es_documento(baja(u)): continue
         except Exception as ex:
             print('  foto que no se pudo leer:', u, ex); continue
-        pie = f"{e['marca']}: {'etiqueta o detalle del comunicado' if doc else 'modelo afectado'}"
-        f = {'src': u, 'modo': 'incrustada', 'rol': 'revisar' if doc else 'modelo', 'alt': pie, 'pie': pie, 'base': 'fabricante',
-             'credito': f"Foto: {e['marca']}, comunicado oficial", 'licencia': f"Imagen publicada por {e['marca']} en su comunicado; se muestra desde su web, sin copiarla.", 'url_origen': pagina}
-        (documentos if doc else productos).append(f)
-        if len(productos) >= MAXIMO: break
-    return (productos + documentos)[:MAXIMO]
+        if pie == archivo: pie = 'modelo afectado'
+        pie = f"{e['marca']}: {pie}"
+        out.append({'src': u, 'modo': 'incrustada', 'rol': 'modelo', 'alt': pie, 'pie': pie, 'base': 'fabricante', 'credito': f"Foto: {e['marca']}, comunicado oficial",
+                    'licencia': f"Imagen publicada por {e['marca']} en su comunicado; se muestra desde su web, sin copiarla.", 'url_origen': pagina})
+        if len(out) >= MAXIMO: break
+    return out
+
+
+def busca_ficha(e, inicio):
+    """Sigue los enlaces del aviso (máx. 6 páginas, 2 saltos) hasta una página con fotos rotuladas. Devuelve (fotos, mejor enlace)."""
+    cola, vistas, mejor = [(inicio, 0)], set(), None
+    while cola and len(vistas) < 6:
+        url, salto = cola.pop(0)
+        if url in vistas or not url.startswith('https://') or not M.permitido(url): continue
+        vistas.add(url)
+        if urllib.parse.urlsplit(url).path.lower().endswith('.pdf'): continue
+        try:
+            t = baja(url, 3_000_000).decode('utf-8', 'replace')
+        except Exception as ex:
+            print('  ficha que no se pudo leer:', url, ex); continue
+        icar = 'alpine-rescue.org' in url
+        if icar:
+            t = t[t.find('<article'):].split('</article>')[0]
+        else:
+            L = del_fabricante(e, url, t)
+            print('  ficha', url, 'imágenes:', len(re.findall(r'<img\b', t, re.I)), 'rotuladas:', len(L))
+            if L: return L, mejor
+        if salto >= 2: continue
+        for u, texto in M.enlaces(url, t):
+            if re.search(r'theuiaa|/articles/\d+--|/(?:privacy|cookie)', u) and not u.lower().endswith('.pdf'): continue
+            enlace = {'url': u, 'tipo': 'pdf' if '.pdf' in u.lower() else 'html'}
+            if icar and re.search(r'details.*english', texto, re.I): mejor = enlace
+            elif re.search(r'recall (?:notice )?page|recall notice', texto, re.I): mejor = enlace
+            cola.append((u, salto + 1))
+    return [], mejor
 
 
 def pon_fotos(e, datos):
-    """Añade e['fotos'] desde los datos de la fuente. Devuelve True si hay foto del PRODUCTO."""
-    urls = datos.get('fotos') or []
+    """Añade e['fotos'] o e['foto_boton'] desde los datos de la fuente. Devuelve True si la ficha CAMBIA."""
+    urls, antes = datos.get('fotos') or [], json.dumps([e.get('fotos'), e.get('foto_boton')])
+    mejor = None
     try:
         if e['fuente'] == 'safety-gate' and urls:
             caso = datos.get('caso', '')
@@ -116,14 +181,19 @@ def pon_fotos(e, datos):
         elif e['fuente'] == 'cpsc' and urls:
             L = guardadas(e, [f.get('url') for f in urls], [f.get('pie') or 'Modelo afectado' for f in urls], 'cpsc', 'Foto: CPSC (EE. UU.), aviso de retirada', LIC_CPSC)
         elif datos.get('pagina_fabricante'):
-            L = del_fabricante(e, datos['pagina_fabricante'], datos.get('titulo_fuente') or e['modelo'])
+            L, mejor = busca_ficha(e, datos['pagina_fabricante'])
         else:
             L = []
     except Exception as ex:
         print('  sin fotos por un error:', e['url'], ex); L = []
     if L: e['fotos'] = L; e.pop('foto_boton', None)
-    else: e.setdefault('foto_boton', {'url': datos.get('pagina_fabricante') or e['url'], 'motivo': 'La foto está en el comunicado oficial.'})
-    return any(f['rol'] == 'modelo' for f in L)
+    elif not e.get('fotos'):
+        b = e.get('foto_boton')
+        if mejor and (not b or b.get('url') in (e.get('url'), e.get('url_fabricante'))):
+            e['foto_boton'] = {**mejor, 'motivo': 'Las fotos de los modelos están en la ficha oficial; aquí no se copian.'}
+        elif not b:
+            e['foto_boton'] = {'url': datos.get('pagina_fabricante') or e['url'], 'motivo': 'La foto está en el comunicado oficial.'}
+    return json.dumps([e.get('fotos'), e.get('foto_boton')]) != antes
 
 
 def completa(D):
@@ -132,9 +202,13 @@ def completa(D):
     sg = {a['url']: a for a in sin if 'safety-gate-alerts' in a['url']}
     cp = {M.norm_u(a['url']): a for a in sin if 'cpsc.gov/recalls/' in a['url'].lower()}
     hechos = 0
-    for a in sin:   # retiradas de la ICAR: se reintenta con la web del fabricante
-        if 'alpine-rescue.org' in a['url'] and a.get('url_fabricante'):
-            if pon_fotos(a, {'pagina_fabricante': a['url_fabricante'], 'titulo_fuente': a['modelo']}): hechos += 1
+    # retiradas recientes sin foto del producto ni de la alerta: se reintenta desde la ICAR o la web del fabricante
+    for a in D['avisos']:
+        if str(a.get('fecha', '')) < '2026-12' or any(f.get('rol') in ('modelo', 'alerta') for f in a.get('fotos') or []): continue
+        if a['url'] in sg or 'cpsc.gov' in a['url']: continue
+        inicio = a['url'] if 'alpine-rescue.org' in a['url'] else a.get('url_fabricante') or (a.get('foto_boton') or {}).get('url') or a['url']
+        a.setdefault('fuente', 'fabricante')
+        if pon_fotos(a, {'pagina_fabricante': inicio}): hechos += 1
     if sg:
         try:
             for i, w in enumerate(M.ET.fromstring(M.lee(M.SG_LISTA, 60)).iter('weeklyReport')):

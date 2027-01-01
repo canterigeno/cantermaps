@@ -135,7 +135,8 @@ def main():
     for e in nuevos: print('PUBLICA', e['fecha'], e['tipo'], e['marca'], '·', e['modelo'], e['url'])
     print('PUBLICADOS=%d' % len(nuevos))
     for e, n in zip(nuevos, [n for n in P.get('nuevos', []) if str(n.get('url', '')).startswith('https://') and n['url'] not in ya]):
-        if not F.pon_fotos(e, n.get('datos') or {}): print('SIN FOTO DEL PRODUCTO:', e['marca'], e['url'])
+        F.pon_fotos(e, n.get('datos') or {})
+        if not any(f['rol'] == 'modelo' for f in e.get('fotos') or []): print('SIN FOTO DEL PRODUCTO:', e['marca'], e['url'])
     antes = recuerda(D, not probar)
     for e in nuevos:
         if urls_de(e) & antes: e['accion'] = 'dejar'

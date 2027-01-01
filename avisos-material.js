@@ -82,7 +82,8 @@
     return c;
   }
   function botonOficial(a, url) {
-    return el('a', {class: 'amfob', href: httpsOk(url) ? url : a.url, target: '_blank', rel: 'noopener', text: '📷 Ver foto oficial del modelo afectado'});
+    const pdf = a.foto_boton && a.foto_boton.tipo === 'pdf';
+    return el('a', {class: 'amfob', href: httpsOk(url) ? url : a.url, target: '_blank', rel: 'noopener', text: pdf ? '📄 Abrir la ficha oficial con las fotos (PDF)' : '📷 Ver foto oficial del modelo afectado'});
   }
   function amplia(a, f) {
     let z = document.getElementById('amZ');
@@ -105,6 +106,7 @@
     if (!L.length) {
       const g = generica(a), w = el('div', {class: 'amfotos'});
       w.append(botonOficial(a, a.foto_boton && a.foto_boton.url));
+      if (a.foto_boton && a.foto_boton.tipo) w.append(el('p', {class: 'amcrp', text: a.foto_boton.motivo}));
       if (g) w.append(el('figure', {class: 'amgen'}, el('img', {src: g.src, alt: '', loading: 'lazy', decoding: 'async', width: '56', height: '56'}),
         el('figcaption', {text: 'Dibujo orientativo, no es el modelo afectado.'})));
       return w;

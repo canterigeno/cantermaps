@@ -8,7 +8,7 @@ on:
       probar: {description: 'Solo enseñar, sin publicar', type: boolean, default: false}
       desde: {description: 'Safety Gate desde esta fecha (AAAA-MM-DD), para pruebas', type: string, default: ''}
 permissions: {contents: write}
-concurrency: {group: avisos-material, cancel-in-progress: false}
+concurrency: {group: "avisos-material-${{ github.ref }}", cancel-in-progress: false}
 jobs:
   publica:
     runs-on: ubuntu-latest
@@ -29,4 +29,4 @@ jobs:
           git add avisos-material.json propuestas/avisos-material-nuevos.json propuestas/avisos-sin-foto.json propuestas/avisos-medidas.json img/material/avisos
           git diff --cached --quiet && exit 0
           git commit -qm "Avisos de material: publicado solo $(date -u +%F)"
-          git pull -q --rebase origin main && git push -q origin HEAD:main
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
