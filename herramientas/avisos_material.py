@@ -135,22 +135,22 @@ def llano(t):
 # Orden de dejar de usar, tal como la escriben fuentes y fabricantes (inglés, alemán, francés y castellano)
 DEJAR_TXT = (r'stop(?:ped)? (?:the )?us(?:e|ing)|do not (?:continue (?:to )?)?us(?:e|ing)|(?:discontinue|cease)d? (?:the )?(?:use|using)|'
              r'no longer (?:be )?used?\b|nicht (?:mehr|weiter) (?:zu )?(?:verwenden|benutzen)|ne (?:plus|pas) (?:l\W)?utiliser|cesser d\Wutiliser|'
-             r'dej(?:e|ar) de (?:usar|utilizar)')
+             r'dej(?:e|ar) de (?:usar|utilizar)|(?:verwende|benutze|nutze)\w*\b[^.!?]{0,80}?\bab sofort nicht mehr\b')
 COMUNES = GENERICAS | {'recall', 'recalls', 'backpack', 'backpacks', 'airbag', 'airbags', 'notice', 'inspection', 'alert', 'warning', 'units', 'some', 'certain'}
 
 
 # palabras que dicen QUÉ es, no qué modelo; si el título solo trae estas, se compara por tipo de material
 GENERO = {'technical': None, 'rope': 'cuerda', 'ropes': 'cuerda', 'axes': 'piolet', 'harness': 'arnes', 'harnesses': 'arnes', 'carabiner': 'mosqueton',
           'carabiners': 'mosqueton', 'helmet': 'casco', 'helmets': 'casco', 'crampon': 'crampon', 'crampons': 'crampon', 'transceiver': 'arva',
-          'transceivers': 'arva', 'sling': 'cinta', 'slings': 'cinta'}
+          'transceivers': 'arva', 'sling': 'cinta', 'slings': 'cinta', 'avalanche': 'arva', 'airbag': 'arva', 'airbags': 'arva'}
 
 
 def mismo_aviso(marca, titulo, fecha, D):
     # mismo aviso ya recogido: misma marca y misma campaña (fecha a 90 días) Y un modelo o código del título en común;
-    # si el título no nombra ningún modelo («Technical ice axes»), el mismo tipo de material
+    # si el título no nombra ningún modelo («Technical ice axes»), el mismo tipo de material; nunca solo por marca y fecha
     pal = lambda t: set(re.findall(r'[a-z0-9]{4,}', str(t).lower()))
-    todo = pal(titulo) - COMUNES - pal(marca)
-    propias = {w for w in todo - set(GENERO) if not re.fullmatch(r'20\d\d', w)}
+    todo = pal(titulo) - pal(marca)
+    propias = {w for w in todo - COMUNES - set(GENERO) if not re.fullmatch(r'20\d\d', w)}
     tipos = {GENERO[w] for w in todo & set(GENERO) if GENERO[w]}
     for a in D.get('avisos', []):
         if llano(marca) not in llano(a.get('marca') or ''): continue
@@ -158,7 +158,7 @@ def mismo_aviso(marca, titulo, fecha, D):
         if f and abs((datetime.date.fromisoformat(f.group(1) + (f.group(2) or '-15')) - fecha).days) > 90: continue
         suyas = pal(' '.join(str(a.get(k) or '') for k in ('modelo', 'afectados', 'codigos')))
         if propias & suyas: return True
-        if not propias and (not tipos or a.get('tipo') in tipos or tipos & {GENERO.get(w) for w in suyas}): return True
+        if not propias and (a.get('tipo') in tipos or tipos & {GENERO.get(w) for w in suyas}): return True
     return False
 
 

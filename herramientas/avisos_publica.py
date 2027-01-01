@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publica SOLO (sin IA ni revisión; orden de Rafael 2026-12-30) lo que avisos_material.py haya detectado en las fuentes oficiales.
 No redacta nada: pone el título oficial y el enlace al comunicado. --probar: enseña lo que publicaría y no escribe."""
-import datetime, hashlib, json, re, sys
+import datetime, hashlib, json, re, sys, urllib.parse
 import avisos_fotos as F
 import avisos_material as M
 DATOS, PROP = 'avisos-material.json', 'propuestas/avisos-material-nuevos.json'
@@ -72,10 +72,19 @@ def entrada(n, hoy):
 MEMORIA = 'propuestas/avisos-medidas.json'   # medidas «dejar de usar» ya dadas: no se pierden si la fuente falla o cambia de idioma
 
 
+def urls_de(a):
+    # las direcciones de una misma campaña: la del aviso y la página CONCRETA del fabricante (no su portada ni un listado)
+    out = {a['url']}
+    u = str(a.get('url_fabricante') or '')
+    ruta = [p for p in urllib.parse.urlsplit(u).path.split('/') if p]
+    if ruta and not re.fullmatch(r'(?:product-?)?(?:recalls?|safety|notices?|alerts?|news)', ruta[-1], re.I): out.add(u)
+    return out
+
+
 def recuerda(D, escribe):
     try: M_ = json.load(open(MEMORIA, encoding='utf-8'))
     except FileNotFoundError: M_ = {'_nota': 'Avisos que han tenido «Dejar de usar». Lo escribe herramientas/avisos_publica.py.', 'dejar': []}
-    todas = sorted(set(M_['dejar']) | {a['url'] for a in D['avisos'] if a.get('accion') == 'dejar'})
+    todas = sorted(set(M_['dejar']).union(*(urls_de(a) for a in D['avisos'] if a.get('accion') == 'dejar')))
     if escribe and todas != M_['dejar']:
         json.dump({**M_, 'dejar': todas}, open(MEMORIA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return set(todas)
@@ -94,7 +103,7 @@ def main():
         if not F.pon_fotos(e, n.get('datos') or {}): print('SIN FOTO DEL PRODUCTO:', e['marca'], e['url'])
     antes = recuerda(D, not probar)
     for e in nuevos:
-        if e['url'] in antes: e['accion'] = 'dejar'
+        if urls_de(e) & antes: e['accion'] = 'dejar'
     D['avisos'] = nuevos + D['avisos']
     completados = F.completa(D)
     print('FOTOS COMPLETADAS=%d SIN FOTO DEL PRODUCTO=%d' % (completados, F.apunta_sin_foto(D)))

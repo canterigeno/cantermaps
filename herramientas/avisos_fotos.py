@@ -61,7 +61,7 @@ def guardadas(e, urls, pies, base, credito, licencia):
         except Exception as ex:
             print('  foto que no se pudo leer:', u, ex)
     # Safety Gate mezcla sin pie el producto, el folleto y el embalaje: con varias fotos no se afirma cuál es el producto
-    varias = base == 'safety-gate' and len(leidas) > 1
+    varias = base == 'safety-gate' and len(urls) > 1   # las que anuncia la fuente, aunque solo se haya podido leer una
     if varias: leidas.sort(key=lambda x: x[:3])   # solo orden: delante las que no son dibujo/documento y tienen más objeto oscuro
     out = []
     for doc, _, _, u, pie, datos in leidas:
