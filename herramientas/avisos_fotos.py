@@ -46,16 +46,34 @@ def es_documento(datos):
             and sum(1 for _, s, v in px if v < 90) < 1000)
 
 
+def oscuro(datos):
+    from PIL import Image
+    return sum(1 for p in Image.open(io.BytesIO(datos)).convert('L').resize((100, 100)).getdata() if p < 90)
+
+
 def guardadas(e, urls, pies, base, credito, licencia):
-    out = []
+    leidas = []
     for u, pie in list(zip(urls, pies))[:MAXIMO]:
         if not str(u).startswith('https://'): continue
         try:
+            datos = baja(u)
+            leidas.append((es_documento(datos), -oscuro(datos), len(leidas), u, pie, datos))
+        except Exception as ex:
+            print('  foto que no se pudo leer:', u, ex)
+    # Safety Gate mezcla sin pie el producto, el folleto y el embalaje: con varias fotos no se afirma cuál es el producto
+    varias = base == 'safety-gate' and len(leidas) > 1
+    if varias: leidas.sort(key=lambda x: x[:3])   # solo orden: delante las que no son dibujo/documento y tienen más objeto oscuro
+    out = []
+    for doc, _, _, u, pie, datos in leidas:
+        try:
             src = f"{CARPETA}/{e['id'][:40]}-{len(out) + 1}.webp"
-            ancho, alto, peso = webp(baja(u), src)
+            ancho, alto, peso = webp(datos, src)
         except Exception as ex:
             print('  foto que no se pudo leer:', u, ex); continue
-        out.append({'src': src, 'modo': 'guardada', 'rol': 'modelo', 'alt': pie, 'pie': pie, 'base': base, 'credito': credito,
+        if doc: rol, pie = 'revisar', f'{pie}: dibujo o documento, no es una foto del producto'
+        elif varias: rol, pie = 'alerta', f'{pie} (producto, embalaje o documentación)'
+        else: rol = 'modelo'
+        out.append({'src': src, 'modo': 'guardada', 'rol': rol, 'alt': pie, 'pie': pie, 'base': base, 'credito': credito,
                     'licencia': licencia, 'url_origen': e['url'], 'url_imagen': u, 'ancho': ancho, 'alto': alto, 'bytes': peso})
     return out
 
@@ -66,7 +84,7 @@ def del_fabricante(e, pagina, titulo):
     marca = re.sub(r'[^a-z0-9]', '', e['marca'].lower())
     claves = {w for w in re.findall(r'[a-z0-9]{4,}', titulo.lower()) if w not in GENERICAS and w not in marca}
     t = baja(pagina).decode('utf-8', 'replace')
-    if re.search(r'stop using|do not use|stop use', t, re.I): e['accion'] = 'dejar'
+    if re.search(M.DEJAR_TXT, t, re.I): e['accion'] = 'dejar'
     productos, documentos, vistas = [], [], set()
     for m in re.finditer(r'<img\b[^>]*?\ssrc="([^"]+)"[^>]*>', t, re.I):
         u = urllib.parse.urljoin(pagina, html.unescape(m.group(1)))
@@ -147,8 +165,9 @@ def dict_fuente(a, fuente):
 
 
 def apunta_sin_foto(D):
-    faltan = [{'id': a.get('id'), 'marca': a.get('marca'), 'modelo': a.get('modelo'), 'url': a.get('url'),
-               'motivo': 'solo etiqueta o documento, sin foto del producto' if a.get('fotos') else 'sin ninguna foto de la fuente'}
+    motivo = lambda a: ('sin ninguna foto de la fuente' if not a.get('fotos') else 'varias fotos de la alerta sin pie: no se sabe cuál es el producto'
+                        if any(f.get('rol') == 'alerta' for f in a['fotos']) else 'solo etiqueta, dibujo o documento, sin foto del producto')
+    faltan = [{'id': a.get('id'), 'marca': a.get('marca'), 'modelo': a.get('modelo'), 'url': a.get('url'), 'motivo': motivo(a)}
               for a in D['avisos'] if not any(f.get('rol') == 'modelo' for f in a.get('fotos') or [])]
     json.dump({'_nota': 'Avisos sin foto del producto. Lo escribe herramientas/avisos_publica.py; no se sustituye por un dibujo sin decirlo.',
                'total': len(faltan), 'avisos': faltan}, open('propuestas/avisos-sin-foto.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

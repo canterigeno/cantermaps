@@ -3,6 +3,7 @@
 No redacta nada: pone el título oficial y el enlace al comunicado. --probar: enseña lo que publicaría y no escribe."""
 import datetime, hashlib, json, re, sys
 import avisos_fotos as F
+import avisos_material as M
 DATOS, PROP = 'avisos-material.json', 'propuestas/avisos-material-nuevos.json'
 TIPOS = [('arva', r'avalanche|airbag|transceiver|beacon|arva|dva|litric|lawine'), ('arnes', r'harness|harnais|arn[eé]s|gurt'),
          ('mosqueton', r'carabiner|karabiner|mousqueton|mosquet'), ('ferrata', r'ferrata'), ('casco', r'helmet|casque|casco|helm\b'),
@@ -12,7 +13,7 @@ TIPOS = [('arva', r'avalanche|airbag|transceiver|beacon|arva|dva|litric|lawine')
 
 # Medida oficial (texto en inglés de la fuente) -> qué se le dice al usuario. Solo una retirada al usuario o un «deja de usarlo»
 # pone «Dejar de usar»; dejar de venderlo o quitar el anuncio de una tienda NO es lo mismo y se explica aparte.
-DEJAR = re.compile(r'recall of the product from end users|stop(?:ped)? using|do not use', re.I)
+DEJAR = re.compile(r'recall of the product from end users|' + M.DEJAR_TXT, re.I)
 MEDIDAS = [(r'recall of the product from end users', 'retirada a los usuarios que ya lo tienen'),
            (r'withdrawal of the product from the market', 'retirada del mercado (deja de venderse)'),
            (r'removal of (?:this )?product listing', 'retirada del anuncio en una tienda de internet'),
@@ -68,6 +69,18 @@ def entrada(n, hoy):
     return e
 
 
+MEMORIA = 'propuestas/avisos-medidas.json'   # medidas «dejar de usar» ya dadas: no se pierden si la fuente falla o cambia de idioma
+
+
+def recuerda(D, escribe):
+    try: M_ = json.load(open(MEMORIA, encoding='utf-8'))
+    except FileNotFoundError: M_ = {'_nota': 'Avisos que han tenido «Dejar de usar». Lo escribe herramientas/avisos_publica.py.', 'dejar': []}
+    todas = sorted(set(M_['dejar']) | {a['url'] for a in D['avisos'] if a.get('accion') == 'dejar'})
+    if escribe and todas != M_['dejar']:
+        json.dump({**M_, 'dejar': todas}, open(MEMORIA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return set(todas)
+
+
 def main():
     probar = '--probar' in sys.argv
     hoy = datetime.date.today().isoformat()
@@ -79,12 +92,16 @@ def main():
     print('PUBLICADOS=%d' % len(nuevos))
     for e, n in zip(nuevos, [n for n in P.get('nuevos', []) if str(n.get('url', '')).startswith('https://') and n['url'] not in ya]):
         if not F.pon_fotos(e, n.get('datos') or {}): print('SIN FOTO DEL PRODUCTO:', e['marca'], e['url'])
+    antes = recuerda(D, not probar)
+    for e in nuevos:
+        if e['url'] in antes: e['accion'] = 'dejar'
     D['avisos'] = nuevos + D['avisos']
     completados = F.completa(D)
     print('FOTOS COMPLETADAS=%d SIN FOTO DEL PRODUCTO=%d' % (completados, F.apunta_sin_foto(D)))
     if probar:
         for e in nuevos: print('PRUEBA', e['marca'], e['accion'], [(f['rol'], f['src']) for f in e.get('fotos', [])])
         return
+    recuerda(D, True)
     if not nuevos and not completados: return
     D['actualizado'] = hoy
     ind = len(raw.split('\n')[1]) - len(raw.split('\n')[1].lstrip())

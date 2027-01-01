@@ -132,6 +132,36 @@ def llano(t):
     return re.sub(r'[^a-z0-9]', '', t.lower())
 
 
+# Orden de dejar de usar, tal como la escriben fuentes y fabricantes (inglés, alemán, francés y castellano)
+DEJAR_TXT = (r'stop(?:ped)? (?:the )?us(?:e|ing)|do not (?:continue (?:to )?)?us(?:e|ing)|(?:discontinue|cease)d? (?:the )?(?:use|using)|'
+             r'no longer (?:be )?used?\b|nicht (?:mehr|weiter) (?:zu )?(?:verwenden|benutzen)|ne (?:plus|pas) (?:l\W)?utiliser|cesser d\Wutiliser|'
+             r'dej(?:e|ar) de (?:usar|utilizar)')
+COMUNES = GENERICAS | {'recall', 'recalls', 'backpack', 'backpacks', 'airbag', 'airbags', 'notice', 'inspection', 'alert', 'warning', 'units', 'some', 'certain'}
+
+
+# palabras que dicen QUÉ es, no qué modelo; si el título solo trae estas, se compara por tipo de material
+GENERO = {'technical': None, 'rope': 'cuerda', 'ropes': 'cuerda', 'axes': 'piolet', 'harness': 'arnes', 'harnesses': 'arnes', 'carabiner': 'mosqueton',
+          'carabiners': 'mosqueton', 'helmet': 'casco', 'helmets': 'casco', 'crampon': 'crampon', 'crampons': 'crampon', 'transceiver': 'arva',
+          'transceivers': 'arva', 'sling': 'cinta', 'slings': 'cinta'}
+
+
+def mismo_aviso(marca, titulo, fecha, D):
+    # mismo aviso ya recogido: misma marca y misma campaña (fecha a 90 días) Y un modelo o código del título en común;
+    # si el título no nombra ningún modelo («Technical ice axes»), el mismo tipo de material
+    pal = lambda t: set(re.findall(r'[a-z0-9]{4,}', str(t).lower()))
+    todo = pal(titulo) - COMUNES - pal(marca)
+    propias = {w for w in todo - set(GENERO) if not re.fullmatch(r'20\d\d', w)}
+    tipos = {GENERO[w] for w in todo & set(GENERO) if GENERO[w]}
+    for a in D.get('avisos', []):
+        if llano(marca) not in llano(a.get('marca') or ''): continue
+        f = re.fullmatch(r'(\d{4}-\d\d)(-\d\d)?', str(a.get('fecha')))
+        if f and abs((datetime.date.fromisoformat(f.group(1) + (f.group(2) or '-15')) - fecha).days) > 90: continue
+        suyas = pal(' '.join(str(a.get(k) or '') for k in ('modelo', 'afectados', 'codigos')))
+        if propias & suyas: return True
+        if not propias and (not tipos or a.get('tipo') in tipos or tipos & {GENERO.get(w) for w in suyas}): return True
+    return False
+
+
 def icar(propone, D):
     """Retiradas que la ICAR recoge de los fabricantes (cubre lo que no está en Safety Gate ni CPSC, p. ej. mochilas airbag)."""
     rutas = []
@@ -154,10 +184,7 @@ def icar(propone, D):
         marca = next((m for m in ICAR_MARCAS if llano(m) in llano(titulo)), '')
         if not marca: continue
         marca = marca.upper() if marca in ('dmm', 'arva') else marca.title().replace("'T", "'t")
-        # mismo aviso ya en la web con otro enlace: misma marca y fecha cercana
-        if any(llano(marca) in llano(a.get('marca') or '') and abs((datetime.date.fromisoformat(a['fecha']) - fecha).days) <= 90
-               for a in D.get('avisos', []) if re.fullmatch(r'\d{4}-\d\d-\d\d', str(a.get('fecha')))):
-            continue
+        if mismo_aviso(marca, titulo, fecha, D): continue
         cuerpo = pag[pag.find('<article'):]
         cuerpo = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', cuerpo.split('</article>')[0], flags=re.S)
         texto = plano(cuerpo)
@@ -165,7 +192,7 @@ def icar(propone, D):
         ajenos = [u for u in re.findall(r'href="(https?://[^"]+)"', cuerpo)
                   if not re.search(r'alpine-rescue|theuiaa|petzl\.com/?$|pax-bags|woolpower|kohlbrat', u)]
         datos = {'titulo_fuente': titulo, 'afectados_fuente': ' '.join(frases)[:600]}
-        if re.search(r'stop using|do not use', texto, re.I): datos['medidas'] = 'stop using'
+        if re.search(DEJAR_TXT, texto, re.I): datos['medidas'] = 'stop using'
         if ajenos: datos['pagina_fabricante'] = html.unescape(ajenos[0]).replace('http://', 'https://').split('?')[0]
         tit = re.sub(r'^\s*(?:product )?recalls?\s*[-:–]\s*', '', titulo, flags=re.I)
         propone(marca, url, f'{tit} ({fecha.isoformat()})', 'ICAR', datos)
@@ -260,7 +287,10 @@ def main():
         problemas.append(f'Safety Gate: {ex}')
 
     try:
-        icar(propone, D)
+        # lo detectado en esta pasada o pendiente de publicar cuenta también, para no repetir entre fuentes
+        ya = [{'marca': n.get('marca'), 'modelo': n.get('titulo'), 'fecha': (re.findall(r'\((\d{4}-\d\d-\d\d)\)', n.get('titulo') or '') or [''])[-1],
+               'afectados': (n.get('datos') or {}).get('modelo')} for n in P['nuevos'] + nuevos]
+        icar(propone, {'avisos': D['avisos'] + ya})
     except Exception as ex:
         problemas.append(f'ICAR: {ex}')
 
