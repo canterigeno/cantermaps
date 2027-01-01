@@ -515,6 +515,8 @@ function sinInfo(o, t) { if (t !== 'c' || (cvAcc(o.cvac) || {}).estado === 'cerr
   const mt = cvMide([o.desc, o.acceso, o.restr, o.nombre].map(x => x || '').join(' '));   // mismo extractor que el generador: cifra real anclada (no SI_RE)
   return mt.de == null && mt.pr == null && mt.pz == null; }
 function normal(o) {
+  // Fallo confirmado (2027-01-01): Algar do Carvão estaba a 2,7 km; posición y aviso del gestor.
+  if (o.id === 'C-PT-0001') o = Object.assign({}, o, {"lat": 38.728206, "lon": -27.216392, "fuente": "Os Montanheiros (posición y acceso); Wikipedia (CC BY-SA 4.0); folleto GESPEA / Os Montanheiros", "desc": "Algar/chimenea volcánica, Monumento Natural Regional. CERRADA desde el 1 de noviembre de 2026 por obras; marzo de 2027 es una previsión, no una reapertura confirmada. Posición publicada por el gestor (https://www.montanheiros.com/algarcarvao/), no medida en campo. Profundidad 90 m (Wikipedia); 80 m hasta el lago (folleto: https://www.exploreterceiraisland.com/wp-content/uploads/2024/04/Volcanic-Caves_EN.pdf)."});
   const t = ({barranco:'b',ferrata:'f',pernocta:'p',cueva:'c',refugio:'r'})[o.t] || o.t;
   const est = t === 'r' ? String(o.pt || '') : '', ek = !est ? '?' : /cerrad|privad/i.test(est) ? 'x' : /guardad/i.test(est) ? 'g' : /^libre/i.test(est) ? 'l' : '?';
   let pt = String(o.pt || '').toLowerCase(), pg = String(o.pg || '').toLowerCase();
