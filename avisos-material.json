@@ -366,25 +366,6 @@
  ],
  "avisos": [
   {
-   "marca": "Sin marca",
-   "modelo": "Safety harness — Safety Harness set",
-   "tipo": "arnes",
-   "fecha": "2026-12-18",
-   "accion": "revisar",
-   "resumen": "Publicado automáticamente, sin revisar: el título es el de la fuente oficial; lee el comunicado. Medida oficial: retirada del anuncio en una tienda de internet.",
-   "url": "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119659",
-   "fuente": "safety-gate",
-   "estado": "activo",
-   "id": "auto-92f40d595d74",
-   "afectados": "Modelo: Nizirioo · ASIN de Amazon: B0CLM2L6RC",
-   "codigos": [
-    "B0CLM2L6RC"
-   ],
-   "refs": [
-    "B0CLM2L6RC"
-   ]
-  },
-  {
    "marca": "ISC",
    "modelo": "REFLEX Mechanical Hitch (modelo original, código MH285)",
    "tipo": "trabajo",
@@ -463,42 +444,6 @@
    "estado": "activo",
    "id": "auto-8856b8f74663",
    "afectados": "Modelo: TRANSFER V2 (Shuttle),"
-  },
-  {
-   "marca": "Ortovox",
-   "modelo": "AVABAG LiTRIC (mochilas airbag de avalancha eléctricas) – temporada 2026/27",
-   "tipo": "arva",
-   "afectados": "Mochilas airbag con sistema LiTRIC vendidas desde el 1 de agosto para la temporada 2026/27, en tienda u online (Ortovox y distribuidores). Aviso ampliado el 22/12/2026.",
-   "fecha": "2026-12-22",
-   "accion": "dejar",
-   "resumen": "Un fallo mecánico del cable del tirador hace que haya que tirar con más fuerza y el airbag puede no dispararse en un alud, con riesgo de lesiones graves o muerte. No confíes en el airbag y sigue las instrucciones de Ortovox (el aviso de la ICAR remite a sus archivos y a la web de Ortovox).",
-   "url": "https://www.alpine-rescue.org/articles/1980--recall-ortovox-avalanche-airbag-backpacks-with-litric-system",
-   "url_comprobar": "https://www.ortovox.com/de-en/litric-recall",
-   "fuente": "ICAR (Comisión Internacional de Socorro Alpino)",
-   "estado": "activo",
-   "id": "ortovox-avabag-litric-temporada-2026-27",
-   "foto_boton": {
-    "url": "https://www.alpine-rescue.org/articles/1980--recall-ortovox-avalanche-airbag-backpacks-with-litric-system",
-    "motivo": "El aviso no da una foto suelta que se pueda enlazar."
-   }
-  },
-  {
-   "marca": "Arc'teryx",
-   "modelo": "Mochilas de avalancha Micon LiTRIC 16, 32 y 42, con sistema airbag LiTRIC (fabricadas en 2026)",
-   "tipo": "arva",
-   "afectados": "Solo las de fecha XX/26 en la etiqueta de la prenda. Las XX/24 y XX/25 no están afectadas; según la marca, las compradas antes del 1 de agosto de 2026 tampoco.",
-   "fecha": "2026-12-18",
-   "accion": "dejar",
-   "resumen": "Un posible fallo mecánico del cable del tirador puede aumentar la fuerza necesaria y el airbag no se despliega en ciertas condiciones. La marca pide dejar de usarlas de inmediato hasta nuevo aviso y contactar con su atención al cliente (formulario de contacto, «Product Recall») para reparación, cambio o reembolso.",
-   "url": "https://blog.arcteryx.com/news/recall-of-avalanche-backpacks-with-litric-system-2026/",
-   "url_comprobar": "",
-   "fuente": "fabricante",
-   "estado": "activo",
-   "id": "arc-teryx-mochilas-airbag-litric-2026",
-   "foto_boton": {
-    "url": "https://blog.arcteryx.com/news/recall-of-avalanche-backpacks-with-litric-system-2026/",
-    "motivo": "La foto y la etiqueta están en el comunicado de la marca."
-   }
   },
   {
    "marca": "Hunt Arsenal",
