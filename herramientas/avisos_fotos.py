@@ -47,20 +47,25 @@ def es_documento(datos):
             and sum(1 for _, s, v in px if v < 90) < 1000)
 
 
+def oscuro(datos):
+    from PIL import Image
+    return sum(1 for p in Image.open(io.BytesIO(datos)).convert('L').resize((100, 100)).getdata() if p < 90)
+
+
 def guardadas(e, urls, pies, base, credito, licencia):
     leidas = []
     for u, pie in list(zip(urls, pies))[:MAXIMO]:
         if not str(u).startswith('https://'): continue
         try:
             datos = baja(u)
-            leidas.append((es_documento(datos), len(leidas), u, pie, datos))
+            leidas.append((es_documento(datos), -oscuro(datos), len(leidas), u, pie, datos))
         except Exception as ex:
             print('  foto que no se pudo leer:', u, ex)
     # Safety Gate mezcla sin pie el producto, el folleto y el embalaje: con varias fotos no se afirma cuál es el producto
     varias = base == 'safety-gate' and len(urls) > 1   # las que anuncia la fuente, aunque solo se haya podido leer una
-    if varias: leidas.sort(key=lambda x: x[:2])   # orden de la fuente; los dibujos/documentos al final
+    if varias: leidas.sort(key=lambda x: x[:3])   # solo orden: delante las que no son dibujo/documento y tienen más objeto oscuro
     out = []
-    for doc, _, u, pie, datos in leidas:
+    for doc, _, _, u, pie, datos in leidas:
         try:
             src = f"{CARPETA}/{e['id'][:40]}-{len(out) + 1}.webp"
             ancho, alto, peso = webp(datos, src)
