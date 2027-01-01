@@ -82,7 +82,7 @@ def urls_de(a):
 
 
 # Lo ya comprobado de una campaña (a quién afecta, cómo se distingue, fotos): si el aviso se rehace, manda sobre lo automático
-CAMPOS = ('marca', 'modelo', 'tipo', 'fecha', 'accion', 'resumen', 'afectados', 'codigos', 'refs', 'url', 'url_comprobar',
+CAMPOS = ('marca', 'modelo', 'tipo', 'fecha', 'accion', 'resumen', 'afectados', 'codigos', 'refs', 'url', 'url_comprobar', 'texto_comprobar',
           'url_alta', 'url_fabricante', 'fuente', 'id', 'foto_boton', 'fotos')
 
 

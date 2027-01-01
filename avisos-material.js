@@ -139,7 +139,7 @@
     if (reciente(a)) cab.append(el('span', {class: 'amnew', text: 'NUEVO (6 meses)'}));
     if (a.estado === 'cerrado') cab.append(el('span', {class: 'amcer', text: 'cerrado o antiguo'}));
     const lk = el('p', {class: 'amlk'}, el('a', {href: a.url, target: '_blank', rel: 'noopener', text: '📄 Comunicado oficial (' + (FUENTE[a.fuente] || a.fuente) + ')'}));
-    if (httpsOk(a.url_comprobar)) lk.append(el('a', {href: a.url_comprobar, target: '_blank', rel: 'noopener', text: '🔢 Comprobar nº de serie'}));
+    if (httpsOk(a.url_comprobar)) lk.append(el('a', {href: a.url_comprobar, target: '_blank', rel: 'noopener', text: '🔢 ' + (a.texto_comprobar || 'Comprobar nº de serie')}));
     if (httpsOk(a.url_fabricante) && a.url_fabricante !== a.url && a.url_fabricante !== a.url_comprobar) lk.append(el('a', {href: a.url_fabricante, target: '_blank', rel: 'noopener', text: '🏭 Instrucciones del fabricante'}));
     return el('div', {class: 'ama' + (a.estado === 'cerrado' ? ' cerr' : '')}, cab, bloqueFotos(a),
       el('p', {class: 'amsub', text: T + ' · aviso del ' + fechaTxt(a.fecha)}),
