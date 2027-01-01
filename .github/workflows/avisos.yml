@@ -1,32 +1,17 @@
-# 2026-12-30 (orden de Rafael): los avisos de material se publican solos en este servidor, sin IA ni permiso.
+# SOLO RAMA DE PRUEBA: sustituye al flujo para sacar capturas; no publica ni escribe en el repositorio.
 name: Avisos de material (publica solo)
 on:
-  schedule:
-    - cron: '41 5 * * *'
   workflow_dispatch:
     inputs:
-      probar: {description: 'Solo enseñar, sin publicar', type: boolean, default: false}
-      desde: {description: 'Safety Gate desde esta fecha (AAAA-MM-DD), para pruebas', type: string, default: ''}
-permissions: {contents: write}
-concurrency: {group: "avisos-material-${{ github.ref }}", cancel-in-progress: false}
+      probar: {description: 'sin uso en esta rama', type: boolean, default: true}
+permissions: {contents: read}
 jobs:
-  publica:
+  captura:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Busca en las fuentes oficiales
-        run: python3 -u herramientas/avisos_material.py
-        env: {SG_DESDE: "${{ inputs.desde }}"}
-      - name: Fotos (biblioteca de imagen)
-        run: python3 -m pip install -q Pillow
-      - name: Publica
-        run: python3 -u herramientas/avisos_publica.py ${{ inputs.probar == true && '--probar' || '' }}
-      - name: Sube
-        if: inputs.probar != true
-        run: |
-          git config user.name "avisos-automaticos"; git config user.email "avisos@users.noreply.github.com"
-          git add avisos-material.json propuestas/avisos-material-nuevos.json propuestas/avisos-sin-foto.json propuestas/avisos-medidas.json img/material/avisos
-          git diff --cached --quiet && exit 0
-          git commit -qm "Avisos de material: publicado solo $(date -u +%F)"
-          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
+      - run: python3 -m pip install -q playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 -u herramientas/captura_prueba.py
+      - uses: actions/upload-artifact@v4
+        with: {name: capturas, path: capturas}
