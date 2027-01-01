@@ -521,7 +521,7 @@ function normal(o) {
   const est = t === 'r' ? String(o.pt || '') : '', ek = !est ? '?' : /cerrad|privad/i.test(est) ? 'x' : /guardad/i.test(est) ? 'g' : /^libre/i.test(est) ? 'l' : '?';
   let pt = String(o.pt || '').toLowerCase(), pg = String(o.pg || '').toLowerCase();
   pt = pt.startsWith('camp') ? 'cam' : pt.startsWith('área') || pt.startsWith('area') || pt === 'ac' ? 'ac' : pt ? 'nat' : '';
-  pg = pg.startsWith('no') || pg === 'g' ? 'g' : pg.startsWith('sí') || pg.startsWith('si') || pg === 'p' ? 'p' : '?';
+  pg = pg.startsWith('no') || pg === 'g' ? 'g' : /^s[ií](?![a-záéíóúñ])/.test(pg) || pg === 'p' ? 'p' : '?';   // v4.39.2: «sin dato» no es «sí»
   let lv = String(o.lv || o.dificultad_fuente || '').trim().toUpperCase();
   return {id:o.id, gi:o._gi, t, n:o.nombre || '', z:o.zona || '', la:num(o.lat), lo:num(o.lon), pla:num(o.plat), plo:num(o.plon), lv,
     V:num(o.V), A:num(o.A), C:o.C || '', K:String(o.K || '').toUpperCase(), ta:num(o.ta), td:num(o.td), tr:num(o.tr),
