@@ -980,6 +980,10 @@ const GPSI = '<span class="gpsi" aria-hidden="true"><svg viewBox="0 0 24 24" wid
 const ir = (la, lo) => `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;
 function origen(fu) { fu = String(fu).replace(pkDedRe, '').replace(pkSARe, '').trim(); const u = (String(fu).match(/https?:\/\/\S+/) || [''])[0]; const t = String(fu).replace(/\s*·?\s*https?:\/\/\S+/, '');   // v3.47: sin la marca «[deducido]»
   return esc(t || 'sin dato') + (u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">ver ficha</a>` : ''); }
+// v4.39 (Dot 2026-12-31 23:19): accesos de la fuente sin confirmar como aparcamiento (id → [lat, lon] del punto). La lista va DENTRO de app.js:
+// está siempre antes de pintar cualquier ficha; no depende de otra descarga, de palabras ni del idioma. Un parking guardado por el usuario cuenta como comprobado.
+const ACD = {"F-OSM-0024":[42.621913,0.538058],"F-OSM-0092":[42.830034,-5.172998],"F-OSM-0123":[42.731941,-0.311134],"F-OSM-0126":[42.300575,2.16635],"F-C2C-1938627":[42.47309,2.66986],"F-C2C-1451556":[42.955916,-0.213445],"F-C2C-1431911":[42.798053,2.498603],"F-C2C-916028":[42.768643,1.498087],"F-C2C-907395":[42.649151,-0.061206],"F-C2C-871508":[42.5322,1.69664]};
+function acDud(p, x) { const c = p && x && ACD[p.id]; return !!c && !(MIOS[p.id] && MIOS[p.id].s) && Math.abs(x.la - c[0]) < 1e-5 && Math.abs(x.lo - c[1]) < 1e-5; }
 function fichaParkings(p) {
   const comb = String(p.comb || '').startsWith('s'), kinds = p.t === 'b' || p.t === 'f' ? ['s', 'i'] : ['s'];   // E-079 (v1.48): ferratas con parking de inicio y de fin
   const uno = pkUno(p);
@@ -1002,7 +1006,7 @@ function fichaParkings(p) {
     if (x.d) return `<div class="pkr pkdedr"><span class="pkb pkdedb" style="background:${PKDED_COL}">${uno ? 'P' : PK[k].ic}?</span> <b class="pkdedt">${pkDedTxt(x)}</b>${uno ? '' : ` <small>(${PK[k].sub})</small>`}<br><small>No es un parking marcado para este barranco por la fuente: compruébalo antes de ir.</small><br><a class="navb" href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" title="Cómo llegar a este posible parking (GPS)" aria-label="Cómo llegar a este posible parking (GPS)">${GPSI} GPS al posible parking</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, k)}">🗺 Mapa</button> · ${marca}${otro}<br><small>Origen: ${origen(x.fu)}</small></div>`;   // v3.47
     // v9 (Dot 2026-12-18 15:16): si la fuente dice que este parking es el de la ficha del AFLUENTE y SIN COMPROBAR para este tramo, el propio rótulo del botón lo dice (el destino no cambia)
     const pkAf = /afluente/i.test(String(x.fu || '')) && /sin comprobar para este tramo/i.test(String(x.fu || '')), pkTx = pkAf ? 'al parking del afluente · sin comprobar para este tramo' : uno ? 'al parking' : k === 's' ? 'al parking de arriba' : 'al parking de abajo';
-    return `<div class="pkr"><span class="pkb" style="background:${PK[k].col}">${uno ? 'P' : PK[k].ic}</span> <b>${nom}</b>${uno ? '' : ` <small>(${PK[k].sub})</small>`}<br><a class="navb" href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" title="Cómo llegar ${pkAf ? 'al parking del afluente (sin comprobar para este tramo)' : 'a este parking'} (GPS)" aria-label="Cómo llegar ${pkAf ? 'al parking del afluente (sin comprobar para este tramo)' : 'a este parking'} (GPS)">${GPSI} GPS ${pkTx}</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, k)}">🗺 Mapa</button> · ${marca}${otro}<br><small>Origen: ${origen(x.fu)}</small></div>`; };
+    return `<div class="pkr"><span class="pkb" style="background:${PK[k].col}">${uno ? 'P' : PK[k].ic}</span> <b>${nom}</b>${uno ? '' : ` <small>(${PK[k].sub})</small>`}<br>${acDud(p, x) ? '<small class="sinver">⚠️ Acceso sin confirmar: puede ser el pueblo y no el aparcamiento</small><br>' : ''}<a class="navb" href="${ir(x.la, x.lo)}" target="_blank" rel="noopener" title="Cómo llegar ${pkAf ? 'al parking del afluente (sin comprobar para este tramo)' : 'a este parking'} (GPS)" aria-label="Cómo llegar ${pkAf ? 'al parking del afluente (sin comprobar para este tramo)' : 'a este parking'} (GPS)">${GPSI} GPS ${pkTx}</a> <button type="button" class="pkmap" data-on="verPk" data-a="${encA(p.id, k)}">🗺 Mapa</button> · ${marca}${otro}<br><small>Origen: ${origen(x.fu)}</small></div>`; };
   return `<div class="pks">${apxLinea(p)}${fichaOfc(p)}${pkNotaF(p)}${kinds.map(fila).join('')}${gpsPuntos(p)}${marcaIF(p)}</div>`;
 }
 // v4.27 (M12-ver, aviso de Dot 2026-12-18 03:17): la nota de parking de una ferrata (pnota, parafraseada de la fuente) con su fuente (pfu) y la marca «sin verificar en el terreno»
@@ -4944,7 +4948,7 @@ window.editaFicha = () => { const b = document.getElementById('fichaEd') || docu
     if (/posible|aproximad|orientativo|alternativo/i.test(t + ' ' + a.textContent)) return true;
     if (/parking|aparcamiento/i.test(t) || !p) return false;
     // Dot 2026-12-31 19:49 (La Trona): «no deducido» no es «verificado»; si el origen lo dice sin verificar, no cuenta.
-    const fiable = x => x && !x.d && !/sin (verificar|comprobar|contrastar)|sin confirmar/i.test(x.fu || '');
+    const fiable = x => x && !x.d && !acDud(p, x) && !/sin (verificar|comprobar|contrastar)|sin confirmar/i.test(x.fu || '');
     return !(fiable(p.ps) || fiable(p.pi) || (p.ofc && (p.ofc.pa || p.ofc.pb || p.ofc.p || p.ofc.o1)));
   }
   ficha.addEventListener('click', e => {
