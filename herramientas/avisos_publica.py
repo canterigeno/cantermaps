@@ -74,11 +74,45 @@ MEMORIA = 'propuestas/avisos-medidas.json'   # medidas «dejar de usar» ya dada
 
 def urls_de(a):
     # las direcciones de una misma campaña: la del aviso y la página CONCRETA del fabricante (no su portada ni un listado)
-    out = {a['url']}
+    out = {a['url']} | ({a['url_alta']} if a.get('url_alta') else set())
     u = str(a.get('url_fabricante') or '')
     ruta = [p for p in urllib.parse.urlsplit(u).path.split('/') if p]
     if ruta and not re.fullmatch(r'(?:product-?)?(?:recalls?|safety|notices?|alerts?|news)', ruta[-1], re.I): out.add(u)
     return out
+
+
+# Lo ya comprobado de una campaña (a quién afecta, cómo se distingue, fotos): si el aviso se rehace, manda sobre lo automático
+CAMPOS = ('marca', 'modelo', 'tipo', 'fecha', 'accion', 'resumen', 'afectados', 'codigos', 'refs', 'url', 'url_comprobar',
+          'url_alta', 'url_fabricante', 'fuente', 'id', 'foto_boton', 'fotos')
+
+
+def guarda_fichas(D, escribe):
+    try: M_ = json.load(open(MEMORIA, encoding='utf-8'))
+    except FileNotFoundError: M_ = {'dejar': []}
+    fichas = dict(M_.get('fichas') or {})
+    for a in D['avisos']:
+        if a.get('url') and not str(a.get('resumen') or '').startswith('Publicado autom'):
+            fichas[a.get('id') or a['url']] = {k: a[k] for k in CAMPOS if k in a}
+    if escribe and fichas != M_.get('fichas'):
+        json.dump({**M_, 'fichas': fichas}, open(MEMORIA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return list(fichas.values())
+
+
+def dias(a, b):
+    f = lambda t: datetime.date.fromisoformat(str(t) + ('-15' if len(str(t)) == 7 else ''))
+    try: return abs((f(a) - f(b)).days)
+    except ValueError: return 0
+
+
+def restaura(e, fichas):
+    # solo si coincide UNA ficha: misma dirección concreta, misma marca y misma campaña (fechas a 90 días)
+    suyas = [v for v in fichas if M.llano(v.get('marca') or '') == M.llano(e['marca']) and urls_de(v) & urls_de(e)
+             and dias(v.get('fecha'), e.get('fecha')) <= 90]
+    if len(suyas) != 1: return False
+    detectada = e['url']
+    e.update(suyas[0])
+    if e['url'] != detectada: e['url_alta'] = detectada   # para no publicarlo otra vez
+    return True
 
 
 def recuerda(D, escribe):
@@ -95,7 +129,8 @@ def main():
     hoy = datetime.date.today().isoformat()
     raw = open(DATOS, encoding='utf-8').read(); D = json.loads(raw)
     P = json.load(open(PROP, encoding='utf-8'))
-    ya = {a['url'] for a in D['avisos']}
+    ya = {a.get(k) for a in D['avisos'] for k in ('url', 'url_alta')}
+    fichas = guarda_fichas(D, False)
     nuevos = [entrada(n, hoy) for n in P.get('nuevos', []) if str(n.get('url', '')).startswith('https://') and n['url'] not in ya]
     for e in nuevos: print('PUBLICA', e['fecha'], e['tipo'], e['marca'], '·', e['modelo'], e['url'])
     print('PUBLICADOS=%d' % len(nuevos))
@@ -104,6 +139,7 @@ def main():
     antes = recuerda(D, not probar)
     for e in nuevos:
         if urls_de(e) & antes: e['accion'] = 'dejar'
+        if restaura(e, fichas): print('RECUPERA lo comprobado:', e['marca'], e['url'])
     D['avisos'] = nuevos + D['avisos']
     completados = F.completa(D)
     print('FOTOS COMPLETADAS=%d SIN FOTO DEL PRODUCTO=%d' % (completados, F.apunta_sin_foto(D)))
@@ -111,6 +147,7 @@ def main():
         for e in nuevos: print('PRUEBA', e['marca'], e['accion'], [(f['rol'], f['src']) for f in e.get('fotos', [])])
         return
     recuerda(D, True)
+    guarda_fichas(D, True)
     if not nuevos and not completados: return
     D['actualizado'] = hoy
     ind = len(raw.split('\n')[1]) - len(raw.split('\n')[1].lstrip())

@@ -188,7 +188,7 @@ def icar(propone, D):
         cuerpo = pag[pag.find('<article'):]
         cuerpo = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', cuerpo.split('</article>')[0], flags=re.S)
         texto = plano(cuerpo)
-        frases = [x for x in re.split(r'(?<=[.!])\s+', texto) if re.search(r'affected|sold from|sales period|stop using|batch', x, re.I)]
+        frases = [x for x in re.split(r'(?<=[.!])(?<!\b\d\.)(?<!\b\d\d\.)(?<!\d(?:st|nd|rd|th)\.)\s+', texto) if re.search(r'affected|sold from|sales period|stop using|batch', x, re.I)]
         ajenos = [u for u in re.findall(r'href="(https?://[^"]+)"', cuerpo)
                   if not re.search(r'alpine-rescue|theuiaa|petzl\.com/?$|pax-bags|woolpower|kohlbrat', u)]
         datos = {'titulo_fuente': titulo, 'afectados_fuente': ' '.join(frases)[:600]}
@@ -240,7 +240,7 @@ def main():
     D = json.load(open(DATOS, encoding='utf-8'))
     P = json.load(open(PROP, encoding='utf-8')) if os.path.exists(PROP) else {'pendientes': [], 'nuevos': []}
     P.setdefault('nuevos', []); P.setdefault('descartados', [])
-    conocidos = {norm_u(a['url']) for a in D['avisos']} | {norm_u(a.get('url_comprobar') or 'x') for a in D['avisos']}
+    conocidos = {norm_u(a['url']) for a in D['avisos']} | {norm_u(a.get(k) or 'x') for a in D['avisos'] for k in ('url_comprobar', 'url_alta')}
     conocidos |= {norm_u(n['url']) for n in P['nuevos'] + P['descartados'] if n.get('url')}
     conocidos |= {norm_u(f['url']) for f in D.get('fuentes', []) if f.get('url')}
     if os.path.exists(DESC):   # 2026-12-13 12:20 (tarea avisos de material): lo ya revisado y quitado (ruido, ya publicado, fuera de alcance, publicado)
